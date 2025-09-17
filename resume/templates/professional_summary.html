@@ -1,0 +1,178 @@
+
+{% load static %}
+
+{% block content %}
+    <div class="resume-container">
+        <!-- Section Header -->
+        <div class="mb-8">
+            <h2 id="professional-summary" class="text-3xl font-serif text-[#1E2A32] mb-4">Professional Summary</h2>
+            <p class="text-[#5A7A8C]">Overview of expertise and career highlights</p>
+        </div>
+
+        <!-- Summary Grid -->
+        <div class="resume-grid">
+            <!-- Career Overview Card -->
+            <div class="resume-card col-span-2 group">
+                <div class="resume-header">
+                    <h3 id="career-overview" class="resume-title">Career Overview</h3>
+                    <button
+                            class="expand-details-btn opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                            aria-label="View detailed career overview"
+                            type="button"
+                    >
+                        <svg class="w-6 h-6 text-[#5A7A8C] hover:text-[#1E2A32] transition-colors"
+                             fill="none"
+                             stroke="currentColor"
+                             viewBox="0 0 24 24"
+                             aria-hidden="true"
+                        >
+                            <path stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  stroke-width="2"
+                                  d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                            />
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="mb-4 text-[#2F3F4A]">
+                    {{ profile.summary }}
+                </div>
+
+                <div class="resume-skills">
+                    {% for specialty in profile.specialties.all %}
+                        <span class="resume-skill">{{ specialty.name }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Career Highlights -->
+            {% for highlight in career_highlights %}
+                <div class="resume-card group">
+                    <div class="resume-header">
+                        <span class="badge badge-outline resume-period">{{ highlight.category }}</span>
+                        <button
+                                class="expand-details-btn opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                                aria-label="View details for {{ highlight.title }}"
+                                type="button"
+                                highlight-id="{{ highlight.id }}"
+                        >
+                            <svg class="w-6 h-6 text-[#5A7A8C] hover:text-[#1E2A32] transition-colors"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 viewBox="0 0 24 24"
+                                 aria-hidden="true"
+                            >
+                                <path stroke-linecap="round"
+                                      stroke-linejoin="round"
+                                      stroke-width="2"
+                                      d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                <path stroke-linecap="round"
+                                      stroke-linejoin="round"
+                                      stroke-width="2"
+                                      d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <h3 class="resume-title">{{ highlight.title }}</h3>
+                    <p class="text-[#2F3F4A] mb-4">{{ highlight.description }}</p>
+
+                    {% if highlight.achievements.exists %}
+                        <div class="mt-4">
+                            {% for achievement in highlight.achievements.all %}
+                                <div class="flex items-start gap-2 mb-2">
+                                    <span class="text-[#5A7A8C]">•</span>
+                                    <span class="text-[#2F3F4A]">{{ achievement.description }}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Career Overview Modal -->
+    <div id="careerModal" class="resume-modal" role="dialog" aria-labelledby="modalCareerTitle" aria-modal="true">
+        <div class="resume-modal-content">
+            <div class="modal-header">
+                <div class="flex justify-between items-start">
+                    <h2 id="modalCareerTitle" class="resume-title">Career Overview</h2>
+                    <button
+                            class="close-modal-btn text-[#5A7A8C] hover:text-[#1E2A32] transition-colors"
+                            aria-label="Close details"
+                            type="button"
+                    >
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="modal-body">
+                <div class="modal-section">
+                    <h3 class="modal-section-title">Professional Profile</h3>
+                    <div id="modalCareerSummary" class="text-[#2F3F4A]"></div>
+                </div>
+
+                <div class="modal-section">
+                    <h3 class="modal-section-title">Areas of Expertise</h3>
+                    <div id="modalSpecialties" class="resume-skills"></div>
+                </div>
+
+                <div class="modal-section">
+                    <h3 class="modal-section-title">Industry Experience</h3>
+                    <div id="modalIndustries" class="grid grid-cols-2 gap-4"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Highlight Details Modal -->
+    <div id="highlightModal" class="resume-modal" role="dialog" aria-labelledby="modalHighlightTitle" aria-modal="true">
+        <div class="resume-modal-content">
+            <div class="modal-header">
+                <div class="flex justify-between items-start">
+                    <span id="modalHighlightCategory" class="badge badge-outline resume-period"></span>
+                    <button
+                            class="close-modal-btn text-[#5A7A8C] hover:text-[#1E2A32] transition-colors"
+                            aria-label="Close details"
+                            type="button"
+                    >
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+                <h2 id="modalHighlightTitle" class="resume-title"></h2>
+            </div>
+
+            <div class="modal-body">
+                <div class="modal-section">
+                    <h3 class="modal-section-title">Overview</h3>
+                    <div id="modalHighlightDescription" class="text-[#2F3F4A]"></div>
+                </div>
+
+                <div class="modal-section">
+                    <h3 class="modal-section-title">Key Achievements</h3>
+                    <div id="modalHighlightAchievements" class="space-y-2"></div>
+                </div>
+
+                <div class="modal-section">
+                    <h3 class="modal-section-title">Impact & Metrics</h3>
+                    <div id="modalHighlightMetrics" class="grid grid-cols-2 gap-4"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const resumeManager = new ResumeManager();
+        });
+    </script>
+{% endblock %}

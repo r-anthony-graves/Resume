@@ -1,0 +1,50 @@
+/* Base navbar container */
+.navbar {
+    background-color: #ffffff;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    padding-right: 40px;
+    margin-right: 10px;
+}
+
+/* Navigation links container */
+.nav-links {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    background-color: #ffffff;
+    padding-right: 10px ;
+}
+
+/* Individual navigation links */
+.nav-link {
+    font-size: 1rem;
+    font-weight: 500;
+    color: #1E2A32;
+    text-decoration: none;
+    transition: color 0.2s ease-in-out;
+    cursor: pointer;
+    margin-right: 20px;  /* Added 10px spacing after each link */
+}
+
+/* Hover state */
+.nav-link:hover {
+    color: #5A7A8C;
+}
+
+/* Active state */
+.nav-link.active {
+    color: #5A7A8C;
+}
+
+/* Layout spacing for when navbar follows header */
+.header + .navbar {
+    margin-top: 5px;
+}
+
+/* Container styles if needed for outer layout */
+.container {
+    max-width: 72rem;
+    width: 95%;
+}

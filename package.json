@@ -1,0 +1,19 @@
+{
+  "dependencies": {
+    "@radix-ui/react-tabs": "^1.1.1",
+    "@shadcn/ui": "^0.0.4",
+    "lucide-react": "^0.460.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "name": "resumeproject",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": ""
+}

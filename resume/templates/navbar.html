@@ -1,0 +1,24 @@
+{% load static %}
+
+<nav class="nav-links">
+    <a href="/" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+        Welcome
+    </a>
+
+    <a href="{% url 'resume:resume' %}" class="nav-link {% if request.resolver_match.url_name == 'resume' %}active{% endif %}">
+        Resume
+    </a>
+
+    <a href="{% url 'resume:achievements' %}" class="nav-link {% if request.resolver_match.url_name == 'achievements' %}active{% endif %}">
+        Achievements
+    </a>
+
+{#    <a href="{% url 'resume:showcase_list' %}"#}
+{#       class="nav-link {% if request.resolver_match.url_name == 'showcase_list' %}active{% endif %}">#}
+{#        Project Framework Showcase#}
+{#    </a>#}
+
+    <a href="{% url 'resume:contact' %}" class="nav-link {% if request.resolver_match.url_name == 'contact' %}active{% endif %}">
+        Contact Me
+    </a>
+</nav>

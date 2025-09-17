@@ -1,0 +1,49 @@
+
+{% load static %}
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Ray A. Graves - Portfolio{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/navbar.css' %}">
+    <link rel="stylesheet" href="{% static 'css/header.css' %}">
+    <link rel="stylesheet" href="{% static 'css/resume.css' %}">
+    <link rel="stylesheet" href="{% static 'css/contact.css' %}">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+<!-- Header Section -->
+<div class="w-[100%] mx-auto mt-6">
+    {% include 'header.html' %}
+</div>
+
+<!-- Navigation -->
+{% include 'navbar.html' %}
+
+<!-- Main Content -->
+<div class="flex-grow w-[90%] mx-auto mb-8" role="main">
+    {% block content %}{% endblock %}
+</div>
+
+<!-- Footer -->
+<div class="w-[100%] mx-auto" style="margin-bottom: 2px">
+    <div class="flex justify-between items-center">
+        <div class="text-[#2F3F4A] text-sm">
+            © {% now "Y" %} Ray A. Graves. All rights reserved.
+        </div>
+
+        <div class="flex space-x-4">
+            <!-- Footer links/social icons if needed -->
+        </div>
+    </div>
+</div>
+
+<!-- Core JavaScript -->
+<script src="{% static 'js/resume.js' %}"></script>
+
+<!-- Additional JavaScript block for child templates -->
+{% block extra_js %}{% endblock %}
+</body>
+</html>

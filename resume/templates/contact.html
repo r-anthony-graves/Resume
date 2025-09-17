@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Contact - Ray A. Graves Portfolio{% endblock %}
+
+{% block content %}
+    <div class="contact-wrapper">
+        <div class="contact-container">
+            <div class="contact-header">
+                <h1>Get in Touch</h1>
+                <p>I'd love to hear from you. Send me a message!</p>
+            </div>
+
+            <form method="POST" class="contact-form">
+                {% csrf_token %}
+
+                <div class="form-content">
+                    <div class="form-grid">
+                        <div>
+                            <div class="form-group">
+                                <label for="{{ form.first_name.id_for_label }}">First Name <span class="text-red-500">*</span></label>
+                                <input type="text" name="first_name" class="form-control" id="{{ form.first_name.id_for_label }}" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="{{ form.email.id_for_label }}">Email <span class="text-red-500">*</span></label>
+                                <input type="email" name="email" class="form-control" id="{{ form.email.id_for_label }}" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="{{ form.title.id_for_label }}">Title</label>
+                                <input type="text" name="title" class="form-control" id="{{ form.title.id_for_label }}">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="{{ form.company.id_for_label }}">Company</label>
+                                <input type="text" name="company" class="form-control" id="{{ form.company.id_for_label }}">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="{{ form.subject.id_for_label }}">Subject <span class="text-red-500">*</span></label>
+                                <input type="text" name="subject" class="form-control" id="{{ form.subject.id_for_label }}" required>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="form-group">
+                                <label for="{{ form.last_name.id_for_label }}">Last Name <span class="text-red-500">*</span></label>
+                                <input type="text" name="last_name" class="form-control" id="{{ form.last_name.id_for_label }}" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="{{ form.phone.id_for_label }}">Phone</label>
+                                <input type="tel" name="phone" class="form-control" id="{{ form.phone.id_for_label }}">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="{{ form.city.id_for_label }}">City</label>
+                                <input type="text" name="city" class="form-control" id="{{ form.city.id_for_label }}">
+                            </div>
+
+                            <div class="form-group">
+                                <label>State</label>
+                                <select name="state" class="form-control">
+                                    <option value="">Select State</option>
+                                    <!-- States will be populated via JavaScript -->
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="form-group">
+                            <label for="{{ form.message.id_for_label }}">Message <span class="text-red-500">*</span></label>
+                            <textarea name="message" class="form-control" id="{{ form.message.id_for_label }}" rows="4" style="resize: vertical;" required></textarea>
+                        </div>
+
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: var(--spacing-lg);">
+                            <span style="font-size: 0.74rem; color: var(--secondary); font-style: italic;">* Required fields</span>
+                            <button type="submit" class="btn-primary">Send Message</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+
+            <p style="text-align: center; padding: var(--spacing-lg); color: var(--secondary); font-size: 0.74rem;">
+                Your message will be handled with care
+            </p>
+            {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
+{% block extra_js %}
+    <script src="{% static 'js/contact.js' %}"></script>
+{% endblock %}

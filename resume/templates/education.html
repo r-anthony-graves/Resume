@@ -1,0 +1,185 @@
+{% load static %}
+
+{% block content %}
+    <div class="resume-container">
+        <!-- Section Header -->
+        <div class="mb-8">
+            <h2 id="education-section" class="text-3xl font-serif text-[#1E2A32] mb-4">Education & Certifications</h2>
+            <p class="text-[#5A7A8C]">Academic achievements and professional development aligned with career goals</p>
+        </div>
+
+        <!-- Education Grid -->
+        <div class="resume-grid" role="list">
+            {% for education in education_list %}
+                <div
+                        class="resume-card group"
+                        role="listitem"
+                        tabindex="0"
+                        aria-labelledby="education-title-{{ education.id }}"
+                        education-id="{{ education.id }}"
+                >
+                    <!-- Card Header -->
+                    <div class="resume-header">
+                        <span class="badge badge-outline resume-period">{{ education.period }}</span>
+                        <button
+                                class="expand-details-btn opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                                aria-label="View details for {{ education.degree }}"
+                                type="button"
+                        >
+                            <svg class="w-6 h-6 text-[#5A7A8C] hover:text-[#1E2A32] transition-colors"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 viewBox="0 0 24 24"
+                                 aria-hidden="true"
+                            >
+                                <path stroke-linecap="round"
+                                      stroke-linejoin="round"
+                                      stroke-width="2"
+                                      d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+                                />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Card Content -->
+                    <h3 id="education-title-{{ education.id }}" class="resume-title">{{ education.degree }}</h3>
+                    <div class="resume-company">{{ education.institution }}</div>
+                    <div class="resume-location">{{ education.location }}</div>
+
+                    <!-- Certifications Tags -->
+                    {% if education.certifications.exists %}
+                        <div class="resume-skills">
+                            {% for cert in education.certifications.all|slice:":3" %}
+                                <span class="resume-skill">{{ cert.name }}</span>
+                            {% endfor %}
+                            {% if education.certifications.count > 3 %}
+                                <span class="resume-skill">+{{ education.certifications.count|add:"-3" }}</span>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Education Modal -->
+    <div id="educationModal" class="resume-modal" role="dialog" aria-labelledby="modalDegree" aria-modal="true">
+        <div class="resume-modal-content">
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <div class="flex justify-between items-start">
+                    <span id="modalPeriod" class="badge badge-outline resume-period"></span>
+                    <button
+                            class="close-modal-btn text-[#5A7A8C] hover:text-[#1E2A32] transition-colors"
+                            aria-label="Close details"
+                            type="button"
+                    >
+                        <svg class="w-6 h-6"
+                             fill="none"
+                             stroke="currentColor"
+                             viewBox="0 0 24 24"
+                             aria-hidden="true"
+                        >
+                            <path stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  stroke-width="2"
+                                  d="M6 18L18 6M6 6l12 12"
+                            />
+                        </svg>
+                    </button>
+                </div>
+                <h2 id="modalDegree" class="resume-title"></h2>
+                <div id="modalInstitution" class="resume-company"></div>
+                <div id="modalLocation" class="resume-location"></div>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="modal-body">
+                <!-- Areas of Study Section -->
+                <div class="modal-section">
+                    <h3 class="modal-section-title">Areas of Study</h3>
+                    <div id="modalSpecialization" class="text-[#2F3F4A]"></div>
+                </div>
+
+                <!-- Career Relevance Section -->
+                <div class="modal-section">
+                    <h3 class="modal-section-title">Career Relevance</h3>
+                    <div class="space-y-4">
+                        <div class="bg-blue-50 rounded-lg p-4">
+                            <h4 class="font-medium text-blue-700 mb-2">Skills Alignment</h4>
+                            <div id="modalSkillsAlignment" class="space-y-2"></div>
+                        </div>
+                        <div class="bg-green-50 rounded-lg p-4">
+                            <h4 class="font-medium text-green-700 mb-2">Application to Role</h4>
+                            <div id="modalCareerApplication" class="text-[#2F3F4A]"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Key Projects Section -->
+                <div class="modal-section">
+                    <h3 class="modal-section-title">Relevant Projects</h3>
+                    <div id="modalProjects" class="space-y-4">
+                        <!-- Projects will be dynamically populated -->
+                    </div>
+                </div>
+
+                <!-- Achievements Section -->
+                <div class="modal-section">
+                    <h3 class="modal-section-title">Key Achievements</h3>
+                    <div id="modalAchievements" class="space-y-2"></div>
+                </div>
+
+                <!-- Certifications Section -->
+                <div class="modal-section">
+                    <h3 class="modal-section-title">Certifications & Additional Training</h3>
+                    <div id="modalCertifications" class="resume-skills"></div>
+                </div>
+
+                <!-- Additional Information -->
+                <div class="modal-section">
+                    <h3 class="modal-section-title">Additional Information</h3>
+                    <div id="modalAdditionalInfo" class="space-y-4">
+                        <div class="bg-gray-50 rounded-lg p-4">
+                            <div id="modalRelevantCourses" class="space-y-2">
+                                <!-- Relevant courses will be dynamically populated -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% block extra_css %}
+        <style>
+            /* Education-specific styles */
+            .resume-modal[aria-hidden="true"] {
+                display: none;
+            }
+
+            .career-relevance-badge {
+                @apply inline-flex items-center px-3 py-1 rounded-full text-sm;
+                @apply bg-blue-100 text-blue-800;
+            }
+
+            .achievement-item {
+                @apply flex items-start gap-2;
+            }
+
+            .achievement-icon {
+                @apply flex-shrink-0 w-5 h-5 text-green-600 mt-1;
+            }
+        </style>
+    {% endblock %}
+
+    {% block extra_js %}
+        <script>
+            // Education-specific JavaScript initialization
+            document.addEventListener('DOMContentLoaded', () => {
+                const resumeManager = new ResumeManager();
+            });
+        </script>
+    {% endblock %}
+
+{% endblock %}

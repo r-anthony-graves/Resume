@@ -1,0 +1,161 @@
+{% load static %}
+
+{% block content %}
+    <div class="resume-container">
+        <!-- Section Header -->
+        <div class="mb-8">
+            <h2 id="experience-section" class="text-3xl font-serif text-[#1E2A32] mb-4">Professional Experience</h2>
+            <p class="text-[#5A7A8C]">Key roles and achievements throughout my career</p>
+        </div>
+
+        <!-- Experience Grid -->
+        <div class="resume-grid" role="list">
+            {% for position in positions %}
+                <div
+                        class="resume-card group"
+                        role="listitem"
+                        tabindex="0"
+                        aria-labelledby="position-title-{{ position.id }}"
+                        position-id="{{ position.id }}"
+                >
+                    <!-- Card Header -->
+                    <div class="resume-header">
+                        <span class="badge badge-outline resume-period">{{ position.period }}</span>
+                        <button
+                                class="expand-details-btn opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                                aria-label="View details for {{ position.title }}"
+                                type="button"
+                        >
+                            <svg class="w-6 h-6 text-[#5A7A8C] hover:text-[#1E2A32] transition-colors"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 viewBox="0 0 24 24"
+                                 aria-hidden="true"
+                            >
+                                <path stroke-linecap="round"
+                                      stroke-linejoin="round"
+                                      stroke-width="2"
+                                      d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                                />
+                                <path stroke-linecap="round"
+                                      stroke-linejoin="round"
+                                      stroke-width="2"
+                                      d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                                />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Card Content -->
+                    <h3 id="position-title-{{ position.id }}" class="resume-title">{{ position.title }}</h3>
+                    <div class="resume-company">{{ position.company }}</div>
+                    <div class="resume-location">{{ position.location }}</div>
+
+                    <!-- Skills Tags -->
+                    <div class="resume-skills">
+                        {% for skill in position.skills.all|slice:":3" %}
+                            <span class="resume-skill">{{ skill.name }}</span>
+                        {% endfor %}
+                        {% if position.skills.count > 3 %}
+                            <span class="resume-skill">+{{ position.skills.count|add:"-3" }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="workModal" class="resume-modal" role="dialog" aria-labelledby="modalTitle" aria-modal="true">
+        <div class="resume-modal-content">
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <div class="flex justify-between items-start">
+                    <span id="modalPeriod" class="badge badge-outline resume-period"></span>
+                    <button
+                            class="close-modal-btn text-[#5A7A8C] hover:text-[#1E2A32] transition-colors"
+                            aria-label="Close details"
+                            type="button"
+                    >
+                        <svg class="w-6 h-6"
+                             fill="none"
+                             stroke="currentColor"
+                             viewBox="0 0 24 24"
+                             aria-hidden="true"
+                        >
+                            <path stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  stroke-width="2"
+                                  d="M6 18L18 6M6 6l12 12"
+                            />
+                        </svg>
+                    </button>
+                </div>
+                <h2 id="modalTitle" class="resume-title"></h2>
+                <div id="modalCompany" class="resume-company"></div>
+                <div id="modalLocation" class="resume-location"></div>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="modal-body">
+                <!-- Stats Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Team Size</div>
+                        <div id="modalTeamSize" class="stat-value"></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Department</div>
+                        <div id="modalDepartment" class="stat-value"></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Location Type</div>
+                        <div id="modalLocationType" class="stat-value"></div>
+                    </div>
+                </div>
+
+                <!-- Responsibilities Section -->
+                <div class="modal-section">
+                    <h3 class="modal-section-title">Responsibilities</h3>
+                    <div id="modalResponsibilities" class="space-y-2"></div>
+                </div>
+
+                <!-- Achievements Section -->
+                <div class="modal-section">
+                    <h3 class="modal-section-title">Key Achievements</h3>
+                    <div id="modalAchievements" class="space-y-2"></div>
+                </div>
+
+                <!-- Skills Section -->
+                <div class="modal-section">
+                    <h3 class="modal-section-title">Technologies & Skills</h3>
+                    <div id="modalSkills" class="resume-skills"></div>
+                </div>
+
+                <!-- Projects Section -->
+                <div class="modal-section">
+                    <h3 class="modal-section-title">Projects</h3>
+                    <div id="modalProjects" class="space-y-4"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_css %}
+    <style>
+        /* Any page-specific styles can go here */
+        .resume-modal[aria-hidden="true"] {
+            display: none;
+        }
+    </style>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        // Any page-specific JavaScript initialization can go here
+        document.addEventListener('DOMContentLoaded', () => {
+            const resumeManager = new ResumeManager();
+        });
+    </script>
+{% endblock %}

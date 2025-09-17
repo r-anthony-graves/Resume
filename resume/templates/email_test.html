@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+    <div class="container mx-auto px-4 py-8">
+        <div class="max-w-2xl mx-auto bg-white shadow-lg rounded-lg p-6">
+            <h1 class="text-2xl font-bold mb-6">Email Test Console</h1>
+
+            <form id="emailTestForm" class="space-y-4">
+                {% csrf_token %}
+                <!-- From Email -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">From Email</label>
+                    <input type="email" name="from_email" id="from_email"
+                           value="r_anthony@ray.graves.com"
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                </div>
+
+                <!-- To Email -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">To Email</label>
+                    <input type="email" name="to_email" id="to_email"
+                           value="r_anthony@raygraves.com"
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                </div>
+
+                <!-- Subject -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Subject</label>
+                    <input type="text" name="subject" id="subject"
+                           value="Test Email"
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                </div>
+
+                <!-- Message -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Message</label>
+                    <textarea name="message" id="message" rows="4"
+                              class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">Test email message</textarea>
+                </div>
+
+                <!-- Port Selection -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">SMTP Port</label>
+                    <select name="port" id="port"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                        <option value="25">25 (SMTP)</option>
+                        <option value="465">465 (SMTPS)</option>
+                        <option value="587">587 (Submission)</option>
+                    </select>
+                </div>
+
+                <!-- Test Button -->
+                <button type="submit"
+                        class="w-full bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                    Send Test Email
+                </button>
+            </form>
+
+            <!-- Results Section -->
+            <div class="mt-6">
+                <h2 class="text-lg font-semibold mb-2">Test Results</h2>
+                <div id="testResults" class="p-4 border rounded-md bg-gray-50">
+                    <p>No tests run yet</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('emailTestForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const resultsDiv = document.getElementById('testResults');
+            resultsDiv.innerHTML = '<p class="text-gray-600">Testing...</p>';
+
+            const formData = {
+                from_email: document.getElementById('from_email').value,
+                to_email: document.getElementById('to_email').value,
+                subject: document.getElementById('subject').value,
+                message: document.getElementById('message').value,
+                port: document.getElementById('port').value
+            };
+
+            fetch('/resume/test-email/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                },
+                body: JSON.stringify(formData)
+            })
+                .then(response => response.json())
+                .then(data => {
+                    let resultHtml = '';
+                    if (data.status === 'success') {
+                        resultHtml = `
+                <div class="text-green-600">
+                    <p class="font-semibold">✓ ${data.message}</p>
+                    <p class="text-sm mt-2">Sent via port: ${data.configuration.port}</p>
+                    <p class="text-sm">Timestamp: ${data.timestamp}</p>
+                </div>
+            `;
+                    } else {
+                        resultHtml = `
+                <div class="text-red-600">
+                    <p class="font-semibold">✗ ${data.message}</p>
+                    <p class="text-sm mt-2">${data.error_details}</p>
+                    <div class="mt-4">
+                        <p class="font-medium">Troubleshooting Tips:</p>
+                        <ul class="list-disc list-inside text-sm">
+                            ${data.troubleshooting_tips.map(tip => `<li>${tip}</li>`).join('')}
+                        </ul>
+                    </div>
+                </div>
+            `;
+                    }
+                    resultsDiv.innerHTML = resultHtml;
+                })
+                .catch(error => {
+                    resultsDiv.innerHTML = `
+            <div class="text-red-600">
+                <p class="font-semibold">✗ Error occurred</p>
+                <p class="text-sm mt-2">${error.message}</p>
+            </div>
+        `;
+                });
+        });
+    </script>
+{% endblock %}

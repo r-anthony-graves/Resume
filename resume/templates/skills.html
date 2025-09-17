@@ -1,0 +1,107 @@
+
+{% load static %}
+
+{% block content %}
+    <div class="resume-container">
+        <!-- Section Header -->
+        <div class="mb-8">
+            <h2 id="technical-skills" class="text-3xl font-serif text-[#1E2A32] mb-4">Technical Skills & Expertise</h2>
+            <p class="text-[#5A7A8C]">Core competencies and technical proficiencies</p>
+        </div>
+
+        <!-- Skills Grid -->
+        <div class="resume-grid">
+            {% for category in skill_categories %}
+                <div class="resume-card group">
+                    <div class="resume-header">
+                        <span class="badge badge-outline resume-period">{{ category.name }}</span>
+                        <button
+                                class="expand-details-btn opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                                aria-label="View details for {{ category.title }}"
+                                type="button"
+                                category-id="{{ category.id }}"
+                        >
+                            <svg class="w-6 h-6 text-[#5A7A8C] hover:text-[#1E2A32] transition-colors"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 viewBox="0 0 24 24"
+                                 aria-hidden="true"
+                            >
+                                <path stroke-linecap="round"
+                                      stroke-linejoin="round"
+                                      stroke-width="2"
+                                      d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+                                />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <h3 class="resume-title">{{ category.title }}</h3>
+
+                    <div class="resume-skills">
+                        {% for skill in category.skills.all %}
+                            <span class="resume-skill">{{ skill.name }}</span>
+                        {% endfor %}
+                    </div>
+
+                    {% if category.description %}
+                        <div class="mt-4 text-[#2F3F4A]">
+                            {{ category.description }}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Skills Category Modal -->
+    <div id="skillsModal" class="resume-modal" role="dialog" aria-labelledby="modalSkillsTitle" aria-modal="true">
+        <div class="resume-modal-content">
+            <div class="modal-header">
+                <div class="flex justify-between items-start">
+                    <span id="modalSkillsCategory" class="badge badge-outline resume-period"></span>
+                    <button
+                            class="close-modal-btn text-[#5A7A8C] hover:text-[#1E2A32] transition-colors"
+                            aria-label="Close details"
+                            type="button"
+                    >
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+                <h2 id="modalSkillsTitle" class="resume-title"></h2>
+            </div>
+
+            <div class="modal-body">
+                <div class="modal-section">
+                    <h3 class="modal-section-title">Overview</h3>
+                    <div id="modalSkillsDescription" class="text-[#2F3F4A]"></div>
+                </div>
+
+                <div class="modal-section">
+                    <h3 class="modal-section-title">Key Skills</h3>
+                    <div id="modalSkillsList" class="resume-skills"></div>
+                </div>
+
+                <div class="modal-section">
+                    <h3 class="modal-section-title">Projects & Applications</h3>
+                    <div id="modalSkillsProjects" class="space-y-4"></div>
+                </div>
+
+                <div class="modal-section">
+                    <h3 class="modal-section-title">Certifications & Training</h3>
+                    <div id="modalSkillsCertifications" class="space-y-2"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const resumeManager = new ResumeManager();
+        });
+    </script>
+{% endblock %}
