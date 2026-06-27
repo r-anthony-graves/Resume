@@ -1,22 +1,10 @@
 from django import forms
+from django.conf import settings
 from django.contrib import messages
 from django.http import JsonResponse, Http404
-from django.shortcuts import render, redirect
-from django.views import View
+from django.shortcuts import render, get_object_or_404
 from django.core.mail import send_mail
-from django.views.decorators.csrf import csrf_exempt
-from django.views.decorators.http import require_http_methods
-import smtplib
-from email.mime.text import MIMEText
-from email.mime.multipart import MIMEMultipart
 import logging
-from datetime import datetime
-import json
-from django.shortcuts import render
-from django.shortcuts import get_object_or_404
-from django.http import Http404
-from .models import Project, CodeSample, ProjectFramework, ProjectDemo
-from ResumeProject import settings
 from .models import (
     PersonalInfo,
     Education,
@@ -25,7 +13,10 @@ from .models import (
     Project,
     Achievement,
     Contact,
-    State
+    State,
+    CodeSample,
+    ProjectFramework,
+    ProjectDemo,
 )
 
 # Configure logging
@@ -84,64 +75,9 @@ def achievements_detail(request):
     achievements = Achievement.objects.filter(personal_info=personal_info).select_related('personal_info')
     return render(request, 'achievements.html', {'achievements': achievements})
 
-class AchievementListView(View):
-    """Class-based view for listing achievements."""
-    template_name = 'achievement_list.html'
-
-    def get(self, request):
-        achievements = Achievement.objects.all()
-        context = {'achievements': achievements}
-        return render(request, self.template_name, context)
-
 def resume_view(request):
     """Basic resume view."""
     return render(request, 'resume.html')
-
-def send_email_smtp(subject, message, to_email, from_email, username, password):
-    """Helper function to send emails via SMTP with multiple port attempts."""
-    msg = MIMEMultipart()
-    msg['Subject'] = subject
-    msg['From'] = from_email
-    msg['To'] = to_email
-    msg.attach(MIMEText(message, 'plain'))
-
-    # Try different SMTP configurations
-    smtp_configs = [
-        {'port': 25, 'ssl': False, 'name': 'SMTP'},
-        {'port': 465, 'ssl': True, 'name': 'SMTPS'},
-        {'port': 587, 'ssl': False, 'name': 'Submission'}
-    ]
-
-    last_error = None
-    for config in smtp_configs:
-        try:
-            logger.info(f"Attempting to send email via {config['name']} (Port {config['port']})")
-
-            if config['ssl']:
-                server = smtplib.SMTP_SSL('localhost', config['port'], timeout=10)
-            else:
-                server = smtplib.SMTP('localhost', config['port'], timeout=10)
-
-            server.ehlo()
-
-            # Try STARTTLS for non-SSL connections
-            if not config['ssl'] and server.has_extn('STARTTLS'):
-                server.starttls()
-                server.ehlo()
-
-            server.login(username, password)
-            server.send_message(msg)
-            server.quit()
-
-            logger.info(f"Email sent successfully via {config['name']}")
-            return True, None
-
-        except Exception as e:
-            last_error = f"Failed on {config['name']} (Port {config['port']}): {str(e)}"
-            logger.error(last_error)
-            continue
-
-    return False, last_error
 
 def contact(request):
     """Contact form view with explicit success/error messages."""
@@ -339,105 +275,6 @@ def states_api(request):
     return JsonResponse({"states": states})
 
 
-@csrf_exempt
-def test_email(request):
-    """Enhanced email testing view with form interface."""
-    if request.method == 'GET':
-        return render(request, 'email_test.html')
-
-    elif request.method == 'POST':
-        try:
-            # Parse JSON data from request
-            data = json.loads(request.body)
-
-            # Extract email details
-            subject = data.get('subject', 'Test Email')
-            message = data.get('message', 'This is a test email.')
-            from_email = data.get('from_email', 'r_anthony@ray.graves.com')
-            to_email = data.get('to_email', 'r_anthony@raygraves.com')
-            port = int(data.get('port', 25))
-
-            logger.info(f"Starting email test with port {port}")
-
-            # Create specific configuration for requested port
-            smtp_config = {
-                'port': port,
-                'ssl': port == 465,
-                'name': 'SMTPS' if port == 465 else 'SMTP'
-            }
-
-            # Try to send email
-            try:
-                if smtp_config['ssl']:
-                    server = smtplib.SMTP_SSL('localhost', port, timeout=10)
-                else:
-                    server = smtplib.SMTP('localhost', port, timeout=10)
-
-                server.ehlo()
-
-                if not smtp_config['ssl'] and server.has_extn('STARTTLS'):
-                    server.starttls()
-                    server.ehlo()
-
-                # Login and send
-                server.login('r_anthony@ray.graves.com', 'Abouraboye_2024')
-
-                # Create email message
-                msg = MIMEMultipart()
-                msg['Subject'] = subject
-                msg['From'] = from_email
-                msg['To'] = to_email
-                msg.attach(MIMEText(message, 'plain'))
-
-                server.send_message(msg)
-                server.quit()
-
-                logger.info(f"Email sent successfully via port {port}")
-
-                return JsonResponse({
-                    'status': 'success',
-                    'message': f'Email sent successfully via port {port}',
-                    'configuration': {
-                        'port': port,
-                        'from_email': from_email,
-                        'to_email': to_email
-                    },
-                    'timestamp': datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-                })
-
-            except Exception as e:
-                error_msg = f"Failed to send via port {port}: {str(e)}"
-                logger.error(error_msg)
-                return JsonResponse({
-                    'status': 'error',
-                    'message': 'Failed to send email',
-                    'error_details': error_msg,
-                    'troubleshooting_tips': [
-                        f'Check if port {port} is open and available',
-                        'Verify James mail server is running',
-                        'Check credentials',
-                        'Verify firewall settings',
-                        'Check James server logs'
-                    ]
-                }, status=500)
-
-
-
-        except json.JSONDecodeError:
-            return JsonResponse({
-                'status': 'error',
-                'message': 'Invalid JSON data',
-                'error_details': 'The request body could not be parsed as JSON'
-            }, status=400)
-
-        except Exception as e:
-            logger.error(f"Unexpected error in email test: {str(e)}")
-            return JsonResponse({
-                'status': 'error',
-                'message': 'An unexpected error occurred',
-                'error_details': str(e)
-            }, status=500)
-
 # Project and Showcase views (updated)
 def projects(request):
     """View for listing all projects - currently shows framework showcase template."""
@@ -451,17 +288,6 @@ def projects(request):
         logger.error(f"Error in projects view: {str(e)}")
         raise Http404("Projects currently unavailable")
 
-def project_demo(request):
-    """View for the project showcase page with framework demonstrations."""
-    try:
-        context = {
-            'page_title': 'Project Framework Showcase',
-            'showcase_component': True  # Flag to load React component
-        }
-        return render(request, 'showcase_list.html', context)
-    except Exception as e:
-        logger.error(f"Error in project_demo view: {str(e)}")
-        raise Http404("Project showcase currently unavailable")
 def project_demo(request):
     """View for the project showcase page with framework demonstrations."""
     try:

@@ -6,31 +6,11 @@ from dotenv import load_dotenv
 # Build paths inside the project
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Custom load_dotenv function
-def load_dotenv(path):
-    """Load environment variables from .env file"""
-    if path.exists():
-        with open(path) as f:
-            for line in f:
-                line = line.strip()
-                if line and not line.startswith('#'):
-                    try:
-                        key, value = line.split('=', 1)
-                        os.environ.setdefault(key.strip(), value.strip().strip("'").strip('"'))
-                    except ValueError:
-                        continue
-
-# Try to use python-dotenv if installed
-try:
-    from dotenv import load_dotenv
-except ImportError:
-    print("python-dotenv not installed. Using basic environment variable loader.")
-
 # Load environment variables
 load_dotenv(BASE_DIR / '.env')
 
 # Security settings
-SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'django-insecure-your-development-key-here')
+SECRET_KEY = os.environ['DJANGO_SECRET_KEY']
 DEBUG = os.environ.get('DJANGO_DEBUG', 'True') == 'True'
 ALLOWED_HOSTS = os.environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1,testserver').split(',')
 
@@ -138,21 +118,21 @@ MEDIA_ROOT = BASE_DIR / 'media'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
-
-# Load environment variables
-load_dotenv()
-
 # Email configuration
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = os.environ.get('EMAIL_HOST', 'smtp.ionos.com')
 EMAIL_PORT = int(os.environ.get('EMAIL_PORT', 587))
 EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'True') == 'True'
-EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', 'r_anthony@raygraves.com')
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
-DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'r_anthony@raygraves.com')
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', EMAIL_HOST_USER)
 
 # CORS settings
-CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get('CORS_ALLOWED_ORIGINS', '').split(',')
+    if origin.strip()
+]
 
 # Rest Framework settings
 REST_FRAMEWORK = {
@@ -316,9 +296,3 @@ CSRF_COOKIE_SECURE = not DEBUG
 FILE_UPLOAD_MAX_MEMORY_SIZE = 5242880  # 5MB
 FILE_UPLOAD_PERMISSIONS = 0o644
 FILE_UPLOAD_DIRECTORY_PERMISSIONS = 0o755
-
-PROJECT_MEDIA_DIRS = {
-    'WORKSPACE': BASE_DIR / 'media' / 'projects' / 'workspace',
-    'OUTPUTS': BASE_DIR / 'media' / 'projects' / 'outputs',
-    'TEMP': BASE_DIR / 'media' / 'projects' / 'temp'
-}

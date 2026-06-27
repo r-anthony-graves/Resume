@@ -19,8 +19,6 @@ urlpatterns = [
     path('states/', views.states_api, name='states_api'),
     path('api/states/', views.get_states, name='get_states'),
 
-    # Testing endpoints
-    path('test-email/', views.test_email, name='test_email'),
     # Project showcase section
     path('projects/', views.projects, name='projects'),  # -> project_list.html
     path('showcase/', views.project_demo, name='showcase_list'),
