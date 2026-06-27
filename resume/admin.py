@@ -7,6 +7,7 @@ from .models import (
     Education,
     WorkExperience,
     Skill,
+    Certification,
     Project,
     Achievement,
     Contact,
@@ -67,6 +68,14 @@ class SkillAdmin(admin.ModelAdmin):
                            obj.id,
                            count)
     project_count.short_description = 'Used in Projects'
+
+@admin.register(Certification)
+class CertificationAdmin(admin.ModelAdmin):
+    list_display = ('name', 'issuing_organization', 'completion_date', 'created_at')
+    list_filter = ('issuing_organization', 'completion_date')
+    search_fields = ('name', 'issuing_organization', 'description')
+    ordering = ('-completion_date', 'name')
+    readonly_fields = ('created_at', 'updated_at')
 
 @admin.register(Project)
 class ProjectAdmin(admin.ModelAdmin):

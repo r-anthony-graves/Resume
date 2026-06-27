@@ -95,10 +95,10 @@ python manage.py createsuperuser
 
 ### 7. Run the Development Server
 ```bash
-python manage.py runserver
+python manage.py runserver 8080
 ```
 
-Visit the site at: [http://127.0.0.1:8000/](http://127.0.0.1:8000/)
+Visit the site at: [http://127.0.0.1:8080/](http://127.0.0.1:8080/)
 
 ---
 

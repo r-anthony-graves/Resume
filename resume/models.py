@@ -38,7 +38,7 @@ class Education(models.Model):
     institution = models.CharField(max_length=200)
     degree = models.CharField(max_length=200)
     field_of_study = models.CharField(max_length=200)
-    start_date = models.DateField()
+    start_date = models.DateField(null=True, blank=True)
     end_date = models.DateField(null=True, blank=True)
     gpa = models.DecimalField(max_digits=3, decimal_places=2, blank=True, null=True)
     description = models.TextField(blank=True)
@@ -95,6 +95,26 @@ class Skill(models.Model):
 
     def __str__(self):
         return f"{self.name} - {self.level}"
+
+class Certification(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    personal_info = models.ForeignKey(PersonalInfo, on_delete=models.CASCADE, related_name='certifications')
+    name = models.CharField(max_length=255)
+    issuing_organization = models.CharField(max_length=200, blank=True)
+    completion_date = models.DateField(null=True, blank=True)
+    credential_url = models.URLField(blank=True)
+    description = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Certification"
+        verbose_name_plural = "Certifications"
+        ordering = ['-completion_date', 'name']
+
+    def __str__(self):
+        return self.name
+
 
 class Project(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)

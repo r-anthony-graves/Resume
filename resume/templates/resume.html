@@ -1,278 +1,100 @@
 {% extends 'base.html' %}
+{% load resume_extras %}
 {% block content %}
 
 <main class="resume-container max-w-6xl mx-auto px-6 py-12">
 
-
-   <section class="bg-white rounded-xl shadow-md p-8 mb-10">
+    <section class="bg-white rounded-xl shadow-md p-8 mb-10">
         <h2 class="text-2xl font-serif text-[#1E2A32] mb-6">Professional Summary</h2>
         <div class="space-y-4">
-
-                <p><strong>Experienced Business Analyst and Application Developer</strong> with over 10 years of expertise in modernizing government and healthcare systems, I bring a unique blend of legacy system knowledge and cutting-edge technical skills. Currently completing a <strong>BS in Information Technology at Purdue Global University (GPA 3.65)</strong>, my background spans a range of programming languages and tools, from <strong>ASP, Access, and Visual Basic to Java, Python, and C#</strong>. My work with the County of Riverside, the City of Long Beach, and Kaiser Permanente has involved developing secure, scalable applications and automation tools that drive operational efficiency and accuracy in financial reporting.</p>
-
-                <p>Equipped with certifications in <strong>Spring Boot</strong> and <strong>Google Data Analytics</strong>, I am dedicated to advancing my technical knowledge and remaining adaptable in an ever-evolving field. My career has been built on bridging business needs with technical execution, delivering solutions that optimize processes, enhance security, and ensure compliance. This track record of impactful contributions to government and healthcare IT environments reflects my commitment to excellence in public service and my ability to drive meaningful improvements through technology.</p>
+            <p>{{ personal_info.summary|linebreaks }}</p>
         </div>
     </section>
 
+    {% if education %}
     <section class="mb-10">
         <h2 class="text-4xl font-serif text-[#1E2A32] mb-8 font-bold">Education</h2>
-        <div class="bg-white rounded-xl shadow-md p-8 hover:shadow-2xl transition-all duration-300">
-            <h3 class="text-2xl font-serif text-[#1E2A32] mb-4">Bachelor of Science in Information Technology</h3>
-            <div class="mb-4">
-                <p class="font-medium">Purdue Global University</p>
-                <p class="text-[#5A7A8C]">Expected Graduation: November 26, 2024</p>
-                <p class="mt-2">Programming and Software Development</p>
+        <div class="grid grid-cols-1 gap-10">
+            {% for edu in education %}
+            <div class="bg-white rounded-xl shadow-md p-8 hover:shadow-2xl transition-all duration-300">
+                <h3 class="text-2xl font-serif text-[#1E2A32] mb-4">{{ edu.degree|default:edu.field_of_study }}</h3>
+                <div class="mb-4">
+                    <p class="font-medium">{{ edu.institution }}</p>
+                    <p class="text-[#5A7A8C]">
+                        {{ edu.start_date|date:"M Y" }} - {% if edu.end_date %}{{ edu.end_date|date:"M Y" }}{% else %}Present{% endif %}
+                    </p>
+                    {% if edu.field_of_study and edu.degree %}<p class="mt-2">{{ edu.field_of_study }}</p>{% endif %}
+                    {% if edu.gpa %}<p class="mt-2">GPA: {{ edu.gpa }}</p>{% endif %}
+                </div>
+                {% if edu.description %}<p class="mb-4">{{ edu.description }}</p>{% endif %}
             </div>
-            <p class="mb-4">I've maintained a 3.65 GPA while mastering programming, software engineering, and database development. With 175 credit hours, I've gained hands-on experience in backend development and system architecture, preparing me for mid-level roles. My education emphasizes project management and real-world applications.</p>
-            <footer class="text-center text-[#5A7A8C] font-medium mt-6 pt-6 border-t border-gray-100">
-                Academic Achievement & Technical Mastery
-            </footer>
+            {% endfor %}
         </div>
     </section>
+    {% endif %}
 
+    {% if certifications %}
     <section class="mb-10">
         <h2 class="text-4xl font-serif text-[#1E2A32] mb-8 font-bold">Professional Certifications</h2>
         <div class="bg-white rounded-xl shadow-md p-8">
             <ul class="space-y-6">
+                {% for cert in certifications %}
                 <li>
-                    <h3 class="text-xl font-medium mb-2">Spring Boot for Beginners</h3>
-                    <p class="text-[#5A7A8C]">Amigoscode | November 2023</p>
-                    <p>Skills acquired: Java Spring Boot, REST APIs, application architecture</p>
+                    <h3 class="text-xl font-medium mb-2">
+                        {% if cert.credential_url %}<a href="{{ cert.credential_url }}" target="_blank" rel="noopener">{{ cert.name }}</a>{% else %}{{ cert.name }}{% endif %}
+                    </h3>
+                    <p class="text-[#5A7A8C]">
+                        {{ cert.issuing_organization }}{% if cert.completion_date %} | {{ cert.completion_date|date:"F Y" }}{% endif %}
+                    </p>
+                    {% if cert.description %}<p>{{ cert.description }}</p>{% endif %}
                 </li>
-                <li>
-                    <h3 class="text-xl font-medium mb-2">Google Data Analytics Professional Certificate</h3>
-                    <p>Comprehensive training in data analytics processes and tools</p>
-                </li>
+                {% endfor %}
             </ul>
-            <footer class="text-center text-[#5A7A8C] font-medium mt-6 pt-6 border-t border-gray-100">
-                Professional Development & Specialized Training
-            </footer>
         </div>
     </section>
+    {% endif %}
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-10 mb-10">
-        <section class="bg-white rounded-xl shadow-md p-8">
-            <h2 class="text-2xl font-serif text-[#1E2A32] mb-6 text-center">Technical Skills</h2>
+    {% if skills %}
+    <section class="mb-10">
+        <div class="bg-white rounded-xl shadow-md p-8">
+            <h2 class="text-2xl font-serif text-[#1E2A32] mb-6 text-center">Skills</h2>
             <ul class="space-y-2">
-                <li>Java</li>
-                <li>C#</li>
-                <li>Python</li>
-                <li>PHP</li>
-                <li>Database Design and SQL Syntax</li>
-                <li>Spring Boot</li>
-                <li>HTML/CSS</li>
-                <li>Agile/SDLC Project Management</li>
-                <li>Version Control (GitHub)</li>
-                <li>Linux OS</li>
+                {% for skill in skills %}
+                <li>{{ skill.name }} <span class="text-[#5A7A8C]">({{ skill.get_level_display }})</span></li>
+                {% endfor %}
             </ul>
-            <footer class="text-center text-[#5A7A8C] font-medium mt-6 pt-6 border-t border-gray-100">
-                Technical Expertise
-            </footer>
-        </section>
+        </div>
+    </section>
+    {% endif %}
 
-        <section class="bg-white rounded-xl shadow-md p-8">
-            <h2 class="text-2xl font-serif text-[#1E2A32] mb-6 text-center">Soft Skills</h2>
-            <ul class="space-y-2">
-                <li>Problem-Solving Ability</li>
-                <li>Critical Thinking</li>
-                <li>Communication Skills</li>
-                <li>Attention to Detail</li>
-                <li>Adaptability</li>
-                <li>Customer Service Orientation</li>
-                <li>Teamwork - Collaborating</li>
-                <li>Project Organization</li>
-                <li>Interpersonal Skills</li>
-            </ul>
-            <footer class="text-center text-[#5A7A8C] font-medium mt-6 pt-6 border-t border-gray-100">
-                Professional Capabilities
-            </footer>
-        </section>
-    </div>
-
+    {% if work_experience %}
     <section class="mb-10">
         <h2 class="text-4xl font-serif text-[#1E2A32] mb-8 font-bold">Work Experience</h2>
         <div class="grid grid-cols-1 gap-10">
+            {% for job in work_experience %}
             <article class="bg-white rounded-xl shadow-md p-8 hover:shadow-2xl transition-all duration-300 hover:-translate-y-2">
-                <h3 class="text-2xl font-serif text-[#1E2A32] mb-4">Web Developer</h3>
+                <h3 class="text-2xl font-serif text-[#1E2A32] mb-4">{{ job.position }}</h3>
                 <div class="mb-4">
-                    <p class="font-medium">Self-Employed</p>
-                    <p class="text-[#5A7A8C]">January 2011 - January 2012 | Waverly, IA</p>
-                    <p class="text-[#5A7A8C]">40 Hours per Week | Contract, $1,500 per week</p>
+                    <p class="font-medium">{{ job.company }}</p>
+                    <p class="text-[#5A7A8C]">
+                        {{ job.city }}{% if job.city and job.state %}, {% endif %}{{ job.state }}
+                        | {{ job.start_date|date:"M Y" }} - {% if job.end_date %}{{ job.end_date|date:"M Y" }}{% else %}Present{% endif %}
+                    </p>
                 </div>
-                <p class="mb-4">As a self-employed web developer, I created custom websites for various clients, addressing specific business needs and providing tailored solutions. I oversaw the full project lifecycle, ensuring timely delivery and ongoing support for website updates and security.</p>
+                {% with bullets=job.description|splitlines %}
+                {% if bullets %}
                 <ul class="list-disc pl-5 space-y-2">
-                    <li>Designed and developed custom websites for various clients</li>
-                    <li>Managed all project lifecycle phases from requirements gathering to deployment</li>
-                    <li>Delivered post-launch support and created a content management system (CMS) for clients</li>
+                    {% for bullet in bullets %}
+                    <li>{{ bullet }}</li>
+                    {% endfor %}
                 </ul>
-                <footer class="text-center text-[#5A7A8C] font-medium mt-6 pt-6 border-t border-gray-100">
-                    Web Development & Project Management
-                </footer>
+                {% endif %}
+                {% endwith %}
             </article>
-
-            <article class="bg-white rounded-xl shadow-md p-8 hover:shadow-2xl transition-all duration-300 hover:-translate-y-2">
-                <h3 class="text-2xl font-serif text-[#1E2A32] mb-4">Home Health Care Provider</h3>
-                <div class="mb-4">
-                    <p class="font-medium">Iowa Department of Public Health</p>
-                    <p class="text-[#5A7A8C]">321 E. 12th Street | Des Moines, IA 50319</p>
-                    <p class="text-[#5A7A8C]">January 2008 - January 2024 | 20 Hours per Week | Salary: $1,500 monthly</p>
-                </div>
-                <p class="mb-4">This role involved providing dedicated home healthcare services to an elderly family member, focusing on personal care and medication management. I worked closely with healthcare professionals to ensure adherence to treatment plans and improve the patient's quality of life.</p>
-                <ul class="list-disc pl-5 space-y-2">
-                    <li>Provided full-time care for an elderly family member, including personal care and medication management</li>
-                    <li>Coordinated with healthcare professionals and developed a personalized care plan</li>
-                </ul>
-                <footer class="text-center text-[#5A7A8C] font-medium mt-6 pt-6 border-t border-gray-100">
-                    Healthcare Management & Patient Care
-                </footer>
-            </article>
-
-            <article class="bg-white rounded-xl shadow-md p-8 hover:shadow-2xl transition-all duration-300 hover:-translate-y-2">
-                <h3 class="text-2xl font-serif text-[#1E2A32] mb-4">Consultant (Kaiser Permanente)</h3>
-                <div class="mb-4">
-                    <p class="font-medium">Robert Half Technology</p>
-                    <p class="text-[#5A7A8C]">2884 Sand Hill Road | Menlo Park, CA 94025</p>
-                    <p class="text-[#5A7A8C]">February 2007 - November 2007 | 40 Hours per Week | Salary: $35 per hour</p>
-                </div>
-                <p class="mb-4">In this role, I collaborated with Kaiser Permanente's financial department to streamline financial reporting systems. My work included developing automation tools and providing end-user training for smooth system transitions.</p>
-                <ul class="list-disc pl-5 space-y-2">
-                    <li>Developed automation tools using VBA in Excel for financial reporting</li>
-                    <li>Provided user training and collaborated with finance teams to align technical solutions with business needs</li>
-                </ul>
-                <footer class="text-center text-[#5A7A8C] font-medium mt-6 pt-6 border-t border-gray-100">
-                    Process Automation & Training
-                </footer>
-            </article>
-
-            <article class="bg-white rounded-xl shadow-md p-8 hover:shadow-2xl transition-all duration-300 hover:-translate-y-2">
-                <h3 class="text-2xl font-serif text-[#1E2A32] mb-4">Consultant (MRM Worldwide)</h3>
-                <div class="mb-4">
-                    <p class="font-medium">Robert Half Technology</p>
-                    <p class="text-[#5A7A8C]">2884 Sand Hill Road | Menlo Park, CA 94025</p>
-                    <p class="text-[#5A7A8C]">February 2007 - November 2007 | 40 Hours per Week | Salary: $30 per hour</p>
-                </div>
-                <p class="mb-4">During my tenure at MRM Worldwide, I was responsible for supporting the web development team, focusing on internal SharePoint site maintenance and content updates. I ensured timely resolution of technical issues to keep platforms operational and aligned with communication needs.</p>
-                <ul class="list-disc pl-5 space-y-2">
-                    <li>Supported web development by maintaining and updating the internal SharePoint site</li>
-                    <li>Resolved urgent technical issues and maintained platform efficiency</li>
-                </ul>
-                <footer class="text-center text-[#5A7A8C] font-medium mt-6 pt-6 border-t border-gray-100">
-                    SharePoint Development & Maintenance
-                </footer>
-            </article>
-
-            <article class="bg-white rounded-xl shadow-md p-8 hover:shadow-2xl transition-all duration-300 hover:-translate-y-2">
-                <h3 class="text-2xl font-serif text-[#1E2A32] mb-4">Volunteer Developer</h3>
-                <div class="mb-4">
-                    <p class="font-medium">Safe Refuge (formerly S.A.F. Inc.)</p>
-                    <p class="text-[#5A7A8C]">3125 East 7th Street | Long Beach, CA 90804</p>
-                    <p class="text-[#5A7A8C]">November 2006 - January 2007 | 20 Hours per Week | Salary: $200 weekly stipend</p>
-                </div>
-                <p class="mb-4">As a volunteer developer, I contributed to the development of an enterprise portal application to streamline internal data management for a non-profit organization. I provided ongoing maintenance and updates to meet operational needs.</p>
-                <ul class="list-disc pl-5 space-y-2">
-                    <li>Assisted in the Development of a portal application to improve internal data management</li>
-                    <li>Provided ongoing maintenance and system updates</li>
-                </ul>
-                <footer class="text-center text-[#5A7A8C] font-medium mt-6 pt-6 border-t border-gray-100">
-                    Non-Profit Tech Solutions
-                </footer>
-            </article>
-
-            <article class="bg-white rounded-xl shadow-md p-8 hover:shadow-2xl transition-all duration-300 hover:-translate-y-2">
-                <h3 class="text-2xl font-serif text-[#1E2A32] mb-4">Developer Analyst</h3>
-                <div class="mb-4">
-                    <p class="font-medium">PMI Delta Dental</p>
-                    <p class="text-[#5A7A8C]">P.O. Box 1803 | Alpharetta, GA 30023</p>
-                    <p class="text-[#5A7A8C]">May 2004 - August 2004 | 40 Hours per Week | Salary: $30 per hour</p>
-                </div>
-                <p class="mb-4">Led initial development for the conversion of a credential verification system through strategic stakeholder engagement and analysis of insurance provider operations. Established foundation for automation by translating complex provider credentialing workflows into detailed technical specifications for MS Access/VBA implementation.</p>
-                <ul class="list-disc pl-5 space-y-2">
-                    <li>Mastered insurance provider credentialing operations, successfully translating complex business rules into comprehensive technical requirements</li>
-                    <li>Developed initial framework for an automated verification system designed to consolidate multiple manual processes</li>
-                </ul>
-                <footer class="text-center text-[#5A7A8C] font-medium mt-6 pt-6 border-t border-gray-100">
-                    Healthcare Systems Analysis
-                </footer>
-            </article>
-
-            <article class="bg-white rounded-xl shadow-md p-8 hover:shadow-2xl transition-all duration-300 hover:-translate-y-2">
-                <h3 class="text-2xl font-serif text-[#1E2A32] mb-4">Senior Developer Analyst</h3>
-                <div class="mb-4">
-                    <p class="font-medium">County of Riverside</p>
-                    <p class="text-[#5A7A8C]">4080 Lemon Street | Riverside, CA 92501</p>
-                    <p class="text-[#5A7A8C]">October 1999 - May 2003 | 40 Hours per Week | Salary: $35 per hour</p>
-                </div>
-                <p class="mb-4">Contributed to technical requirements gathering and development across multiple platforms, including Visual Basic 6, Java, and ASP for web applications. Created database solutions and productivity tools using Microsoft Access and Excel VBA to optimize business processes.</p>
-                <ul class="list-disc pl-5 space-y-2">
-                    <li>Designed and implemented an automated supply order routing system using Access/VBA that streamlined departmental procurement processes</li>
-                    <li>Built a Java-based vendor reporting system that automated data compilation and report generation</li>
-                    <li>Developed integrated Microsoft Access databases with custom front-end interfaces to improve data management efficiency</li>
-                </ul>
-                <footer class="text-center text-[#5A7A8C] font-medium mt-6 pt-6 border-t border-gray-100">
-                    Enterprise Systems Development
-                </footer>
-            </article>
-
-            <article class="bg-white rounded-xl shadow-md p-8 hover:shadow-2xl transition-all duration-300 hover:-translate-y-2">
-                <h3 class="text-2xl font-serif text-[#1E2A32] mb-4">Consultant</h3>
-                <div class="mb-4">
-                    <p class="font-medium">Maxim Consulting</p>
-                    <p class="text-[#5A7A8C]">March 1999 - October 1999 | 40 Hours per Week | Salary: $30 per hour</p>
-                </div>
-                <p class="mb-4">Assisted in gathering functional and non-functional requirements by documenting business processes and user needs. Gained hands-on experience developing Visual Basic 6 applications and Microsoft Access databases. Worked alongside consultants providing software solutions to small businesses, learning how to translate business requirements into technical solutions.</p>
-                <ul class="list-disc pl-5 space-y-2">
-                    <li>Supported development of custom desktop applications and Access databases</li>
-                    <li>Learned to analyze and document business processes for software requirements</li>
-                </ul>
-                <footer class="text-center text-[#5A7A8C] font-medium mt-6 pt-6 border-t border-gray-100">
-                    Business Analysis & Development
-                </footer>
-            </article>
-
-            <article class="bg-white rounded-xl shadow-md p-8 hover:shadow-2xl transition-all duration-300 hover:-translate-y-2">
-                <h3 class="text-2xl font-serif text-[#1E2A32] mb-4">Database Administrator (DBA)</h3>
-                <div class="mb-4">
-                    <p class="font-medium">City of Long Beach</p>
-                    <p class="text-[#5A7A8C]">411 W. Ocean Boulevard, 10th Floor | Long Beach, CA 90802</p>
-                    <p class="text-[#5A7A8C]">February 1996 - March 1999 | 40 Hours per Week | Salary: $25 per hour</p>
-                </div>
-                <p class="mb-4">As a Database Assistant for the City of Long Beach Community Resources Department, developed a survey tracking database to support business outreach initiatives. Gained hands-on experience with Microsoft Access and Visual Basic while creating a solution to manage community feedback.</p>
-                <ul class="list-disc pl-5 space-y-2">
-                    <li>Developed and implemented a database application using Access/VBA to generate business mailing lists and track survey responses</li>
-                    <li>Created custom reports to analyze business community feedback from returned surveys</li>
-                    <li>Built user-friendly interface for staff to manage survey distribution and response data</li>
-                </ul>
-                <footer class="text-center text-[#5A7A8C] font-medium mt-6 pt-6 border-t border-gray-100">
-                    Database Management & Analysis
-                </footer>
-            </article>
-
-            <article class="bg-white rounded-xl shadow-md p-8 hover:shadow-2xl transition-all duration-300 hover:-translate-y-2">
-                <h3 class="text-2xl font-serif text-[#1E2A32] mb-4">As-Needed Technical Support</h3>
-                <div class="mb-4">
-                    <p class="font-medium">Dynamic Investment (formerly AJF Investments)</p>
-                    <p class="text-[#5A7A8C]">1968 W Adams Blvd | Los Angeles, CA</p>
-                    <p class="text-[#5A7A8C]">January 2000 - January 2015 | On-Call Hours | Avg 2 projects per year | Salary: $200 - $250 per project</p>
-                </div>
-                <p class="mb-4">Provided responsive on-call technical support for hardware and software issues over a 15-year period, ensuring business continuity for multiple clients. Assisted with network configurations and developed custom software solutions using ASP and Visual Basic to modernize business processes, including converting a Word-based maintenance tracking system into an online application.</p>
-                <footer class="text-center text-[#5A7A8C] font-medium mt-6 pt-6 border-t border-gray-100">
-                    Technical Support & System Modernization
-                </footer>
-            </article>
+            {% endfor %}
         </div>
     </section>
-
-    <section class="mb-10">
-        <h2 class="text-4xl font-serif text-[#1E2A32] mb-8 font-bold">Professional Development</h2>
-        <div class="bg-white rounded-xl shadow-md p-8">
-            <p class="mb-4">Since 2012, I have been on a dedicated path of professional development and educational advancement. I am currently pursuing a Bachelor's degree in Information Technology with a GPA of 3.65 at Purdue Global University, a journey that has bolstered my foundation in various technical disciplines.</p>
-            <p class="mb-4">In addition to my formal education, I have successfully completed extensive training in modern technologies such as Java Spring Boot and Data Analytics, equipping me with valuable, industry-relevant skills. I have also honed expertise in emerging fields, undertaking self-directed projects that explore the potential of blockchain technology and artificial intelligence.</p>
-            <p>My commitment to continuous learning is further demonstrated in numerous personal projects, which I use to maintain and enhance my technical proficiency and stay prepared for the evolving demands of the technology landscape.</p>
-            <footer class="text-center text-[#5A7A8C] font-medium mt-6 pt-6 border-t border-gray-100">
-                Continuous Learning & Professional Growth
-            </footer>
-        </div>
-    </section>
+    {% endif %}
 
 </main>
 

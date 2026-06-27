@@ -10,6 +10,7 @@ from .models import (
     Education,
     WorkExperience,
     Skill,
+    Certification,
     Project,
     Achievement,
     Contact,
@@ -37,6 +38,7 @@ def resume(request):
         'education': Education.objects.filter(personal_info=personal_info),
         'work_experience': WorkExperience.objects.filter(personal_info=personal_info),
         'skills': Skill.objects.filter(personal_info=personal_info),
+        'certifications': Certification.objects.filter(personal_info=personal_info),
         'projects': Project.objects.filter(personal_info=personal_info),
         'achievements': Achievement.objects.filter(personal_info=personal_info),
     }
@@ -45,8 +47,11 @@ def resume(request):
 def education_detail(request):
     """Detailed view of education history."""
     personal_info = PersonalInfo.objects.first()
-    education = Education.objects.filter(personal_info=personal_info)
-    return render(request, 'education.html', {'education': education})
+    context = {
+        'education': Education.objects.filter(personal_info=personal_info),
+        'certifications': Certification.objects.filter(personal_info=personal_info),
+    }
+    return render(request, 'education.html', context)
 
 def work_experience_detail(request):
     """Detailed view of work experience."""
