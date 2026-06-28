@@ -13,10 +13,9 @@
         Achievements
     </a>
 
-{#    <a href="{% url 'resume:showcase_list' %}"#}
-{#       class="nav-link {% if request.resolver_match.url_name == 'showcase_list' %}active{% endif %}">#}
-{#        Project Framework Showcase#}
-{#    </a>#}
+    <a href="{% url 'resume:projects' %}" class="nav-link {% if request.resolver_match.url_name == 'projects' %}active{% endif %}">
+        Projects
+    </a>
 
     <a href="{% url 'resume:contact' %}" class="nav-link {% if request.resolver_match.url_name == 'contact' %}active{% endif %}">
         Contact Me

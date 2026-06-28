@@ -281,11 +281,11 @@ def states_api(request):
 
 # Project and Showcase views (updated)
 def projects(request):
-    """View for listing all projects - currently shows framework showcase template."""
+    """View for listing all projects, showcasing public repos."""
     try:
         context = {
-            'page_title': 'Project List',
-            'showcase_component': True  # Flag to load React component
+            'projects': Project.objects.all().prefetch_related('technologies').order_by('-start_date'),
+            'page_title': 'Projects',
         }
         return render(request, 'showcase_list.html', context)
     except Exception as e:

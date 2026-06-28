@@ -117,6 +117,8 @@ MEDIA_ROOT = BASE_DIR / 'media'
 # Default primary key field type
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+# GitHub projects sync (resume.apps.ResumeConfig.ready)
+GITHUB_USERNAME = os.environ.get('GITHUB_USERNAME', 'r-anthony-graves')
 
 # Email configuration
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
