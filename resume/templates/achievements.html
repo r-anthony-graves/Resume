@@ -46,6 +46,39 @@
             </div>
         </div>
 
+        {% if certifications %}
+        <h2 class="text-4xl font-serif text-center text-[#1E2A32] mt-20 mb-16 font-bold">
+            Certifications
+        </h2>
+        <div class="max-w-[85%] mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {% for cert in certifications %}
+                    <div class="bg-white rounded-xl shadow-md hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 p-8">
+                        <div class="text-center mb-6">
+                            <h3 class="text-2xl font-serif text-[#1E2A32] mb-2">{{ cert.name }}</h3>
+                            <p class="text-[#5A7A8C] text-sm">
+                                {{ cert.issuing_organization }}{% if cert.completion_date %} | {{ cert.completion_date|date:"F Y" }}{% else %} | In Progress{% endif %}
+                            </p>
+                        </div>
+
+                        {% if cert.description %}
+                            <div class="text-[#2F3F4A] text-center mt-4 pt-4 border-t border-gray-100">
+                                {{ cert.description|linebreaksbr }}
+                            </div>
+                        {% endif %}
+
+                        {% if cert.credential_url or cert.certificate_file %}
+                            <div class="text-center mt-4 pt-4 border-t border-gray-100 space-x-3">
+                                {% if cert.credential_url %}<a href="{{ cert.credential_url }}" target="_blank" rel="noopener" class="text-[#5A7A8C] underline">Verify</a>{% endif %}
+                                {% if cert.certificate_file %}<a href="{{ cert.certificate_file.url }}" target="_blank" rel="noopener" class="text-[#5A7A8C] underline">View PDF</a>{% endif %}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
         <!-- Modal -->
         <div id="imageModal" class="fixed inset-0 bg-black bg-opacity-75 hidden z-50 flex items-center justify-center transition-opacity duration-300 opacity-0">
             <div class="relative max-w-[90%] w-[90%] mx-auto">

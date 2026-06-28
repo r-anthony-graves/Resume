@@ -6,7 +6,6 @@ app_name = 'resume'
 urlpatterns = [
     # Main views
     path('', views.resume, name='home'),
-    path('view/', views.resume_view, name='resume'),  # Changed from resume/
 
     # Detail views
     path('education/', views.education_detail, name='education'),

@@ -104,6 +104,7 @@ class Certification(models.Model):
     completion_date = models.DateField(null=True, blank=True)
     credential_url = models.URLField(blank=True)
     description = models.TextField(blank=True)
+    certificate_file = models.FileField(upload_to='certifications/', blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

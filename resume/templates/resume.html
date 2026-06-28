@@ -7,7 +7,7 @@
     <section class="bg-white rounded-xl shadow-md p-8 mb-10">
         <h2 class="text-2xl font-serif text-[#1E2A32] mb-6">Professional Summary</h2>
         <div class="space-y-4">
-            <p>{{ personal_info.summary|linebreaks }}</p>
+            {{ personal_info.summary|linebreaks }}
         </div>
     </section>
 
@@ -29,40 +29,6 @@
                 {% if edu.description %}<p class="mb-4">{{ edu.description }}</p>{% endif %}
             </div>
             {% endfor %}
-        </div>
-    </section>
-    {% endif %}
-
-    {% if certifications %}
-    <section class="mb-10">
-        <h2 class="text-4xl font-serif text-[#1E2A32] mb-8 font-bold">Professional Certifications</h2>
-        <div class="bg-white rounded-xl shadow-md p-8">
-            <ul class="space-y-6">
-                {% for cert in certifications %}
-                <li>
-                    <h3 class="text-xl font-medium mb-2">
-                        {% if cert.credential_url %}<a href="{{ cert.credential_url }}" target="_blank" rel="noopener">{{ cert.name }}</a>{% else %}{{ cert.name }}{% endif %}
-                    </h3>
-                    <p class="text-[#5A7A8C]">
-                        {{ cert.issuing_organization }}{% if cert.completion_date %} | {{ cert.completion_date|date:"F Y" }}{% endif %}
-                    </p>
-                    {% if cert.description %}<p>{{ cert.description }}</p>{% endif %}
-                </li>
-                {% endfor %}
-            </ul>
-        </div>
-    </section>
-    {% endif %}
-
-    {% if skills %}
-    <section class="mb-10">
-        <div class="bg-white rounded-xl shadow-md p-8">
-            <h2 class="text-2xl font-serif text-[#1E2A32] mb-6 text-center">Skills</h2>
-            <ul class="space-y-2">
-                {% for skill in skills %}
-                <li>{{ skill.name }} <span class="text-[#5A7A8C]">({{ skill.get_level_display }})</span></li>
-                {% endfor %}
-            </ul>
         </div>
     </section>
     {% endif %}
@@ -92,6 +58,34 @@
                 {% endwith %}
             </article>
             {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% if skills or certifications %}
+    <section class="mb-10">
+        <div class="bg-white rounded-xl shadow-md p-8">
+            {% if skills %}
+            <h2 class="text-2xl font-serif text-[#1E2A32] mb-6 text-center">Skills</h2>
+            <ul class="space-y-2">
+                {% for skill in skills %}
+                <li>{{ skill.name }} <span class="text-[#5A7A8C]">({{ skill.get_level_display }})</span></li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+
+            {% if certifications %}
+            <h3 class="text-lg font-medium text-[#1E2A32] mt-8 mb-3">Certifications</h3>
+            <ul class="text-sm text-[#5A7A8C] leading-relaxed space-y-1">
+                {% for cert in certifications %}
+                <li>
+                    {{ cert.name }}
+                    {% if cert.credential_url %}&middot; <a href="{{ cert.credential_url }}" target="_blank" rel="noopener" class="underline">Verify</a>{% endif %}
+                    {% if cert.certificate_file %}&middot; <a href="{{ cert.certificate_file.url }}" target="_blank" rel="noopener" class="underline">View PDF</a>{% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+            {% endif %}
         </div>
     </section>
     {% endif %}

@@ -1,11 +1,11 @@
 {% load static %}
 
 <nav class="nav-links">
-    <a href="/" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+    <a href="/" class="nav-link {% if request.resolver_match.url_name == 'landing' %}active{% endif %}">
         Welcome
     </a>
 
-    <a href="{% url 'resume:resume' %}" class="nav-link {% if request.resolver_match.url_name == 'resume' %}active{% endif %}">
+    <a href="{% url 'resume:home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
         Resume
     </a>
 

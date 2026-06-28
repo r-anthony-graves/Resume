@@ -77,12 +77,11 @@ def skills_detail(request):
 def achievements_detail(request):
     """Detailed view of achievements."""
     personal_info = PersonalInfo.objects.first()
-    achievements = Achievement.objects.filter(personal_info=personal_info).select_related('personal_info')
-    return render(request, 'achievements.html', {'achievements': achievements})
-
-def resume_view(request):
-    """Basic resume view."""
-    return render(request, 'resume.html')
+    context = {
+        'achievements': Achievement.objects.filter(personal_info=personal_info).select_related('personal_info'),
+        'certifications': Certification.objects.filter(personal_info=personal_info),
+    }
+    return render(request, 'achievements.html', context)
 
 def contact(request):
     """Contact form view with explicit success/error messages."""
