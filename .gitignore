@@ -28,3 +28,6 @@ site/dist/
 contact-service/.env
 site/.astro/
 contact-service/contacts.jsonl
+
+# Publish script state (normally lives outside the repo)
+.publish-state/
