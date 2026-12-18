@@ -13,12 +13,10 @@ export function buildMessage(c) {
   ].join('\n');
 }
 
-export function createMailer(env = process.env) {
-  for (const k of ['SMTP_HOST', 'MAIL_TO', 'MAIL_FROM']) {
-    if (!env[k]) throw new Error(`missing setting ${k}`);
-  }
+// The connection settings, kept in one place so a test can check them without a network.
+export function transportOptions(env) {
   const secure = env.SMTP_SECURE === '1';
-  const transport = nodemailer.createTransport({
+  return {
     host: env.SMTP_HOST,
     port: Number(env.SMTP_PORT || 587),
     secure,
@@ -28,10 +26,18 @@ export function createMailer(env = process.env) {
     connectionTimeout: 10_000,
     greetingTimeout: 10_000,
     socketTimeout: 20_000,
-  });
+  };
+}
+
+// `transport` can be passed in (tests do this) so no real connection is ever opened.
+export function createMailer(env = process.env, { transport } = {}) {
+  for (const k of ['SMTP_HOST', 'MAIL_TO', 'MAIL_FROM']) {
+    if (!env[k]) throw new Error(`missing setting ${k}`);
+  }
+  const mailTransport = transport ?? nodemailer.createTransport(transportOptions(env));
   return {
     async send(c) {
-      await transport.sendMail({
+      await mailTransport.sendMail({
         from: env.MAIL_FROM, to: env.MAIL_TO, replyTo: c.email,
         subject: `Contact Form: ${c.subject}`, text: buildMessage(c),
       });
