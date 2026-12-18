@@ -31,8 +31,16 @@ Exit code is 1 only for `failed`.
 | `SKIP_INSTALL` | `1` skips `npm ci` | off |
 | `KEEP` | builds to keep (whole number, 1 or more) | `3` |
 | `BUILD_TIMEOUT_MS` | longest time for each of `npm ci` and the build; the process tree is killed and the run fails | 900000 (15 min) |
-| `LOCK_MAX_MS` | age after which a lock is treated as left by a crashed run | 3600000 (60 min) |
+| `LOCK_MAX_MS` | age after which a lock is treated as left by a crashed run | 7200000 (120 min) |
 | `PUPPETEER_EXECUTABLE_PATH` | Chrome/Chromium used by the build for `resume.pdf` | needed on the server |
+
+On the server, install the script dependencies without Puppeteer's bundled browser download, and point
+the build at the Chrome/Chromium you installed with the system package manager:
+
+```
+cd /srv/resume/repo/scripts && PUPPETEER_SKIP_DOWNLOAD=1 npm ci
+export PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium   # path of your installed Chrome/Chromium
+```
 
 Never put passwords or keys in these settings or in the log; the script logs only short status lines and
 the last few lines of a failed build's output (`RESUME_STATE/build.log` holds the whole output of the latest build).

@@ -29,7 +29,7 @@ export function readConfig(env = process.env) {
     skipInstall: env.SKIP_INSTALL === '1',
     keep,
     stepTimeoutMs: ms('BUILD_TIMEOUT_MS', 15 * MIN),   // each of npm ci / build
-    lockMaxMs: ms('LOCK_MAX_MS', 60 * MIN),            // longer than three timed steps
+    lockMaxMs: ms('LOCK_MAX_MS', 120 * MIN),           // longer than three timed steps
     env,
   };
 }
