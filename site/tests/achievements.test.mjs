@@ -50,6 +50,10 @@ test('a PDF achievement has a View PDF button and an open-in-new-tab link to the
   assert.match(achievementsPart, /<a[^>]+href="\/achievements\/cert\.pdf"[^>]+target="_blank"/);
 });
 
+test('every achievement renders exactly one card', () => {
+  assert.equal((html.match(/data-achievement="/g) || []).length, 3);
+});
+
 test('the viewer is on the page and holds an image and a PDF frame', () => {
   assert.match(html, /id="achievementViewer"/);
   assert.match(html, /<img[^>]+id="viewerImage"/);

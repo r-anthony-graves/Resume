@@ -4,7 +4,7 @@ const { a } = Astro.props as { a: Achievement };
 const kind = a.file ? fileKind(a.file) : null;
 const url = a.file ? `/achievements/${a.file}` : null;
 ---
-<article class="card card-link">
+<article data-achievement={a.id} class="card card-link">
   {kind === 'image' && (
     <button type="button" class="cert-thumb" data-viewer data-kind="image" data-file={url} data-title={a.title}
             aria-label={`View ${a.title} full size`}>
