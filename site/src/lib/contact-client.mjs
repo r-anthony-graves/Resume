@@ -24,7 +24,25 @@ const isText = (v) => typeof v === 'string' && v !== '';
 // Sends the fields as JSON. Never throws; resolves { ok: true } or { ok: false, errors } or { ok: false, error }.
 // The request is cut off after timeoutMs (default 20 s) and counts as a network failure.
 export async function submitContact(fetchFn, fields, { timeoutMs = TIMEOUT_MS } = {}) {
-  const signal = AbortSignal.timeout(timeoutMs);
+  // AbortSignal.timeout is missing in older browsers (before Chrome 103 / Safari 16): fall back to a
+  // controller and a timer, cleared when the whole exchange (including reading the body) is over.
+  let timer = null;
+  let signal;
+  if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
+    signal = AbortSignal.timeout(timeoutMs);
+  } else {
+    const controller = new AbortController();
+    timer = setTimeout(() => controller.abort(new Error('timeout')), timeoutMs);
+    signal = controller.signal;
+  }
+  try {
+    return await exchange(fetchFn, fields, signal);
+  } finally {
+    if (timer !== null) clearTimeout(timer);
+  }
+}
+
+async function exchange(fetchFn, fields, signal) {
   let res;
   try {
     res = await fetchFn('/api/contact', {

@@ -448,3 +448,36 @@ test('an error for a field the page does not have is skipped without breaking th
   assert.ok(!t.form.allText().includes('Phone text'));
   assert.equal(t.button.disabled, false);
 });
+
+// ---- browsers without AbortSignal.timeout (before Chrome 103 / Safari 16) ----
+async function withoutAbortTimeout(fn) {
+  const real = AbortSignal.timeout;
+  AbortSignal.timeout = undefined;
+  try { return await fn(); } finally { AbortSignal.timeout = real; }
+}
+
+test('without AbortSignal.timeout the request still carries a signal and succeeds', async () => {
+  let seen;
+  const fetchFn = async (url, init) => {
+    seen = init;
+    return { status: 200, json: async () => ({ ok: true }) };
+  };
+  const r = await withoutAbortTimeout(() => submitContact(fetchFn, GOOD));
+  assert.deepEqual(r, { ok: true });
+  assert.deepEqual(Object.keys(seen).sort(), ['body', 'headers', 'method', 'signal']);
+  assert.ok(seen.signal instanceof AbortSignal);
+});
+
+test('without AbortSignal.timeout a request that takes too long is still cut off', async () => {
+  const r = await withoutAbortTimeout(() => submitContact(hangingFetch(), GOOD, { timeoutMs: 20 }));
+  assert.deepEqual(r, { ok: false, error: MESSAGES.network });
+});
+
+test('without AbortSignal.timeout a stalled body counts as a network failure', async () => {
+  const stalled = (url, init) => Promise.resolve({
+    status: 200,
+    json: () => new Promise((_, reject) => init.signal.addEventListener('abort', () => reject(init.signal.reason))),
+  });
+  const r = await withoutAbortTimeout(() => submitContact(stalled, GOOD, { timeoutMs: 20 }));
+  assert.deepEqual(r, { ok: false, error: MESSAGES.network });
+});
