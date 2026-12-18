@@ -6,7 +6,7 @@
   "required": ["personal_info", "education", "work_experience", "skills", "projects",
                "achievements", "certifications", "code_samples", "project_frameworks", "project_demos"],
   "$defs": {
-    "id": { "type": "string", "minLength": 1 },
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$" },
     "date": { "type": "string", "format": "date" },
     "dateOrNull": { "type": ["string", "null"], "format": "date" },
     "url": { "type": "string", "pattern": "^(https?://.+)?$" }
@@ -91,7 +91,7 @@
           "technologies": { "type": "array", "items": { "$ref": "#/$defs/id" } },
           "project_url": { "$ref": "#/$defs/url" },
           "github_url": { "$ref": "#/$defs/url" },
-          "image": { "type": ["string", "null"] },
+          "image": { "type": ["string", "null"], "pattern": "^[^/\\\\]+\\.(pdf|png|jpg|jpeg)$" },
           "start_date": { "$ref": "#/$defs/date" },
           "end_date": { "$ref": "#/$defs/dateOrNull" }
         }

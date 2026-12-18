@@ -10,6 +10,13 @@ const addFormats = addFormatsMod.default ?? addFormatsMod;
 const TABLES_WITH_ID = ['education', 'work_experience', 'skills', 'projects', 'achievements',
   'certifications', 'code_samples', 'project_frameworks', 'project_demos'];
 
+// Ajv 8 reports errors on the compiled validator, not on the Ajv instance. A validator that
+// said "invalid" but listed no errors must still fail, never pass silently.
+export function schemaErrorLines(validate) {
+  const lines = (validate.errors ?? []).map((e) => `${e.instancePath || '/'} ${e.message}`);
+  return lines.length ? lines : ['schema validation failed'];
+}
+
 export function validateContent({ contentPath, schemaPath, publicDir }) {
   const errors = [];
   let data;
@@ -23,8 +30,7 @@ export function validateContent({ contentPath, schemaPath, publicDir }) {
   addFormats(ajv);
   const validate = ajv.compile(schema);
   if (!validate(data)) {
-    // Ajv 8 reports errors on the compiled validator, not on the Ajv instance.
-    for (const e of validate.errors ?? []) errors.push(`${e.instancePath || '/'} ${e.message}`);
+    errors.push(...schemaErrorLines(validate));
     return errors; // shape is wrong: later checks would crash
   }
 

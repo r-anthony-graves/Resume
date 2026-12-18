@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { validateContent } from '../validate-content.mjs';
+import { validateContent, schemaErrorLines } from '../validate-content.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const schemaPath = join(here, '../../site/src/content/resume.schema.json');
@@ -163,4 +163,56 @@ test('the CLI exits 0 and says valid for a good file', () => {
   const r = runCli(fixture());
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /resume\.json is valid/);
+});
+
+// ---- ids become page folders, links and file names ----
+test('ids that are not plain names are rejected', () => {
+  for (const bad of ['../x', 'a b', 'a/b', '', 'a?b#', 'x'.repeat(65)]) {
+    const errs = validateContent(fixture((d) => { d.skills[0].id = bad; d.projects[0].technologies = [bad]; }));
+    assert.ok(errs.some((e) => e.includes('/skills/0/id')), `${JSON.stringify(bad)}: ${errs.join('\n')}`);
+  }
+});
+
+test('plain, uuid-like and integer-string ids are accepted', () => {
+  for (const good of ['s1', '42', '3f2b8c1e-5d4a-4b6e-9a10-0123456789ab', '3f2b8c1e5d4a4b6e9a100123456789ab',
+    'a_b-C', 'x'.repeat(64)]) {
+    const errs = validateContent(fixture((d) => { d.skills[0].id = good; d.projects[0].technologies = [good]; }));
+    assert.deepEqual(errs, [], good);
+  }
+});
+
+test('a project image must be a plain file name', () => {
+  for (const bad of ['../shot.png', 'a/b.png', 'shot.exe', 'shot']) {
+    const errs = validateContent(fixture((d) => { d.projects[0].image = bad; }));
+    assert.ok(errs.some((e) => e.includes('/projects/0/image')), `${bad}: ${errs.join('\n')}`);
+  }
+});
+
+// ---- the url type refuses anything but http(s) ----
+const URL_SLOTS = [
+  ['personal_info.linkedin', (d, v) => { d.personal_info.linkedin = v; }, '/personal_info/linkedin'],
+  ['personal_info.github', (d, v) => { d.personal_info.github = v; }, '/personal_info/github'],
+  ['personal_info.portfolio', (d, v) => { d.personal_info.portfolio = v; }, '/personal_info/portfolio'],
+  ['projects.project_url', (d, v) => { d.projects[0].project_url = v; }, '/projects/0/project_url'],
+  ['projects.github_url', (d, v) => { d.projects[0].github_url = v; }, '/projects/0/github_url'],
+  ['project_demos.demo_url', (d, v) => withDemo({ demo_url: v })(d), '/project_demos/0/demo_url'],
+  ['certifications.credential_url', (d, v) => { d.certifications[0].credential_url = v; }, '/certifications/0/credential_url'],
+];
+
+test('javascript: urls are refused wherever the schema uses its url type', () => {
+  for (const [name, set, where] of URL_SLOTS) {
+    for (const bad of ['javascript:alert(1)', 'JAVASCRIPT:alert(1)', 'https://ok.example.com/\njavascript:alert(1)',
+      'data:text/html,x']) {
+      const errs = validateContent(fixture((d) => set(d, bad)));
+      assert.ok(errs.some((e) => e.includes(where)), `${name} ${JSON.stringify(bad)}: ${errs.join('\n')}`);
+    }
+    assert.deepEqual(validateContent(fixture((d) => set(d, 'https://example.com/ok'))), [], name);
+  }
+});
+
+// ---- a validator that says no but gives no reason must not pass ----
+test('invalid with no listed errors still produces an error line', () => {
+  assert.deepEqual(schemaErrorLines({ errors: null }), ['schema validation failed']);
+  assert.deepEqual(schemaErrorLines({ errors: [] }), ['schema validation failed']);
+  assert.deepEqual(schemaErrorLines({ errors: [{ instancePath: '/a', message: 'bad' }] }), ['/a bad']);
 });
