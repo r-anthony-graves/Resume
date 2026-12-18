@@ -231,6 +231,11 @@ PROJECT_MEDIA_DIRS = {
 }
 
 # Logging configuration
+# The file handlers below fail at startup if this directory is missing
+# (it is gitignored, so a fresh clone does not have it).
+LOGS_DIR = BASE_DIR / 'logs'
+LOGS_DIR.mkdir(parents=True, exist_ok=True)
+
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
@@ -251,17 +256,17 @@ LOGGING = {
         },
         'file': {
             'class': 'logging.FileHandler',
-            'filename': BASE_DIR / 'logs' / 'django.log',
+            'filename': LOGS_DIR / 'django.log',
             'formatter': 'verbose',
         },
         'projects': {
             'class': 'logging.FileHandler',
-            'filename': BASE_DIR / 'logs' / 'projects.log',
+            'filename': LOGS_DIR / 'projects.log',
             'formatter': 'verbose',
         },
         'projects_execution': {
             'class': 'logging.FileHandler',
-            'filename': BASE_DIR / 'logs' / 'projects_execution.log',
+            'filename': LOGS_DIR / 'projects_execution.log',
             'formatter': 'verbose',
         }
     },
