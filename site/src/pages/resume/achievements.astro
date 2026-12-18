@@ -1,0 +1,50 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import AchievementCard from '../../components/AchievementCard.astro';
+import AchievementViewer from '../../components/AchievementViewer.astro';
+import { getResume, monthYear, linebreaksBr } from '../../lib/resume';
+// The export already put these in the old order (newest first, then title).
+const { personal_info: p, achievements, certifications } = getResume();
+---
+<Layout title={`Achievements — ${p.first_name} ${p.last_name}`} active="achievements">
+  <header class="page-head">
+    <span class="eyebrow">Achievements</span>
+    <h1>Professional achievements</h1>
+    <p>Degrees, course certificates, and credentials. Select a certificate to view it full size.</p>
+  </header>
+
+  {achievements.length > 0 ? (
+    <div class="grid grid-3">
+      {achievements.map((a) => <AchievementCard a={a} />)}
+    </div>
+  ) : (
+    <p class="card empty">No achievements yet. Check back soon for updates.</p>
+  )}
+
+  {certifications.length > 0 && (
+    <section class="section">
+      <h2 class="section-title">Certifications</h2>
+      <div class="grid grid-2">
+        {certifications.map((cert) => (
+          <article class="card">
+            <h3>{cert.name}</h3>
+            <p class="meta">
+              {cert.issuing_organization}{cert.issuing_organization && ' · '}{cert.completion_date
+                ? monthYear(cert.completion_date)
+                : <span class="status">In progress</span>}
+            </p>
+            {cert.description && <p style="margin-top:.75rem" set:html={linebreaksBr(cert.description)} />}
+            {(cert.credential_url || cert.certificate_file) && (
+              <p class="link-row">
+                {cert.credential_url && <a href={cert.credential_url} target="_blank" rel="noopener">Verify credential</a>}
+                {cert.certificate_file && <a href={`/certifications/${cert.certificate_file}`} target="_blank" rel="noopener">View PDF</a>}
+              </p>
+            )}
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <AchievementViewer />
+</Layout>

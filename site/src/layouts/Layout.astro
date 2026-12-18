@@ -1,8 +1,8 @@
 ---
 import Header from '../components/Header.astro';
 import '../styles/site.css';
-import resume from '../content/resume.json';
-const p = resume.personal_info;
+import { getResume } from '../lib/resume';
+const p = getResume().personal_info;
 const name = `${p.first_name} ${p.last_name}`;
 const { title = `${name} — ${p.headline}`, active = '' } = Astro.props;
 const year = new Date().getFullYear();

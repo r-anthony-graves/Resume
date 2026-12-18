@@ -1,8 +1,8 @@
 ---
 import NavBar from './NavBar.astro';
-import resume from '../content/resume.json';
+import { getResume } from '../lib/resume';
 const { active = '' } = Astro.props;
-const p = resume.personal_info;
+const p = getResume().personal_info;
 ---
 <header class="site-header">
   <div class="container">

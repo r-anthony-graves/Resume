@@ -406,6 +406,8 @@ main { flex: 1; padding: 3rem 0 4rem; }
 }
 .lightbox-head h2 { font-size: 1.2rem; }
 .lightbox img { max-height: 78vh; margin: 0 auto; object-fit: contain; }
+.lightbox [hidden] { display: none; }
+.lightbox iframe { display: block; width: min(1000px, 86vw); height: 78vh; border: 0; border-radius: 8px; background: var(--page); }
 .icon-btn {
     border: 0;
     background: var(--tint);

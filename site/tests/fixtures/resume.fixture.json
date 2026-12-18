@@ -1,0 +1,17 @@
+{
+  "personal_info": { "first_name": "Test", "last_name": "Person", "headline": "Tester", "email": "test@example.com",
+    "phone": "(555) 010-0000", "city": "Testville", "state": "CA", "summary": "Fixture summary." },
+  "education": [], "work_experience": [], "skills": [], "projects": [],
+  "achievements": [
+    { "id": "a2", "title": "Newer <b>Award</b>", "description": "line1\nline2", "date_achieved": "2024-06-01", "file": "cert.pdf" },
+    { "id": "a1", "title": "Older Badge", "description": "", "date_achieved": "2023-01-15", "file": "badge.png" },
+    { "id": "a3", "title": "Undated", "description": "no file", "date_achieved": null, "file": null }
+  ],
+  "certifications": [
+    { "id": "c1", "name": "Fixture Cert One", "issuing_organization": "Example Org", "completion_date": "2022-03-10",
+      "credential_url": "https://example.com/verify/1", "description": "cert line1\ncert line2", "certificate_file": "fixture-cert.pdf" },
+    { "id": "c2", "name": "Fixture Cert Two", "issuing_organization": "Another Org", "completion_date": null,
+      "credential_url": "", "description": "", "certificate_file": null }
+  ],
+  "code_samples": [], "project_frameworks": [], "project_demos": []
+}
