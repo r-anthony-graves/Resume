@@ -2,7 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import AchievementCard from '../../components/AchievementCard.astro';
 import AchievementViewer from '../../components/AchievementViewer.astro';
-import { getResume, monthYear, linebreaksBr } from '../../lib/resume';
+import { getResume, monthYear, linebreaksBr, publicFileUrl } from '../../lib/resume';
 // The export already put these in the old order (newest first, then title).
 const { personal_info: p, achievements, certifications } = getResume();
 ---
@@ -37,7 +37,7 @@ const { personal_info: p, achievements, certifications } = getResume();
             {(cert.credential_url || cert.certificate_file) && (
               <p class="link-row">
                 {cert.credential_url && <a href={cert.credential_url} target="_blank" rel="noopener">Verify credential</a>}
-                {cert.certificate_file && <a href={`/certifications/${cert.certificate_file}`} target="_blank" rel="noopener">View PDF</a>}
+                {cert.certificate_file && <a href={publicFileUrl('certifications', cert.certificate_file)} target="_blank" rel="noopener">View PDF</a>}
               </p>
             )}
           </article>

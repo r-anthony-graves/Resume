@@ -1,8 +1,8 @@
 ---
-import { monthYear, linebreaksBr, fileKind, type Achievement } from '../lib/resume';
+import { monthYear, linebreaksBr, fileKind, publicFileUrl, type Achievement } from '../lib/resume';
 const { a } = Astro.props as { a: Achievement };
 const kind = a.file ? fileKind(a.file) : null;
-const url = a.file ? `/achievements/${a.file}` : null;
+const url = a.file ? publicFileUrl('achievements', a.file) : null;
 ---
 <article data-achievement={a.id} class="card card-link">
   {kind === 'image' && (

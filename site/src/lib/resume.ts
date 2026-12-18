@@ -24,6 +24,12 @@ export function getResume(): Resume {
   return JSON.parse(readFileSync(path, 'utf8')) as Resume;
 }
 
+// URL of a file kept in public/<folder>/. The name is encoded so a space, '#' or '?' in it cannot
+// change the link (it is a path piece, not markup).
+export function publicFileUrl(folder: string, name: string): string {
+  return `/${folder}/${encodeURIComponent(name)}`;
+}
+
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
   'September', 'October', 'November', 'December'];
 

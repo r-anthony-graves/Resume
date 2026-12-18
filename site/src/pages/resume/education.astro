@@ -2,7 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import ResumeSubnav from '../../components/ResumeSubnav.astro';
 import Dates from '../../components/Dates.astro';
-import { getResume, monthYear } from '../../lib/resume';
+import { getResume, monthYear, publicFileUrl } from '../../lib/resume';
 const { personal_info: p, education, certifications } = getResume();
 ---
 <Layout title={`Education — ${p.first_name} ${p.last_name}`} active="resume">
@@ -44,7 +44,7 @@ const { personal_info: p, education, certifications } = getResume();
             {(cert.credential_url || cert.certificate_file) && (
             <p class="link-row">
                 {cert.credential_url && <a href={cert.credential_url} target="_blank" rel="noopener">Verify credential</a>}
-                {cert.certificate_file && <a href={`/certifications/${cert.certificate_file}`} target="_blank" rel="noopener">View PDF</a>}
+                {cert.certificate_file && <a href={publicFileUrl('certifications', cert.certificate_file)} target="_blank" rel="noopener">View PDF</a>}
             </p>
             )}
         </article>
