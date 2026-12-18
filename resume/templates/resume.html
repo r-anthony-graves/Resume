@@ -1,95 +1,68 @@
 {% extends 'base.html' %}
-{% load resume_extras %}
+{% block title %}Résumé — Ray A. Graves{% endblock %}
 {% block content %}
 
-<main class="resume-container max-w-6xl mx-auto px-6 py-12">
+<header class="page-head">
+    <span class="eyebrow">Résumé</span>
+    <h1>{{ personal_info.first_name }} {{ personal_info.last_name }}</h1>
+    <p>Business Analyst | Application Developer</p>
+    <div class="btn-row no-print" style="margin-top:1.25rem">
+        <button type="button" class="btn btn-small" onclick="window.print()">Print / save as PDF</button>
+        <a class="btn btn-outline btn-small" href="{% url 'resume:contact' %}">Contact me</a>
+    </div>
+    {% include '_resume_subnav.html' %}
+</header>
 
-    <section class="bg-white rounded-xl shadow-md p-8 mb-10">
-        <h2 class="text-2xl font-serif text-[#1E2A32] mb-6">Professional Summary</h2>
-        <div class="space-y-4">
-            {{ personal_info.summary|linebreaks }}
-        </div>
-    </section>
+<div class="resume-layout">
+    <div>
+        <section class="section">
+            <h2 class="section-title">Professional summary</h2>
+            <div class="summary">{{ personal_info.summary|linebreaks }}</div>
+        </section>
 
-    {% if education %}
-    <section class="mb-10">
-        <h2 class="text-4xl font-serif text-[#1E2A32] mb-8 font-bold">Education</h2>
-        <div class="grid grid-cols-1 gap-10">
-            {% for edu in education %}
-            <div class="bg-white rounded-xl shadow-md p-8 hover:shadow-2xl transition-all duration-300">
-                <h3 class="text-2xl font-serif text-[#1E2A32] mb-4">{{ edu.degree|default:edu.field_of_study }}</h3>
-                <div class="mb-4">
-                    <p class="font-medium">{{ edu.institution }}</p>
-                    <p class="text-[#5A7A8C]">
-                        {{ edu.start_date|date:"M Y" }} - {% if edu.end_date %}{{ edu.end_date|date:"M Y" }}{% else %}Present{% endif %}
-                    </p>
-                    {% if edu.field_of_study and edu.degree %}<p class="mt-2">{{ edu.field_of_study }}</p>{% endif %}
-                    {% if edu.gpa %}<p class="mt-2">GPA: {{ edu.gpa }}</p>{% endif %}
-                </div>
-                {% if edu.description %}<p class="mb-4">{{ edu.description }}</p>{% endif %}
-            </div>
-            {% endfor %}
-        </div>
-    </section>
-    {% endif %}
+        {% if work_experience %}
+        <section class="section">
+            <h2 class="section-title">Work experience</h2>
+            {% include '_timeline.html' with jobs=work_experience %}
+        </section>
+        {% endif %}
+    </div>
 
-    {% if work_experience %}
-    <section class="mb-10">
-        <h2 class="text-4xl font-serif text-[#1E2A32] mb-8 font-bold">Work Experience</h2>
-        <div class="grid grid-cols-1 gap-10">
-            {% for job in work_experience %}
-            <article class="bg-white rounded-xl shadow-md p-8 hover:shadow-2xl transition-all duration-300 hover:-translate-y-2">
-                <h3 class="text-2xl font-serif text-[#1E2A32] mb-4">{{ job.position }}</h3>
-                <div class="mb-4">
-                    <p class="font-medium">{{ job.company }}</p>
-                    <p class="text-[#5A7A8C]">
-                        {{ job.city }}{% if job.city and job.state %}, {% endif %}{{ job.state }}
-                        | {{ job.start_date|date:"M Y" }} - {% if job.end_date %}{{ job.end_date|date:"M Y" }}{% else %}Present{% endif %}
-                    </p>
-                </div>
-                {% with bullets=job.description|splitlines %}
-                {% if bullets %}
-                <ul class="list-disc pl-5 space-y-2">
-                    {% for bullet in bullets %}
-                    <li>{{ bullet }}</li>
-                    {% endfor %}
-                </ul>
-                {% endif %}
-                {% endwith %}
-            </article>
-            {% endfor %}
-        </div>
-    </section>
-    {% endif %}
-
-    {% if skills or certifications %}
-    <section class="mb-10">
-        <div class="bg-white rounded-xl shadow-md p-8">
-            {% if skills %}
-            <h2 class="text-2xl font-serif text-[#1E2A32] mb-6 text-center">Skills</h2>
-            <ul class="space-y-2">
-                {% for skill in skills %}
-                <li>{{ skill.name }} <span class="text-[#5A7A8C]">({{ skill.get_level_display }})</span></li>
-                {% endfor %}
+    <aside class="resume-side">
+        {% if skills %}
+        <section class="card">
+            <h2>Skills</h2>
+            <ul class="chips">
+                {% for skill in skills %}<li class="chip">{{ skill.name }}</li>{% endfor %}
             </ul>
-            {% endif %}
+        </section>
+        {% endif %}
 
-            {% if certifications %}
-            <h3 class="text-lg font-medium text-[#1E2A32] mt-8 mb-3">Certifications</h3>
-            <ul class="text-sm text-[#5A7A8C] leading-relaxed space-y-1">
-                {% for cert in certifications %}
+        {% if education %}
+        <section class="card">
+            <h2>Education</h2>
+            <ul class="plain-list">
+                {% for edu in education %}
                 <li>
-                    {{ cert.name }}
-                    {% if cert.credential_url %}&middot; <a href="{{ cert.credential_url }}" target="_blank" rel="noopener" class="underline">Verify</a>{% endif %}
-                    {% if cert.certificate_file %}&middot; <a href="{{ cert.certificate_file.url }}" target="_blank" rel="noopener" class="underline">View PDF</a>{% endif %}
+                    <strong>{{ edu.degree|default:edu.field_of_study }}</strong>
+                    <span class="meta">{{ edu.institution }} · {% include '_dates.html' with start=edu.start_date end=edu.end_date %}</span>
+                    {% if edu.field_of_study and edu.degree %}<div class="meta">{{ edu.field_of_study }}</div>{% endif %}
+                    {% if edu.gpa %}<div class="meta">GPA: {{ edu.gpa }}</div>{% endif %}
                 </li>
                 {% endfor %}
             </ul>
-            {% endif %}
-        </div>
-    </section>
-    {% endif %}
+        </section>
+        {% endif %}
 
-</main>
+        {% if certifications %}
+        <section class="card">
+            <h2>Certifications</h2>
+            <ul class="plain-list">
+                {% for cert in certifications %}{% include '_cert_item.html' %}{% endfor %}
+            </ul>
+        </section>
+        {% endif %}
+    </aside>
+</div>
 
 {% endblock %}

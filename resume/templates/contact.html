@@ -1,104 +1,87 @@
 {% extends 'base.html' %}
-{% load static %}
-
-{% block title %}Contact - Ray A. Graves Portfolio{% endblock %}
-
+{% block title %}Contact — Ray A. Graves{% endblock %}
 {% block content %}
-    <div class="contact-wrapper">
-        <div class="contact-container">
-            <div class="contact-header">
-                <h1>Get in Touch</h1>
-                <p>I'd love to hear from you. Send me a message!</p>
+
+<header class="page-head">
+    <span class="eyebrow">Contact</span>
+    <h1>Get in touch</h1>
+    <p>I'd love to hear from you. Send me a message and I'll get back to you soon.</p>
+</header>
+
+<div class="contact-layout">
+    <aside class="card">
+        <h2 style="font-size:1.15rem">Reach me directly</h2>
+        <ul class="contact-details">
+            <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><span><small>Email</small><a href="mailto:r_anthony_graves@outlook.com">r_anthony_graves@outlook.com</a></span></li>
+            <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg><span><small>Phone</small><a href="tel:+15625134170">(562) 513-4170</a></span></li>
+            <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg><span><small>Location</small><strong style="color:var(--ink)">Long Beach, CA</strong></span></li>
+        </ul>
+    </aside>
+
+    <form method="post" class="card" novalidate>
+        {% csrf_token %}
+
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}" role="alert">{{ message }}</div>
+        {% endfor %}
+
+        <div class="form-grid">
+            <div class="field{% if form.first_name.errors %} has-error{% endif %}">
+                <label for="id_first_name">First name</label>
+                <input type="text" name="first_name" id="id_first_name" value="{{ form.first_name.value|default:'' }}" required autocomplete="given-name"{% if form.first_name.errors %} aria-invalid="true" aria-describedby="err_first_name"{% endif %}>
+                {% for error in form.first_name.errors %}<span class="field-error" id="err_first_name">{{ error }}</span>{% endfor %}
             </div>
-
-            <form method="POST" class="contact-form">
-                {% csrf_token %}
-
-                <div class="form-content">
-                    <div class="form-grid">
-                        <div>
-                            <div class="form-group">
-                                <label for="{{ form.first_name.id_for_label }}">First Name <span class="text-red-500">*</span></label>
-                                <input type="text" name="first_name" class="form-control" id="{{ form.first_name.id_for_label }}" required>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="{{ form.email.id_for_label }}">Email <span class="text-red-500">*</span></label>
-                                <input type="email" name="email" class="form-control" id="{{ form.email.id_for_label }}" required>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="{{ form.title.id_for_label }}">Title</label>
-                                <input type="text" name="title" class="form-control" id="{{ form.title.id_for_label }}">
-                            </div>
-
-                            <div class="form-group">
-                                <label for="{{ form.company.id_for_label }}">Company</label>
-                                <input type="text" name="company" class="form-control" id="{{ form.company.id_for_label }}">
-                            </div>
-
-                            <div class="form-group">
-                                <label for="{{ form.subject.id_for_label }}">Subject <span class="text-red-500">*</span></label>
-                                <input type="text" name="subject" class="form-control" id="{{ form.subject.id_for_label }}" required>
-                            </div>
-                        </div>
-
-                        <div>
-                            <div class="form-group">
-                                <label for="{{ form.last_name.id_for_label }}">Last Name <span class="text-red-500">*</span></label>
-                                <input type="text" name="last_name" class="form-control" id="{{ form.last_name.id_for_label }}" required>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="{{ form.phone.id_for_label }}">Phone</label>
-                                <input type="tel" name="phone" class="form-control" id="{{ form.phone.id_for_label }}">
-                            </div>
-
-                            <div class="form-group">
-                                <label for="{{ form.city.id_for_label }}">City</label>
-                                <input type="text" name="city" class="form-control" id="{{ form.city.id_for_label }}">
-                            </div>
-
-                            <div class="form-group">
-                                <label>State</label>
-                                <select name="state" class="form-control">
-                                    <option value="">Select State</option>
-                                    <!-- States will be populated via JavaScript -->
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div>
-                        <div class="form-group">
-                            <label for="{{ form.message.id_for_label }}">Message <span class="text-red-500">*</span></label>
-                            <textarea name="message" class="form-control" id="{{ form.message.id_for_label }}" rows="4" style="resize: vertical;" required></textarea>
-                        </div>
-
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: var(--spacing-lg);">
-                            <span style="font-size: 0.74rem; color: var(--secondary); font-style: italic;">* Required fields</span>
-                            <button type="submit" class="btn-primary">Send Message</button>
-                        </div>
-                    </div>
-                </div>
-            </form>
-
-            <p style="text-align: center; padding: var(--spacing-lg); color: var(--secondary); font-size: 0.74rem;">
-                Your message will be handled with care
-            </p>
-            {% if messages %}
-                <div class="messages">
-                    {% for message in messages %}
-                        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
-                            {{ message }}
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                        </div>
-                    {% endfor %}
-                </div>
-            {% endif %}
+            <div class="field{% if form.last_name.errors %} has-error{% endif %}">
+                <label for="id_last_name">Last name</label>
+                <input type="text" name="last_name" id="id_last_name" value="{{ form.last_name.value|default:'' }}" required autocomplete="family-name"{% if form.last_name.errors %} aria-invalid="true" aria-describedby="err_last_name"{% endif %}>
+                {% for error in form.last_name.errors %}<span class="field-error" id="err_last_name">{{ error }}</span>{% endfor %}
+            </div>
+            <div class="field{% if form.email.errors %} has-error{% endif %}">
+                <label for="id_email">Email</label>
+                <input type="email" name="email" id="id_email" value="{{ form.email.value|default:'' }}" required autocomplete="email"{% if form.email.errors %} aria-invalid="true" aria-describedby="err_email"{% endif %}>
+                {% for error in form.email.errors %}<span class="field-error" id="err_email">{{ error }}</span>{% endfor %}
+            </div>
+            <div class="field{% if form.phone.errors %} has-error{% endif %}">
+                <label for="id_phone">Phone <span class="optional">(optional)</span></label>
+                <input type="tel" name="phone" id="id_phone" value="{{ form.phone.value|default:'' }}" autocomplete="tel" placeholder="(555) 555-5555"{% if form.phone.errors %} aria-invalid="true" aria-describedby="err_phone"{% endif %}>
+                {% for error in form.phone.errors %}<span class="field-error" id="err_phone">{{ error }}</span>{% endfor %}
+            </div>
+            <div class="field{% if form.title.errors %} has-error{% endif %}">
+                <label for="id_title">Job title <span class="optional">(optional)</span></label>
+                <input type="text" name="title" id="id_title" value="{{ form.title.value|default:'' }}" autocomplete="organization-title"{% if form.title.errors %} aria-invalid="true" aria-describedby="err_title"{% endif %}>
+                {% for error in form.title.errors %}<span class="field-error" id="err_title">{{ error }}</span>{% endfor %}
+            </div>
+            <div class="field{% if form.company.errors %} has-error{% endif %}">
+                <label for="id_company">Company <span class="optional">(optional)</span></label>
+                <input type="text" name="company" id="id_company" value="{{ form.company.value|default:'' }}" autocomplete="organization"{% if form.company.errors %} aria-invalid="true" aria-describedby="err_company"{% endif %}>
+                {% for error in form.company.errors %}<span class="field-error" id="err_company">{{ error }}</span>{% endfor %}
+            </div>
+            <div class="field{% if form.city.errors %} has-error{% endif %}">
+                <label for="id_city">City <span class="optional">(optional)</span></label>
+                <input type="text" name="city" id="id_city" value="{{ form.city.value|default:'' }}" autocomplete="address-level2"{% if form.city.errors %} aria-invalid="true" aria-describedby="err_city"{% endif %}>
+                {% for error in form.city.errors %}<span class="field-error" id="err_city">{{ error }}</span>{% endfor %}
+            </div>
+            <div class="field">
+                <label for="id_state">State <span class="optional">(optional)</span></label>
+                {{ form.state }}
+            </div>
+            <div class="field field-wide{% if form.subject.errors %} has-error{% endif %}">
+                <label for="id_subject">Subject</label>
+                <input type="text" name="subject" id="id_subject" value="{{ form.subject.value|default:'' }}" required maxlength="200"{% if form.subject.errors %} aria-invalid="true" aria-describedby="err_subject"{% endif %}>
+                {% for error in form.subject.errors %}<span class="field-error" id="err_subject">{{ error }}</span>{% endfor %}
+            </div>
+            <div class="field field-wide{% if form.message.errors %} has-error{% endif %}">
+                <label for="id_message">Message</label>
+                <textarea name="message" id="id_message" rows="6" minlength="10" maxlength="2000" required{% if form.message.errors %} aria-invalid="true" aria-describedby="err_message"{% endif %}>{{ form.message.value|default:'' }}</textarea>
+                {% for error in form.message.errors %}<span class="field-error" id="err_message">{{ error }}</span>{% endfor %}
+            </div>
         </div>
-    </div>
-{% endblock %}
-{% block extra_js %}
-    <script src="{% static 'js/contact.js' %}"></script>
+
+        <div class="form-foot">
+            <span class="meta">Fields not marked optional are required.</span>
+            <button type="submit" class="btn">Send message</button>
+        </div>
+    </form>
+</div>
+
 {% endblock %}

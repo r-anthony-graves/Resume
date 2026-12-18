@@ -1,0 +1,10 @@
+<li>
+    <strong>{{ cert.name }}</strong>
+    <span class="meta">{{ cert.issuing_organization }}{% if cert.issuing_organization %} · {% endif %}{% if cert.completion_date %}{{ cert.completion_date|date:"M Y" }}{% else %}<span class="status">In progress</span>{% endif %}</span>
+    {% if cert.credential_url or cert.certificate_file %}
+    <span class="link-row no-print">
+        {% if cert.credential_url %}<a href="{{ cert.credential_url }}" target="_blank" rel="noopener">Verify credential</a>{% endif %}
+        {% if cert.certificate_file %}<a href="{{ cert.certificate_file.url }}" target="_blank" rel="noopener">View PDF</a>{% endif %}
+    </span>
+    {% endif %}
+</li>

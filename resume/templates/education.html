@@ -1,51 +1,51 @@
 {% extends 'base.html' %}
-{% load static %}
-
+{% block title %}Education — Ray A. Graves{% endblock %}
 {% block content %}
-    <div class="resume-container max-w-6xl mx-auto px-6 py-12">
-        <!-- Section Header -->
-        <div class="mb-8">
-            <h2 id="education-section" class="text-3xl font-serif text-[#1E2A32] mb-4">Education & Certifications</h2>
-            <p class="text-[#5A7A8C]">Academic achievements and professional development aligned with career goals</p>
-        </div>
 
-        <!-- Education Grid -->
-        {% if education %}
-        <div class="grid grid-cols-1 gap-10 mb-10">
-            {% for edu in education %}
-                <div class="bg-white rounded-xl shadow-md p-8 hover:shadow-2xl transition-all duration-300">
-                    <h3 class="text-2xl font-serif text-[#1E2A32] mb-2">{{ edu.degree|default:edu.field_of_study }}</h3>
-                    <div class="mb-4">
-                        <p class="font-medium">{{ edu.institution }}</p>
-                        {% if edu.start_date or edu.end_date %}
-                        <p class="text-[#5A7A8C]">
-                            {% if edu.start_date %}{{ edu.start_date|date:"M Y" }}{% else %}Unknown{% endif %}
-                            - {% if edu.end_date %}{{ edu.end_date|date:"M Y" }}{% else %}Present{% endif %}
-                        </p>
-                        {% endif %}
-                        {% if edu.field_of_study and edu.degree %}<p class="mt-2">{{ edu.field_of_study }}</p>{% endif %}
-                        {% if edu.gpa %}<p class="mt-2">GPA: {{ edu.gpa }}</p>{% endif %}
-                    </div>
-                    {% if edu.description %}<p>{{ edu.description }}</p>{% endif %}
-                </div>
-            {% endfor %}
-        </div>
-        {% endif %}
+<header class="page-head">
+    <span class="eyebrow">Résumé</span>
+    <h1>Education &amp; certifications</h1>
+    <p>Academic achievements and professional development aligned with career goals.</p>
+    {% include '_resume_subnav.html' %}
+</header>
 
-        <!-- Certifications -->
-        {% if certifications %}
-        <div class="bg-white rounded-xl shadow-md p-8">
-            <h3 class="text-lg font-medium text-[#1E2A32] mb-3">Certifications</h3>
-            <ul class="text-sm text-[#5A7A8C] leading-relaxed space-y-1">
-                {% for cert in certifications %}
-                <li>
-                    {{ cert.name }}
-                    {% if cert.credential_url %}&middot; <a href="{{ cert.credential_url }}" target="_blank" rel="noopener" class="underline">Verify</a>{% endif %}
-                    {% if cert.certificate_file %}&middot; <a href="{{ cert.certificate_file.url }}" target="_blank" rel="noopener" class="underline">View PDF</a>{% endif %}
-                </li>
-                {% endfor %}
-            </ul>
-        </div>
-        {% endif %}
+<section>
+    <h2 class="section-title">Education</h2>
+    {% if education %}
+    <div class="grid">
+        {% for edu in education %}
+        <article class="card">
+            <h3>{{ edu.degree|default:edu.field_of_study }}</h3>
+            <p class="timeline-org">{{ edu.institution }}</p>
+            <p class="meta">{% include '_dates.html' with start=edu.start_date end=edu.end_date %}{% if edu.field_of_study and edu.degree %} · {{ edu.field_of_study }}{% endif %}{% if edu.gpa %} · GPA {{ edu.gpa }}{% endif %}</p>
+            {% if edu.description %}<p style="margin-top:.75rem">{{ edu.description }}</p>{% endif %}
+        </article>
+        {% endfor %}
     </div>
+    {% else %}
+    <p class="card empty">No education entries yet.</p>
+    {% endif %}
+</section>
+
+{% if certifications %}
+<section class="section">
+    <h2 class="section-title">Certifications</h2>
+    <div class="grid grid-2">
+        {% for cert in certifications %}
+        <article class="card">
+            <h3>{{ cert.name }}</h3>
+            <p class="meta">{{ cert.issuing_organization }}{% if cert.issuing_organization %} · {% endif %}{% if cert.completion_date %}{{ cert.completion_date|date:"F Y" }}{% else %}<span class="status">In progress</span>{% endif %}</p>
+            {% if cert.description %}<p style="margin-top:.75rem">{{ cert.description }}</p>{% endif %}
+            {% if cert.credential_url or cert.certificate_file %}
+            <p class="link-row">
+                {% if cert.credential_url %}<a href="{{ cert.credential_url }}" target="_blank" rel="noopener">Verify credential</a>{% endif %}
+                {% if cert.certificate_file %}<a href="{{ cert.certificate_file.url }}" target="_blank" rel="noopener">View PDF</a>{% endif %}
+            </p>
+            {% endif %}
+        </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
 {% endblock %}

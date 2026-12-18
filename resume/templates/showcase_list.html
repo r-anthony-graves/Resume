@@ -1,41 +1,38 @@
 {% extends 'base.html' %}
-{% load static %}
-
+{% block title %}Projects — Ray A. Graves{% endblock %}
 {% block content %}
-    <section class="max-w-6xl mx-auto px-6 py-12">
-        <h2 class="text-4xl font-serif text-center text-[#1E2A32] mb-16 font-bold">Projects</h2>
 
-        {% if projects %}
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {% for project in projects %}
-            <div class="bg-white rounded-xl shadow-md hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 p-8 flex flex-col">
-                <h3 class="text-2xl font-serif text-[#1E2A32] mb-2">{{ project.title }}</h3>
-                <p class="text-[#2F3F4A] mb-4 flex-grow">{{ project.description }}</p>
+<header class="page-head">
+    <span class="eyebrow">Projects</span>
+    <h1>{{ page_title|default:"Projects" }}</h1>
+    <p>Public repositories and work samples. Source code is available on GitHub.</p>
+</header>
 
-                {% if project.technologies.all %}
-                <div class="flex flex-wrap gap-2 mb-4">
-                    {% for tech in project.technologies.all %}
-                    <span class="text-xs bg-gray-100 text-[#5A7A8C] rounded-full px-3 py-1">{{ tech.name }}</span>
-                    {% endfor %}
-                </div>
-                {% endif %}
+{% if projects %}
+<div class="grid grid-2">
+    {% for project in projects %}
+    <article class="card card-link journey-card">
+        <h3>{{ project.title }}</h3>
+        {% if project.start_date %}<p class="meta">{% include '_dates.html' with start=project.start_date end=project.end_date %}</p>{% endif %}
+        <p style="margin-top:.6rem">{% if project.description %}{{ project.description }}{% else %}<span class="meta">Description coming soon — see the repository for details.</span>{% endif %}</p>
 
-                <div class="mt-auto pt-4 border-t border-gray-100 text-center space-x-4">
-                    {% if project.github_url %}
-                    <a href="{{ project.github_url }}" target="_blank" rel="noopener" class="text-[#5A7A8C] underline">View on GitHub</a>
-                    {% endif %}
-                    {% if project.project_url %}
-                    <a href="{{ project.project_url }}" target="_blank" rel="noopener" class="text-[#5A7A8C] underline">Live Demo</a>
-                    {% endif %}
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-        {% else %}
-        <div class="bg-white rounded-xl shadow-md p-8 text-center max-w-2xl mx-auto">
-            <h3 class="text-2xl font-serif text-[#1E2A32] mb-4">No Projects Found</h3>
-            <p class="text-[#5A7A8C]">Check back soon for updates!</p>
+        {% if project.technologies.all %}
+        <ul class="chips" style="margin-top:1rem">
+            {% for tech in project.technologies.all %}<li class="chip">{{ tech.name }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+
+        {% if project.github_url or project.project_url %}
+        <div class="btn-row" style="margin-top:1.25rem">
+            {% if project.github_url %}<a class="btn btn-small" href="{{ project.github_url }}" target="_blank" rel="noopener">View on GitHub</a>{% endif %}
+            {% if project.project_url %}<a class="btn btn-outline btn-small" href="{{ project.project_url }}" target="_blank" rel="noopener">Live demo</a>{% endif %}
         </div>
         {% endif %}
-    </section>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<p class="card empty">No projects yet. Check back soon for updates.</p>
+{% endif %}
+
 {% endblock %}

@@ -1,77 +1,83 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block content %}
 
-    <div class="about-container max-w-6xl mx-auto px-6 py-12">
-        <h2 class="text-4xl font-serif text-center text-[#1E2A32] mb-16 font-bold">
-            My Journey in Technology and Innovation
-        </h2>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
-            {# Card 1 #}
-            <div class="bg-white rounded-xl shadow-md hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 p-8">
-                <h3 class="text-2xl font-serif text-[#1E2A32] mb-6">
-                    Foundations in Innovation
-                </h3>
-                <p class="text-lg text-[#2F3F4A] leading-relaxed mb-6">
-                    My journey into technology began in the public sector, where a
-                    fascination with problem-solving sparked a transformative career path.
-                    This early experience blossomed into a robust career journey spanning
-                    multiple sectors including government, healthcare, and corporate
-                    environments.
-                </p>
-                <div class="text-center text-[#5A7A8C] font-medium mt-6 pt-6 border-t border-gray-100">
-                    Core: Proficient Across Diverse Programming Ecosystems
-                </div>
-            </div>
-
-            {# Card 2 #}
-            <div class="bg-white rounded-xl shadow-md hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 p-8">
-                <h3 class="text-2xl font-serif text-[#1E2A32] mb-6">
-                    Technical Leadership
-                </h3>
-                <p class="text-lg text-[#2F3F4A] leading-relaxed mb-6">
-                    Leading teams through complex technical challenges has been a cornerstone
-                    of my career. By fostering collaboration and innovation, I've helped
-                    organizations transform their technological landscape and achieve
-                    significant milestones in their digital journey.
-                </p>
-                <div class="text-center text-[#5A7A8C] font-medium mt-6 pt-6 border-t border-gray-100">
-                    Leadership: Building High-Performance Teams
-                </div>
-            </div>
-
-            {# Card 3 #}
-            <div class="bg-white rounded-xl shadow-md hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 p-8">
-                <h3 class="text-2xl font-serif text-[#1E2A32] mb-6">
-                    Architecture & Design
-                </h3>
-                <p class="text-lg text-[#2F3F4A] leading-relaxed mb-6">
-                    Designing scalable solutions requires both technical expertise and
-                    strategic thinking. My approach combines modern architectural patterns
-                    with practical implementation strategies to create robust, maintainable
-                    systems.
-                </p>
-                <div class="text-center text-[#5A7A8C] font-medium mt-6 pt-6 border-t border-gray-100">
-                    Systems: Scalable Architecture Design
-                </div>
-            </div>
-
-            {# Card 4 #}
-            <div class="bg-white rounded-xl shadow-md hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 p-8">
-                <h3 class="text-2xl font-serif text-[#1E2A32] mb-6">
-                    Quality Assurance & Testing
-                </h3>
-                <p class="text-lg text-[#2F3F4A] leading-relaxed mb-6">
-                    My professional development includes Board Infinity's Software Testing
-                    Fundamentals for ISTQB Exams Prep specialization, completed May 2026,
-                    encompassing static testing principles, test management practices, and
-                    ISTQB Foundation Level concepts.
-                </p>
-                <div class="text-center text-[#5A7A8C] font-medium mt-6 pt-6 border-t border-gray-100">
-                    Quality: Validating Systems Before They Ship
-                </div>
-            </div>
+<section class="hero">
+    <div>
+        <span class="eyebrow">Welcome</span>
+        <h1>Ray A. Graves</h1>
+        <p class="hero-role">Business Analyst | Application Developer</p>
+        <p class="hero-lede">
+            I translate business needs into working software. Over 15 years I have built
+            and supported systems for government, healthcare, and corporate teams.
+        </p>
+        <div class="btn-row">
+            <a class="btn" href="{% url 'resume:home' %}">View résumé</a>
+            <a class="btn btn-outline" href="{% url 'resume:contact' %}">Get in touch</a>
         </div>
+        <ul class="contact-line">
+            <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><a href="mailto:r_anthony_graves@outlook.com">r_anthony_graves@outlook.com</a></li>
+            <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg><a href="tel:+15625134170">(562) 513-4170</a></li>
+            <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg><span>Long Beach, CA</span></li>
+        </ul>
     </div>
+    <img class="hero-photo" src="{% static 'images/BlackTurtleNeck.jpeg' %}" alt="Portrait of Ray A. Graves" width="280" height="280">
+</section>
+
+<ul class="highlights">
+    <li><strong>15+ years</strong><span>implementing business solutions</span></li>
+    <li><strong>B.S. Information Technology</strong><span>Purdue Global University, 2024</span></li>
+    <li><strong>Google Data Analytics</strong><span>Professional Certificate</span></li>
+</ul>
+
+<section class="section">
+    <h2 class="section-title">My journey in technology and innovation</h2>
+    <div class="grid grid-2">
+        <article class="card journey-card">
+            <h3>Foundations in Innovation</h3>
+            <p>
+                My journey into technology began in the public sector, where a
+                fascination with problem-solving sparked a transformative career path.
+                This early experience blossomed into a robust career journey spanning
+                multiple sectors including government, healthcare, and corporate
+                environments.
+            </p>
+            <div class="journey-tag">Core: Proficient Across Diverse Programming Ecosystems</div>
+        </article>
+
+        <article class="card journey-card">
+            <h3>Technical Leadership</h3>
+            <p>
+                Leading teams through complex technical challenges has been a cornerstone
+                of my career. By fostering collaboration and innovation, I've helped
+                organizations transform their technological landscape and achieve
+                significant milestones in their digital journey.
+            </p>
+            <div class="journey-tag">Leadership: Building High-Performance Teams</div>
+        </article>
+
+        <article class="card journey-card">
+            <h3>Architecture &amp; Design</h3>
+            <p>
+                Designing scalable solutions requires both technical expertise and
+                strategic thinking. My approach combines modern architectural patterns
+                with practical implementation strategies to create robust, maintainable
+                systems.
+            </p>
+            <div class="journey-tag">Systems: Scalable Architecture Design</div>
+        </article>
+
+        <article class="card journey-card">
+            <h3>Quality Assurance &amp; Testing</h3>
+            <p>
+                My professional development includes Board Infinity's Software Testing
+                Fundamentals for ISTQB Exams Prep specialization, completed May 2026,
+                encompassing static testing principles, test management practices, and
+                ISTQB Foundation Level concepts.
+            </p>
+            <div class="journey-tag">Quality: Validating Systems Before They Ship</div>
+        </article>
+    </div>
+</section>
 
 {% endblock %}
