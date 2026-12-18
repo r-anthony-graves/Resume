@@ -1,0 +1,115 @@
+{% load static resume_extras %}<!DOCTYPE html>
+<html lang="en">
+<head>{% include 'styles/_head.html' %}</head>
+<body class="board">
+<header class="top">
+    <a class="brand" href="/"><span class="logo">{{ initials }}</span>{{ personal_info.first_name }} {{ personal_info.last_name }}</a>
+    <nav aria-label="Main">
+        <a href="{% url 'resume:home' %}" aria-current="page">Overview</a>
+        <a href="{% url 'resume:achievements' %}">Certifications</a>
+        <a href="{% url 'resume:projects' %}">QA work</a>
+        <a href="{% url 'resume:settings' %}">Settings</a>
+    </nav>
+    <a class="cta" href="{% url 'resume:contact' %}">Contact</a>
+</header>
+
+<div class="app">
+    <aside class="side">
+        <div class="me">
+            <img src="{% static 'images/BlackTurtleNeck.jpeg' %}" alt="" width="40" height="40">
+            <div><strong>{{ personal_info.first_name }} {{ personal_info.last_name }}</strong><small>{{ role }}</small></div>
+        </div>
+        <h2>Profile</h2>
+        <a class="on" href="#board">Career board <span>{{ counts.board }}</span></a>
+        <a href="{% url 'resume:achievements' %}">Certifications <span>{{ certifications|length }}</span></a>
+        <a href="{% url 'resume:projects' %}">Projects <span>{{ projects_list|length }}</span></a>
+        <h2>Skills</h2>
+        <ul class="skills">{% for skill in skills %}<li>{{ skill.name }}</li>{% endfor %}</ul>
+        <h2>Contact</h2>
+        <p class="contact">
+            <a href="mailto:{{ personal_info.email }}">{{ personal_info.email }}</a>
+            <a href="tel:{{ personal_info.phone }}">{{ phone_display }}</a>
+            <span>{{ personal_info.city }}, {{ personal_info.state }}</span>
+        </p>
+    </aside>
+
+    <main id="board">
+        <p class="crumb">Profile / Career board</p>
+        <h1>{{ headline }}</h1>
+        <div class="lede">{{ personal_info.summary|truncatewords:45 }}</div>
+
+        <div class="cols">
+            <section class="col">
+                <h2>In progress <span>{{ counts.open }}</span></h2>
+                {% for p in projects_list %}
+                <a class="card" href="#prj-{{ forloop.counter }}"><p>{{ p.title }}</p>
+                    <span class="meta"><i class="ty t-red">◆</i><span class="lz l3">Project</span><span class="key">PRJ-{{ forloop.counter }}</span></span></a>
+                {% endfor %}
+                {% for c in certs_open %}
+                <a class="card" href="#cert-open-{{ forloop.counter }}"><p>{{ c.name }}</p>
+                    <span class="meta"><i class="ty t-blue">✓</i><span class="lz l1">Cert</span><span class="key">{{ c.issuing_organization|truncatechars:18 }}</span></span></a>
+                {% endfor %}
+            </section>
+            <section class="col">
+                <h2>Done <span>{{ counts.done }}</span></h2>
+                {% for c in certs_done %}
+                <a class="card" href="#cert-{{ forloop.counter }}"><p>{{ c.name }}</p>
+                    <span class="meta"><i class="ty t-green">✓</i><span class="lz l2">Cert</span><span class="key">{{ c.completion_date|date:"M Y" }}</span></span></a>
+                {% endfor %}
+                {% for e in education %}
+                <a class="card" href="#edu-{{ forloop.counter }}"><p>{{ e.degree }}</p>
+                    <span class="meta"><i class="ty t-blue">✓</i><span class="lz l1">Education</span><span class="key">{{ e.end_date|date:"Y" }}</span></span></a>
+                {% endfor %}
+            </section>
+            <section class="col col-wide">
+                <h2>Shipped · career <span>{{ jobs|length }}</span></h2>
+                {% for j in jobs %}
+                <a class="card" href="#job-{{ forloop.counter }}"><p>{{ j.position }} · {{ j.company }}</p>
+                    <span class="meta"><i class="ty t-green">✓</i><span class="lz l4">{{ j|years }}</span><span class="key">JOB-{{ forloop.counter }}</span></span></a>
+                {% endfor %}
+            </section>
+        </div>
+
+        <div class="details">
+            {% for j in jobs %}
+            <article class="detail" id="job-{{ forloop.counter }}">
+                <div><p class="crumb">JOB-{{ forloop.counter }}</p><h3>{{ j.position }} · {{ j.company }}</h3>
+                    <ul>{% for b in j.description|splitlines %}<li>{{ b }}</li>{% endfor %}</ul></div>
+                <dl><dt>Status</dt><dd><span class="st">Done</span></dd>
+                    <dt>Location</dt><dd>{{ j.city }}{% if j.city and j.state %}, {% endif %}{{ j.state }}</dd>
+                    <dt>Dates</dt><dd>{{ j.start_date|date:"M Y" }} – {{ j.end_date|date:"M Y"|default:"Present" }}</dd></dl>
+            </article>
+            {% endfor %}
+            {% for c in certs_done %}
+            <article class="detail" id="cert-{{ forloop.counter }}">
+                <div><p class="crumb">Certification</p><h3>{{ c.name }}</h3>{% if c.description %}<p>{{ c.description }}</p>{% endif %}
+                    {% if c.credential_url %}<p><a href="{{ c.credential_url }}" target="_blank" rel="noopener">Verify credential</a></p>{% endif %}</div>
+                <dl><dt>Status</dt><dd><span class="st">Done</span></dd><dt>Issuer</dt><dd>{{ c.issuing_organization }}</dd><dt>Completed</dt><dd>{{ c.completion_date|date:"M j, Y" }}</dd></dl>
+            </article>
+            {% endfor %}
+            {% for c in certs_open %}
+            <article class="detail" id="cert-open-{{ forloop.counter }}">
+                <div><p class="crumb">Certification</p><h3>{{ c.name }}</h3>{% if c.description %}<p>{{ c.description }}</p>{% endif %}</div>
+                <dl><dt>Status</dt><dd><span class="st st-open">In progress</span></dd><dt>Issuer</dt><dd>{{ c.issuing_organization }}</dd></dl>
+            </article>
+            {% endfor %}
+            {% for e in education %}
+            <article class="detail" id="edu-{{ forloop.counter }}">
+                <div><p class="crumb">Education</p><h3>{{ e.degree }}</h3><p>{{ e.field_of_study }}</p></div>
+                <dl><dt>Status</dt><dd><span class="st">Done</span></dd><dt>School</dt><dd>{{ e.institution }}</dd><dt>Completed</dt><dd>{{ e.end_date|date:"M Y" }}</dd></dl>
+            </article>
+            {% endfor %}
+            {% for p in projects_list %}
+            <article class="detail" id="prj-{{ forloop.counter }}">
+                <div><p class="crumb">Project</p><h3>{{ p.title }}</h3>{% if p.description %}<p>{{ p.description }}</p>{% endif %}
+                    {% if p.github_url %}<p><a href="{{ p.github_url }}" target="_blank" rel="noopener">View on GitHub</a></p>{% endif %}</div>
+                <dl><dt>Status</dt><dd><span class="st st-open">In progress</span></dd><dt>Started</dt><dd>{{ p.start_date|date:"M Y" }}</dd>
+                    <dt>Tech</dt><dd>{% for t in p.technologies.all %}{{ t.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd></dl>
+            </article>
+            {% endfor %}
+        </div>
+    </main>
+</div>
+{% include 'styles/_switcher.html' %}
+</body>
+</html>
