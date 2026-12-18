@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "resume.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["personal_info", "education", "work_experience", "skills", "projects",
+               "achievements", "certifications", "code_samples", "project_frameworks", "project_demos"],
+  "$defs": {
+    "id": { "type": "string", "minLength": 1 },
+    "date": { "type": "string", "format": "date" },
+    "dateOrNull": { "type": ["string", "null"], "format": "date" },
+    "url": { "type": "string", "pattern": "^(https?://.+)?$" }
+  },
+  "properties": {
+    "personal_info": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["first_name", "last_name", "headline", "email", "phone", "city", "state", "summary"],
+      "properties": {
+        "first_name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "last_name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "headline": { "type": "string", "maxLength": 200 },
+        "email": { "type": "string", "format": "email" },
+        "phone": { "type": "string", "maxLength": 20 },
+        "address1": { "type": "string", "maxLength": 200 },
+        "address2": { "type": "string", "maxLength": 200 },
+        "city": { "type": "string", "maxLength": 100 },
+        "state": { "type": "string", "maxLength": 50 },
+        "zip_code": { "type": "string", "maxLength": 10 },
+        "linkedin": { "$ref": "#/$defs/url" },
+        "github": { "$ref": "#/$defs/url" },
+        "portfolio": { "$ref": "#/$defs/url" },
+        "summary": { "type": "string", "minLength": 1 }
+      }
+    },
+    "education": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "institution", "degree", "field_of_study", "start_date", "end_date", "gpa", "description"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "institution": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "degree": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "field_of_study": { "type": "string", "maxLength": 200 },
+          "start_date": { "$ref": "#/$defs/dateOrNull" },
+          "end_date": { "$ref": "#/$defs/dateOrNull" },
+          "gpa": { "type": ["number", "null"], "minimum": 0, "maximum": 9.99 },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "work_experience": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "company", "position", "city", "state", "start_date", "end_date", "description"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "company": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "position": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "city": { "type": "string", "maxLength": 100 },
+          "state": { "type": "string", "maxLength": 50 },
+          "start_date": { "$ref": "#/$defs/date" },
+          "end_date": { "$ref": "#/$defs/dateOrNull" },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "skills": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "name", "level"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "level": { "enum": ["beginner", "intermediate", "advanced", "expert"] }
+        }
+      }
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "title", "description", "technologies", "project_url", "github_url", "image", "start_date", "end_date"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "description": { "type": "string" },
+          "technologies": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+          "project_url": { "$ref": "#/$defs/url" },
+          "github_url": { "$ref": "#/$defs/url" },
+          "image": { "type": ["string", "null"] },
+          "start_date": { "$ref": "#/$defs/date" },
+          "end_date": { "$ref": "#/$defs/dateOrNull" }
+        }
+      }
+    },
+    "achievements": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "title", "description", "date_achieved", "file"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "title": { "type": "string", "minLength": 1, "maxLength": 255 },
+          "description": { "type": "string" },
+          "date_achieved": { "$ref": "#/$defs/dateOrNull" },
+          "file": { "type": ["string", "null"], "pattern": "^[^/\\\\]+\\.(pdf|png|jpg|jpeg)$" }
+        }
+      }
+    },
+    "certifications": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "name", "issuing_organization", "completion_date", "credential_url", "description", "certificate_file"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "name": { "type": "string", "minLength": 1, "maxLength": 255 },
+          "issuing_organization": { "type": "string", "maxLength": 200 },
+          "completion_date": { "$ref": "#/$defs/dateOrNull" },
+          "credential_url": { "$ref": "#/$defs/url" },
+          "description": { "type": "string" },
+          "certificate_file": { "type": ["string", "null"], "pattern": "^[^/\\\\]+\\.(pdf|png|jpg|jpeg)$" }
+        }
+      }
+    },
+    "code_samples": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "project_id", "technology", "code", "filename", "description"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "project_id": { "$ref": "#/$defs/id" },
+          "technology": { "$ref": "#/$defs/id" },
+          "code": { "type": "string" },
+          "filename": { "type": "string", "minLength": 1, "maxLength": 255 },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "project_frameworks": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "name", "icon", "description", "language"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "icon": { "type": ["string", "null"] },
+          "description": { "type": "string" },
+          "language": { "type": "string", "maxLength": 50 }
+        }
+      }
+    },
+    "project_demos": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "project_id", "framework_id", "source_code", "configuration", "demo_url"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "project_id": { "$ref": "#/$defs/id" },
+          "framework_id": { "$ref": "#/$defs/id" },
+          "source_code": { "type": "string" },
+          "configuration": { "type": "object" },
+          "demo_url": { "$ref": "#/$defs/url" }
+        }
+      }
+    }
+  }
+}
