@@ -8,9 +8,6 @@
     "test": "node --test --test-concurrency=1 tests/*.test.mjs"
   },
   "dependencies": {
-    "astro": "^4.16.0",
-    "@astrojs/react": "^3.6.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "astro": "^4.16.0"
   }
 }
