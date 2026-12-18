@@ -100,6 +100,45 @@ test('a code sample that names a project that does not exist is rejected', () =>
   assert.ok(errs.some((e) => e.includes('zzz')), errs.join('\n'));
 });
 
+test('a project image that is not in public/projects is rejected', () => {
+  const errs = validateContent(fixture((d) => { d.projects[0].image = 'missing-shot.png'; }));
+  assert.ok(errs.some((e) => e.includes('projects p1') && e.includes('missing-shot.png')
+    && e.includes('public/projects')), errs.join('\n'));
+});
+
+test('a project image that is in public/projects is accepted', () => {
+  const f = fixture((d) => { d.projects[0].image = 'shot.png'; });
+  writeFileSync(join(f.publicDir, 'projects', 'shot.png'), 'x');
+  assert.deepEqual(validateContent(f), []);
+});
+
+test('a code sample that names a skill that does not exist is rejected', () => {
+  const errs = validateContent(fixture((d) => {
+    d.code_samples = [{ id: 'c1', project_id: 'p1', technology: 'no-such-skill', code: 'x', filename: 'a.js', description: '' }];
+  }));
+  assert.ok(errs.some((e) => e.includes('code_samples c1') && e.includes('no-such-skill')), errs.join('\n'));
+});
+
+const withDemo = (demo) => (d) => {
+  d.project_frameworks = [{ id: 'f1', name: 'Fw', icon: null, description: '', language: 'JS' }];
+  d.project_demos = [{ id: 'd1', project_id: 'p1', framework_id: 'f1', source_code: '', configuration: {},
+    demo_url: '', ...demo }];
+};
+
+test('a project demo with real project and framework ids is accepted', () => {
+  assert.deepEqual(validateContent(fixture(withDemo({}))), []);
+});
+
+test('a project demo that names a project that does not exist is rejected', () => {
+  const errs = validateContent(fixture(withDemo({ project_id: 'ghost-project' })));
+  assert.ok(errs.some((e) => e.includes('project_demos d1') && e.includes('ghost-project')), errs.join('\n'));
+});
+
+test('a project demo that names a framework that does not exist is rejected', () => {
+  const errs = validateContent(fixture(withDemo({ framework_id: 'ghost-framework' })));
+  assert.ok(errs.some((e) => e.includes('project_demos d1') && e.includes('ghost-framework')), errs.join('\n'));
+});
+
 test('a missing top-level section is rejected', () => {
   const errs = validateContent(fixture((d) => { delete d.achievements; }));
   assert.ok(errs.length > 0);
