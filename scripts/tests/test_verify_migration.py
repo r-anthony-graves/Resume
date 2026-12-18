@@ -301,6 +301,109 @@ class PreservationTests(Base):
                                   tree_hashes(self.site)))
 
 
+class OldDatabaseTests(Base):
+    """An older database (like the pre-sync backup) lacks tables the current one has."""
+    def drop_table(self, db, table="resume_certification"):
+        self.sql(db, f"DROP TABLE {table}")
+
+    def compare(self):
+        return compare_copies(self.t / "local.db", self.t / "local_media", self.t / "live.db", self.t / "live_media")
+
+    def run_cli(self, *args):
+        p = subprocess.run([sys.executable, str(SCRIPTS / "verify_migration.py"), *map(str, args)],
+                           capture_output=True, text=True, cwd=str(self.t))
+        return p.returncode, p.stdout, p.stderr
+
+    def cli_compare(self):
+        return self.run_cli("compare", "--db-a", self.t / "local.db", "--media-a", self.t / "local_media",
+                            "--db-b", self.t / "live.db", "--media-b", self.t / "live_media")
+
+    def test_a_table_missing_from_one_copy_is_reported_and_the_rest_is_still_compared(self):
+        self.drop_table("local.db")
+        r = self.compare()
+        self.assertEqual(r["tables"]["resume_certification"]["missing_in"], ["a"])
+        self.assertEqual(r["tables"]["resume_certification"]["count_b"], 4)
+        self.assertEqual(r["tables"]["resume_achievement"]["only_b"], ["a9"])  # still compared
+        self.assertEqual(r["tables"]["resume_personalinfo"]["missing_in"], [])
+        self.assertEqual(r["files"]["only_b"], ["achievements/new.pdf"])
+        self.assertFalse(verify_migration.compare_is_clean(r))
+
+    def test_a_missing_table_alone_makes_the_result_not_clean(self):
+        shutil.copy(self.t / "local.db", self.t / "same.db")
+        shutil.copytree(self.t / "local_media", self.t / "same_media")
+        self.drop_table("same.db", "resume_certification")
+        r = compare_copies(self.t / "local.db", self.t / "local_media", self.t / "same.db", self.t / "same_media")
+        self.assertEqual(r["tables"]["resume_certification"]["missing_in"], ["b"])
+        self.assertFalse(verify_migration.compare_is_clean(r))
+
+    def test_a_table_missing_from_both_is_reported_for_both_sides(self):
+        self.drop_table("local.db")
+        self.drop_table("live.db")
+        r = self.compare()
+        self.assertEqual(r["tables"]["resume_certification"]["missing_in"], ["a", "b"])
+        self.assertFalse(verify_migration.compare_is_clean(r))
+
+    def test_the_cli_prints_a_line_per_missing_table_and_exits_one(self):
+        self.drop_table("local.db")
+        self.drop_table("local.db", "resume_codesample")
+        code, out, err = self.cli_compare()
+        self.assertEqual(code, 1, out + err)
+        self.assertIn("resume_certification: table missing in a", out)
+        self.assertIn("resume_codesample: table missing in a", out)
+        self.assertIn("a9", out)  # the other tables were still compared
+
+    def test_a_table_missing_from_both_exits_one_and_names_both_sides(self):
+        self.drop_table("local.db")
+        self.drop_table("live.db")
+        code, out, _ = self.cli_compare()
+        self.assertEqual(code, 1)
+        self.assertIn("resume_certification: table missing in a and b", out)
+
+    def test_marker_text_stays_out_of_the_output_when_a_table_is_missing(self):
+        self.drop_table("local.db")
+        self.sql("live.db", "UPDATE resume_achievement SET title=? WHERE id='a1'", "Edited " + MARKER)
+        code, out, err = self.cli_compare()
+        self.assertEqual(code, 1)
+        self.assertNotIn(MARKER, out + err)
+        self.assertNotIn(MARKER, json.dumps(self.compare()))
+
+    def test_other_database_errors_still_stop_the_run(self):
+        self.sql("live.db", "DROP TABLE resume_skill")
+        self.sql("live.db", "CREATE TABLE resume_skill (name)")  # no id column: not a missing table
+        r = self.compare()  # row hashes tolerate a missing id; this must not raise
+        self.assertEqual(r["tables"]["resume_skill"]["missing_in"], [])
+        (self.t / "bad.db").write_bytes(b"not a database at all, just bytes " * 20)
+        with self.assertRaises(sqlite3.Error):
+            compare_copies(self.t / "bad.db", self.t / "local_media", self.t / "live.db", self.t / "live_media")
+
+
+class MalformedInputTests(Base):
+    def setUp(self):
+        super().setUp()
+        self.do_export()
+
+    def run_check(self, *extra):
+        p = subprocess.run([sys.executable, str(SCRIPTS / "verify_migration.py"), "check", "--db", str(self.t / "live.db"),
+                            "--media", str(self.t / "live_media"), "--site", str(self.site), *extra],
+                           capture_output=True, text=True, cwd=str(self.t))
+        return p.returncode, p.stdout, p.stderr
+
+    def test_a_resume_json_of_the_wrong_shape_exits_two_and_echoes_no_text(self):
+        for bad in ([MARKER, 1], {"achievements": [MARKER], "certifications": [MARKER]},
+                    {"achievements": MARKER, "certifications": []}):
+            self.content_path().write_text(json.dumps(bad), encoding="utf8")
+            code, out, err = self.run_check()
+            self.assertEqual(code, 2, (bad, out, err))
+            self.assertNotIn(MARKER, out + err)
+            self.assertIn("ERROR", err)
+
+    def test_an_export_report_of_the_wrong_shape_exits_two_and_echoes_no_text(self):
+        (self.t / "bad_report.json").write_text(json.dumps([MARKER]), encoding="utf8")
+        code, out, err = self.run_check("--report", str(self.t / "bad_report.json"))
+        self.assertEqual(code, 2, out + err)
+        self.assertNotIn(MARKER, out + err)
+
+
 class CliAndLeakTests(Base):
     def setUp(self):
         super().setUp()

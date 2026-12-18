@@ -45,6 +45,16 @@ def _row_hashes(con, table) -> dict:
     return out
 
 
+def _row_hashes_or_none(con, table):
+    """Like _row_hashes, but None when the table does not exist (an older database). Other errors still raise."""
+    try:
+        return _row_hashes(con, table)
+    except sqlite3.OperationalError as e:
+        if str(e).startswith("no such table"):
+            return None
+        raise
+
+
 def _files(media) -> dict:
     media = Path(media)
     return {p.relative_to(media).as_posix(): _sha_file(p) for p in sorted(media.rglob("*")) if p.is_file()}
@@ -57,10 +67,16 @@ def compare_copies(db_a, media_a, db_b, media_b) -> dict:
     ca, cb = _ro(db_a), _ro(db_b)
     try:
         for t in TABLES:
-            a, b = _row_hashes(ca, t), _row_hashes(cb, t)
+            a, b = _row_hashes_or_none(ca, t), _row_hashes_or_none(cb, t)
+            missing = [side for side, rows in (("a", a), ("b", b)) if rows is None]
+            if missing:
+                # a table that one copy lacks is a difference in itself; its rows are not compared
+                tables[t] = {"count_a": None if a is None else len(a), "count_b": None if b is None else len(b),
+                             "only_a": [], "only_b": [], "changed": [], "missing_in": missing}
+                continue
             tables[t] = {"count_a": len(a), "count_b": len(b),
                          "only_a": sorted(set(a) - set(b)), "only_b": sorted(set(b) - set(a)),
-                         "changed": sorted(k for k in set(a) & set(b) if a[k] != b[k])}
+                         "changed": sorted(k for k in set(a) & set(b) if a[k] != b[k]), "missing_in": []}
     finally:
         ca.close()
         cb.close()
@@ -71,7 +87,8 @@ def compare_copies(db_a, media_a, db_b, media_b) -> dict:
 
 
 def compare_is_clean(r: dict) -> bool:
-    return (all(not v["only_a"] and not v["only_b"] and not v["changed"] for v in r["tables"].values())
+    return (all(not v["only_a"] and not v["only_b"] and not v["changed"] and not v["missing_in"]
+                for v in r["tables"].values())
             and not any(r["files"].values()))
 
 
@@ -224,7 +241,9 @@ def _join(ids) -> str:
 def _run_compare(a) -> int:
     r = compare_copies(a.db_a, a.media_a, a.db_b, a.media_b)
     for t, v in r["tables"].items():
-        if v["only_a"] or v["only_b"] or v["changed"] or v["count_a"] != v["count_b"]:
+        if v["missing_in"]:
+            print(f"{t}: table missing in {' and '.join(v['missing_in'])}")
+        elif v["only_a"] or v["only_b"] or v["changed"] or v["count_a"] != v["count_b"]:
             print(f"{t}: rows a={v['count_a']} b={v['count_b']}")
             for label, key in (("only in a", "only_a"), ("only in b", "only_b"), ("changed", "changed")):
                 if v[key]:
@@ -274,6 +293,11 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     try:
         return _run_compare(a) if a.cmd == "compare" else _run_check(a)
+    except (TypeError, AttributeError) as e:
+        # valid JSON of the wrong shape: name the exception type only, never echo values
+        print(f"ERROR: {type(e).__name__}: resume.json or the export report has an unexpected shape",
+              file=sys.stderr)
+        return 2
     except (OSError, sqlite3.Error, ValueError, KeyError) as e:
         print(f"ERROR: {type(e).__name__}: {e}", file=sys.stderr)
         return 2
