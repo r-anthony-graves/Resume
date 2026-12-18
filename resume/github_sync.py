@@ -42,15 +42,20 @@ def sync_projects_from_github():
         if repo.get('fork') or repo.get('archived'):
             continue
 
+        defaults = dict(
+            title=repo['name'],
+            project_url=repo.get('homepage') or '',
+            start_date=repo['created_at'][:10],
+        )
+        # Only take GitHub's description when the repo has one, so a description
+        # written locally (admin) isn't blanked by a repo with an empty About field.
+        if repo.get('description'):
+            defaults['description'] = repo['description']
+
         project, _ = Project.objects.update_or_create(
             personal_info=personal_info,
             github_url=repo['html_url'],
-            defaults=dict(
-                title=repo['name'],
-                description=repo.get('description') or '',
-                project_url=repo.get('homepage') or '',
-                start_date=repo['created_at'][:10],
-            ),
+            defaults=defaults,
         )
 
         language = repo.get('language')
