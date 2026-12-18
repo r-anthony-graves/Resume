@@ -1,199 +1,81 @@
 {% extends 'base.html' %}
-{% load static %}
-{% block title %}Professional Achievements{% endblock %}
-
+{% block title %}Achievements — Ray A. Graves{% endblock %}
 {% block content %}
-    <section class="about-container max-w-6xl mx-auto px-6 py-12">
-        <h2 class="text-4xl font-serif text-center text-[#1E2A32] mb-16 font-bold">
-            Professional Achievements
-        </h2>
 
-        <div class="max-w-[85%] mx-auto">
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {% for achievement in achievements %}
-                    <div class="bg-white rounded-xl shadow-md hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 p-8">
-                        <div class="text-center mb-6">
-                            <h3 class="text-2xl font-serif text-[#1E2A32] mb-2">{{ achievement.title }}</h3>
-                            {% if achievement.date_achieved %}
-                                <p class="text-[#5A7A8C] text-sm">
-                                    Achieved: {{ achievement.date_achieved|date:"F Y" }}
-                                </p>
-                            {% endif %}
-                        </div>
+<header class="page-head">
+    <span class="eyebrow">Achievements</span>
+    <h1>Professional achievements</h1>
+    <p>Degrees, course certificates, and credentials. Select a certificate to view it full size.</p>
+</header>
 
-                        {% if achievement.image %}
-                            <div class="cursor-pointer mb-6 p-2 bg-gray-50 rounded-lg"
-                                 onclick="openModal('{{ achievement.image.url }}', '{{ achievement.title|escapejs }}')">
-                                <img src="{{ achievement.image.url }}"
-                                     alt="{{ achievement.title }}"
-                                     class="w-full h-auto object-contain max-h-[300px] rounded-lg transition-transform hover:scale-105"
-                                     loading="lazy">
-                            </div>
-                        {% endif %}
-
-                        {% if achievement.description %}
-                            <div class="text-[#2F3F4A] text-center mt-4 pt-4 border-t border-gray-100">
-                                {{ achievement.description|linebreaksbr }}
-                            </div>
-                        {% endif %}
-                    </div>
-                {% empty %}
-                    <div class="col-span-full bg-white rounded-xl shadow-md p-8 text-center">
-                        <h3 class="text-2xl font-serif text-[#1E2A32] mb-4">No Achievements Found</h3>
-                        <p class="text-[#5A7A8C]">Check back soon for updates!</p>
-                    </div>
-                {% endfor %}
-            </div>
-        </div>
-
-        {% if certifications %}
-        <h2 class="text-4xl font-serif text-center text-[#1E2A32] mt-20 mb-16 font-bold">
-            Certifications
-        </h2>
-        <div class="max-w-[85%] mx-auto">
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {% for cert in certifications %}
-                    <div class="bg-white rounded-xl shadow-md hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 p-8">
-                        <div class="text-center mb-6">
-                            <h3 class="text-2xl font-serif text-[#1E2A32] mb-2">{{ cert.name }}</h3>
-                            <p class="text-[#5A7A8C] text-sm">
-                                {{ cert.issuing_organization }}{% if cert.completion_date %} | {{ cert.completion_date|date:"F Y" }}{% else %} | In Progress{% endif %}
-                            </p>
-                        </div>
-
-                        {% if cert.description %}
-                            <div class="text-[#2F3F4A] text-center mt-4 pt-4 border-t border-gray-100">
-                                {{ cert.description|linebreaksbr }}
-                            </div>
-                        {% endif %}
-
-                        {% if cert.credential_url or cert.certificate_file %}
-                            <div class="text-center mt-4 pt-4 border-t border-gray-100 space-x-3">
-                                {% if cert.credential_url %}<a href="{{ cert.credential_url }}" target="_blank" rel="noopener" class="text-[#5A7A8C] underline">Verify</a>{% endif %}
-                                {% if cert.certificate_file %}<a href="{{ cert.certificate_file.url }}" target="_blank" rel="noopener" class="text-[#5A7A8C] underline">View PDF</a>{% endif %}
-                            </div>
-                        {% endif %}
-                    </div>
-                {% endfor %}
-            </div>
-        </div>
+{% if achievements %}
+<div class="grid grid-3">
+    {% for achievement in achievements %}
+    <article class="card card-link">
+        {% if achievement.image %}
+        <button type="button" class="cert-thumb" data-full="{{ achievement.image.url }}" data-title="{{ achievement.title }}" aria-label="View {{ achievement.title }} full size">
+            <img src="{{ achievement.image.url }}" alt="" loading="lazy" onerror="this.closest('.cert-thumb').remove()">
+        </button>
         {% endif %}
+        <h3>{{ achievement.title }}</h3>
+        {% if achievement.date_achieved %}<p class="meta">{{ achievement.date_achieved|date:"F Y" }}</p>{% endif %}
+        {% if achievement.description %}<p style="margin-top:.5rem">{{ achievement.description|linebreaksbr }}</p>{% endif %}
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<p class="card empty">No achievements yet. Check back soon for updates.</p>
+{% endif %}
 
-        <!-- Modal -->
-        <div id="imageModal" class="fixed inset-0 bg-black bg-opacity-75 hidden z-50 flex items-center justify-center transition-opacity duration-300 opacity-0">
-            <div class="relative max-w-[90%] w-[90%] mx-auto">
-                <button onclick="closeModal()"
-                        class="absolute -top-10 right-0 text-white text-4xl hover:text-gray-300"
-                        aria-label="Close modal">×</button>
-                <div class="bg-white rounded-xl p-6">
-                    <h3 id="modalTitle" class="text-2xl font-serif text-[#1E2A32] text-center mb-6"></h3>
-                    <div class="flex justify-center items-center">
-                        <img id="modalImage"
-                             src=""
-                             alt="Achievement detail"
-                             class="max-w-full max-h-[80vh] h-auto object-contain rounded-lg">
-                    </div>
-                </div>
-            </div>
+{% if certifications %}
+<section class="section">
+    <h2 class="section-title">Certifications</h2>
+    <div class="grid grid-2">
+        {% for cert in certifications %}
+        <article class="card">
+            <h3>{{ cert.name }}</h3>
+            <p class="meta">{{ cert.issuing_organization }}{% if cert.issuing_organization %} · {% endif %}{% if cert.completion_date %}{{ cert.completion_date|date:"F Y" }}{% else %}<span class="status">In progress</span>{% endif %}</p>
+            {% if cert.description %}<p style="margin-top:.75rem">{{ cert.description|linebreaksbr }}</p>{% endif %}
+            {% if cert.credential_url or cert.certificate_file %}
+            <p class="link-row">
+                {% if cert.credential_url %}<a href="{{ cert.credential_url }}" target="_blank" rel="noopener">Verify credential</a>{% endif %}
+                {% if cert.certificate_file %}<a href="{{ cert.certificate_file.url }}" target="_blank" rel="noopener">View PDF</a>{% endif %}
+            </p>
+            {% endif %}
+        </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<dialog class="lightbox" id="lightbox" aria-labelledby="lightboxTitle">
+    <div class="lightbox-inner">
+        <div class="lightbox-head">
+            <h2 id="lightboxTitle"></h2>
+            <button type="button" class="icon-btn" id="lightboxClose" aria-label="Close">×</button>
         </div>
-    </section>
-{% endblock %}
+        <img id="lightboxImage" src="" alt="">
+    </div>
+</dialog>
 
-{% block extra_css %}
-    <style>
-        .achievement-grid {
-            opacity: 0;
-            transform: translateY(20px);
-            animation: fadeInUp 0.5s ease forwards;
-        }
-
-        @keyframes fadeInUp {
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        #imageModal.active {
-            opacity: 1;
-        }
-
-        /* Improved image container styles */
-        .image-container {
-            background: var(--gray-50);
-            border-radius: var(--radius-lg);
-            padding: 1rem;
-            margin: 0 auto;
-        }
-
-        .image-container img {
-            max-width: 100%;
-            height: auto;
-            display: block;
-            margin: 0 auto;
-        }
-
-        /* Modal image adjustments */
-        #modalImage {
-            max-width: 100%;
-            max-height: 80vh;
-            width: auto;
-            margin: 0 auto;
-            object-fit: contain;
-        }
-
-        .hover\:shadow-2xl:hover {
-            box-shadow: var(--shadow-lg);
-        }
-
-        .hover\:-translate-y-2:hover {
-            transform: translateY(-0.5rem);
-        }
-    </style>
 {% endblock %}
 
 {% block extra_js %}
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const modal = document.getElementById('imageModal');
-            const modalImage = document.getElementById('modalImage');
-            const modalTitle = document.getElementById('modalTitle');
-
-            window.openModal = function(imageUrl, title) {
-                modal.classList.remove('hidden');
-                modalImage.src = imageUrl;
-                modalTitle.textContent = title;
-                document.body.style.overflow = 'hidden';
-
-                requestAnimationFrame(() => {
-                    modal.classList.add('opacity-100', 'active');
-                    modal.classList.remove('opacity-0');
-                });
-            }
-
-            window.closeModal = function() {
-                modal.classList.remove('opacity-100', 'active');
-                modal.classList.add('opacity-0');
-
-                setTimeout(() => {
-                    modal.classList.add('hidden');
-                    modalImage.src = '';
-                    modalTitle.textContent = '';
-                    document.body.style.overflow = '';
-                }, 300);
-            }
-
-            modal.addEventListener('click', function(e) {
-                if (e.target === modal) {
-                    closeModal();
-                }
-            });
-
-            document.addEventListener('keydown', function(e) {
-                if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
-                    closeModal();
-                }
+<script>
+    (function () {
+        const box = document.getElementById('lightbox');
+        const image = document.getElementById('lightboxImage');
+        const title = document.getElementById('lightboxTitle');
+        document.querySelectorAll('.cert-thumb').forEach(function (thumb) {
+            thumb.addEventListener('click', function () {
+                image.src = thumb.dataset.full;
+                image.alt = thumb.dataset.title;
+                title.textContent = thumb.dataset.title;
+                box.showModal();
             });
         });
-    </script>
+        document.getElementById('lightboxClose').addEventListener('click', function () { box.close(); });
+        box.addEventListener('click', function (e) { if (e.target === box) box.close(); });
+    })();
+</script>
 {% endblock %}

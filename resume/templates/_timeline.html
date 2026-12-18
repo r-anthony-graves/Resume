@@ -1,0 +1,20 @@
+{% load resume_extras %}
+<ol class="timeline">
+    {% for job in jobs %}
+    <li class="timeline-item">
+        <div class="timeline-date">{% include '_dates.html' with start=job.start_date end=job.end_date %}</div>
+        <div>
+            <h3>{{ job.position }}</h3>
+            <p class="timeline-org">{{ job.company }}</p>
+            {% if job.city or job.state %}<p class="meta">{{ job.city }}{% if job.city and job.state %}, {% endif %}{{ job.state }}</p>{% endif %}
+            {% with bullets=job.description|splitlines %}
+            {% if bullets %}
+            <ul>
+                {% for bullet in bullets %}<li>{{ bullet }}</li>{% endfor %}
+            </ul>
+            {% endif %}
+            {% endwith %}
+        </div>
+    </li>
+    {% endfor %}
+</ol>

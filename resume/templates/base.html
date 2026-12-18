@@ -1,50 +1,35 @@
-
-{% load static %}
-
+{% load static %}<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Ray A. Graves - Portfolio{% endblock %}</title>
-    <link rel="stylesheet" href="{% static 'css/navbar.css' %}">
-    <link rel="stylesheet" href="{% static 'css/header.css' %}">
-    <link rel="stylesheet" href="{% static 'css/resume.css' %}">
-    <link rel="stylesheet" href="{% static 'css/contact.css' %}">
-    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
-
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>{% block title %}Ray A. Graves — Business Analyst &amp; Application Developer{% endblock %}</title>
+    <meta name="description" content="{% block description %}Résumé and portfolio of Ray A. Graves, Business Analyst and Application Developer in Long Beach, CA.{% endblock %}">
+    <link rel="stylesheet" href="{% static 'css/site.css' %}">
+    {% block extra_css %}{% endblock %}
 </head>
-<body class="bg-gray-50 min-h-screen flex flex-col">
-<!-- Header Section -->
-<div class="w-[100%] mx-auto mt-6">
-    {% include 'header.html' %}
-</div>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
 
-<!-- Navigation -->
-{% include 'navbar.html' %}
+{% include 'header.html' %}
 
-<!-- Main Content -->
-<div class="flex-grow w-[90%] mx-auto mb-8" role="main">
-    {% block content %}{% endblock %}
-</div>
-
-<!-- Footer -->
-<div class="w-[100%] mx-auto" style="margin-bottom: 2px">
-    <div class="flex justify-between items-center">
-        <div class="text-[#2F3F4A] text-sm">
-            © {% now "Y" %} Ray A. Graves. All rights reserved.
-        </div>
-
-        <div class="flex space-x-4">
-            <!-- Footer links/social icons if needed -->
-        </div>
+<main id="main">
+    <div class="container">
+        {% block content %}{% endblock %}
     </div>
-</div>
+</main>
 
-<!-- Core JavaScript -->
-<script src="{% static 'js/resume.js' %}"></script>
+<footer class="site-footer">
+    <div class="container">
+        <span>© {% now "Y" %} Ray A. Graves. All rights reserved.</span>
+        <span>
+            <a href="mailto:r_anthony_graves@outlook.com">Email</a> ·
+            <a href="https://github.com/r-anthony-graves" target="_blank" rel="noopener">GitHub</a> ·
+            <a href="{% url 'resume:contact' %}">Contact</a>
+        </span>
+    </div>
+</footer>
 
-<!-- Additional JavaScript block for child templates -->
 {% block extra_js %}{% endblock %}
 </body>
 </html>
