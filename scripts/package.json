@@ -2,6 +2,12 @@
   "name": "resume-scripts",
   "type": "module",
   "private": true,
-  "scripts": { "test": "node --test tests/" },
-  "dependencies": { "ajv": "^8.17.1", "ajv-formats": "^3.0.1" }
+  "scripts": {
+    "test": "node --test tests/"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "puppeteer": "^23.11.1"
+  }
 }

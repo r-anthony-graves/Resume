@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { buildSite, readPage } from './helpers.mjs';
 
 const home = () => readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
 
@@ -48,4 +49,23 @@ test('page uses site.css and no outside script', () => {
 
 test('footer shows the current year', () => {
   assert.match(home(), new RegExp(`© ${new Date().getFullYear()} Test Person`));
+});
+
+const footer = (html) => html.match(/<footer class="site-footer">[\s\S]*?<\/footer>/)[0];
+
+test('footer links to the resume PDF as a download', () => {
+  assert.match(footer(home()), /<a href="\/resume\.pdf" download[^>]*>Download PDF<\/a>/);
+});
+
+test('footer has no GitHub or LinkedIn link when resume.json has none', () => {
+  const f = footer(readPage(buildSite('tests/fixtures/empty.fixture.json'), '/'));
+  assert.doesNotMatch(f, /GitHub|LinkedIn/);
+  assert.match(f, />Email<\/a> ·\s*<a href="\/resume\/contact\/">Contact<\/a>/);
+});
+
+test('footer shows only the profile links that resume.json fills in', () => {
+  // github is set and linkedin is "" in this fixture.
+  const f = footer(readPage(buildSite('tests/fixtures/profile.fixture.json'), '/'));
+  assert.match(f, /<a href="https:\/\/github\.com\/test-person" target="_blank" rel="noopener">GitHub<\/a>/);
+  assert.doesNotMatch(f, /LinkedIn/);
 });

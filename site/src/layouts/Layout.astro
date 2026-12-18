@@ -6,6 +6,8 @@ const p = getResume().personal_info;
 const name = `${p.first_name} ${p.last_name}`;
 const { title = `${name} — ${p.headline}`, active = '' } = Astro.props;
 const year = new Date().getFullYear();
+// Optional profile links: shown only when resume.json has a value, never hard-coded.
+const profiles = [['GitHub', p.github], ['LinkedIn', p.linkedin]].filter(([, url]) => url);
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -31,7 +33,9 @@ const year = new Date().getFullYear();
         <span>© {year} {name}. All rights reserved.</span>
         <span>
           <a href={`mailto:${p.email}`}>Email</a> ·
-          <a href="/resume/contact/">Contact</a>
+          {profiles.map(([label, url]) => <><a href={url} target="_blank" rel="noopener">{label}</a> · </>)}
+          <a href="/resume/contact/">Contact</a> ·
+          <a href="/resume.pdf" download>Download PDF</a>
         </span>
       </div>
     </footer>
