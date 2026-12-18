@@ -12,18 +12,26 @@ export const MESSAGES = Object.freeze({
   refused: 'Your message could not be sent from this page. Please email me directly instead.',
   generic: 'Could not send the message. Please try again later.',
   fixErrors: 'Please check the fields marked below and try again.',
+  sending: 'Sending...',
+  success: 'Message sent successfully! Thank you for contacting me. I will get back to you soon.',
+  correct: 'Please correct the fields marked below.',
 });
+
+export const TIMEOUT_MS = 20_000;
 
 const isText = (v) => typeof v === 'string' && v !== '';
 
 // Sends the fields as JSON. Never throws; resolves { ok: true } or { ok: false, errors } or { ok: false, error }.
-export async function submitContact(fetchFn, fields) {
+// The request is cut off after timeoutMs (default 20 s) and counts as a network failure.
+export async function submitContact(fetchFn, fields, { timeoutMs = TIMEOUT_MS } = {}) {
+  const signal = AbortSignal.timeout(timeoutMs);
   let res;
   try {
     res = await fetchFn('/api/contact', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(fields),
+      signal,
     });
   } catch {
     return { ok: false, error: MESSAGES.network };
@@ -33,7 +41,10 @@ export async function submitContact(fetchFn, fields) {
   try {
     data = await res.json();
   } catch {
-    data = null; // not JSON (proxy error page, empty body): fall through to the status
+    // The body stalled until the timeout: same as no answer. Otherwise it was not JSON
+    // (proxy error page, empty body): fall through to the status.
+    if (signal.aborted) return { ok: false, error: MESSAGES.network };
+    data = null;
   }
   const body = data && typeof data === 'object' && !Array.isArray(data) ? data : {};
 
@@ -86,4 +97,94 @@ export function validateContactFields(fields = {}) {
   else if (v.message.length < 10) errors.message = 'Message must be at least 10 characters long.';
   else if (v.message.length > 2000) errors.message = 'Message cannot exceed 2000 characters.';
   return errors;
+}
+
+// ---- Form behavior. The page script only calls this; it is kept here so it can be tested with a fake DOM. ----
+
+// Wires the submit handler. form: the <form>; button: its submit button; status: the message area;
+// fetchFn: the browser's fetch. Messages are always written with textContent, never parsed as HTML.
+export function attachContactForm({ form, button, status, fetchFn }) {
+  if (!form || !button || !status) return null;
+  // Our own messages replace the browser's pop-ups; the service re-checks everything anyway.
+  form.noValidate = true;
+  let sending = false;
+  let notes = [];
+  let marked = [];
+
+  function say(text, kind) {
+    status.textContent = text;
+    status.className = kind ? `alert alert-${kind}` : '';
+    status.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+  }
+
+  function clearErrors() {
+    for (const n of notes) { n.closest('.field')?.classList.remove('has-error'); n.remove(); }
+    for (const i of marked) { i.removeAttribute('aria-invalid'); i.removeAttribute('aria-describedby'); }
+    notes = []; marked = [];
+  }
+
+  // Marks the named fields with their messages (in form order); returns the first input marked.
+  function showFieldErrors(errors) {
+    let first = null;
+    for (const name of FIELD_NAMES) {
+      if (!Object.hasOwn(errors, name)) continue;
+      const input = form.elements.namedItem(name);
+      const field = input?.closest('.field');
+      if (!field) continue;
+      const note = form.ownerDocument.createElement('span');
+      note.className = 'field-error';
+      note.setAttribute('id', `err_${name}`);
+      note.textContent = errors[name];
+      field.classList.add('has-error');
+      field.appendChild(note);
+      input.setAttribute('aria-invalid', 'true');
+      input.setAttribute('aria-describedby', `err_${name}`);
+      notes.push(note); marked.push(input);
+      first = first || input;
+    }
+    return first;
+  }
+
+  async function onSubmit(e) {
+    e.preventDefault();
+    if (sending) return;
+    clearErrors();
+
+    const fields = {};
+    for (const name of [...FIELD_NAMES, 'website']) {
+      const el = form.elements.namedItem(name);
+      fields[name] = el ? String(el.value ?? '') : '';
+    }
+
+    const problems = validateContactFields(fields);
+    if (Object.keys(problems).length) {
+      say(MESSAGES.correct, 'error');
+      showFieldErrors(problems)?.focus();
+      return;
+    }
+
+    sending = true;
+    button.disabled = true;
+    form.setAttribute('aria-busy', 'true');
+    say(MESSAGES.sending, '');
+    try {
+      const r = await submitContact(fetchFn, fields);
+      if (r.ok) {
+        form.reset();
+        say(MESSAGES.success, 'success');
+      } else if (r.errors) {
+        say(MESSAGES.correct, 'error');
+        showFieldErrors(r.errors)?.focus();
+      } else {
+        say(r.error, 'error');
+      }
+    } finally {
+      sending = false;
+      button.disabled = false;
+      form.removeAttribute('aria-busy');
+    }
+  }
+
+  form.addEventListener('submit', onSubmit);
+  return { submit: onSubmit };
 }

@@ -101,86 +101,12 @@ const location = [p.city, p.state].filter(Boolean).join(', ');
 </Layout>
 
 <script>
-  import { submitContact, validateContactFields, FIELD_NAMES } from '../../lib/contact-client.mjs';
+  import { attachContactForm } from '../../lib/contact-client.mjs';
 
-  const form = document.getElementById('contactForm');
-  const status = document.getElementById('contactStatus');
-  const button = document.getElementById('contactSubmit');
-  let sending = false;
-
-  // Shows a message in the status area. Always textContent: server text is never parsed as HTML.
-  function say(text, kind) {
-    status.textContent = text;
-    status.className = kind ? `alert alert-${kind}` : '';
-    status.setAttribute('role', kind === 'error' ? 'alert' : 'status');
-  }
-
-  function clearErrors() {
-    form.querySelectorAll('.field.has-error').forEach((f) => f.classList.remove('has-error'));
-    form.querySelectorAll('.field-error').forEach((n) => n.remove());
-    form.querySelectorAll('[aria-invalid]').forEach((i) => { i.removeAttribute('aria-invalid'); i.removeAttribute('aria-describedby'); });
-  }
-
-  // Marks fields with their messages; returns the first marked input.
-  function showFieldErrors(errors) {
-    let first = null;
-    for (const [fieldName, msg] of Object.entries(errors)) {
-      const input = form.elements.namedItem(fieldName);
-      if (!input || !input.closest) continue;
-      const field = input.closest('.field');
-      const note = document.createElement('span');
-      note.className = 'field-error';
-      note.id = `err_${fieldName}`;
-      note.textContent = msg;
-      field.classList.add('has-error');
-      field.appendChild(note);
-      input.setAttribute('aria-invalid', 'true');
-      input.setAttribute('aria-describedby', note.id);
-      first = first || input;
-    }
-    return first;
-  }
-
-  if (form && status && button) {
-    // Our own messages replace the browser's pop-ups; the service re-checks everything anyway.
-    form.noValidate = true;
-
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (sending) return;
-      clearErrors();
-
-      const data = new FormData(form);
-      const fields = {};
-      for (const name of [...FIELD_NAMES, 'website']) fields[name] = String(data.get(name) ?? '');
-
-      const problems = validateContactFields(fields);
-      if (Object.keys(problems).length) {
-        say('Please correct the fields marked below.', 'error');
-        showFieldErrors(problems)?.focus();
-        return;
-      }
-
-      sending = true;
-      button.disabled = true;
-      form.setAttribute('aria-busy', 'true');
-      say('Sending...', '');
-      try {
-        const r = await submitContact(window.fetch.bind(window), fields);
-        if (r.ok) {
-          form.reset();
-          say('Message sent successfully! Thank you for contacting me. I will get back to you soon.', 'success');
-        } else if (r.errors) {
-          say('Please correct the fields marked below.', 'error');
-          showFieldErrors(r.errors)?.focus();
-        } else {
-          say(r.error, 'error');
-        }
-      } finally {
-        sending = false;
-        button.disabled = false;
-        form.removeAttribute('aria-busy');
-      }
-    });
-  }
+  attachContactForm({
+    form: document.getElementById('contactForm'),
+    button: document.getElementById('contactSubmit'),
+    status: document.getElementById('contactStatus'),
+    fetchFn: (url, init) => window.fetch(url, init),
+  });
 </script>
