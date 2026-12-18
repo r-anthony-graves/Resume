@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import {
   mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync, rmSync, utimesSync,
-  lstatSync, readlinkSync, realpathSync,
+  lstatSync, readlinkSync, realpathSync, renameSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
@@ -252,4 +252,57 @@ test('the server clone is only fast-forwarded to the published commit', () => {
   run();
   assert.equal(git(repo, 'rev-parse', 'HEAD'), git(dev, 'rev-parse', 'HEAD'));
   assert.equal(git(repo, 'status', '--porcelain'), '');
+});
+
+test('a missing live link is put back (deleted by hand) and the run is still unchanged', () => {
+  run();
+  const target = liveTarget();
+  rmSync(live, { recursive: true, force: true });   // removes the link only; the build folder stays
+  assert.equal(existsSync(live), false);
+  const r = run();
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /^unchanged /);
+  assert.equal(lstatSync(live).isSymbolicLink(), true);
+  assert.equal(liveTarget(), target);
+  assert.equal(liveText(), 'version one');
+  assert.match(log(), /repaired/);
+  assert.equal(builds(), 1, 'repairing must not rebuild');
+});
+
+test('a live link left as live.old by a crash during the swap is restored', () => {
+  run();
+  const target = liveTarget();
+  renameSync(live, `${live}.old`);   // what a crash between the two Windows renames leaves
+  assert.equal(existsSync(live), false);
+  const r = run();
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /^unchanged /);
+  assert.equal(liveTarget(), target);
+  assert.equal(liveText(), 'version one');
+  assert.deepEqual(leftovers(), []);
+  assert.match(log(), /repaired/);
+});
+
+test('a dangling live.old with no build to point at does not crash the run', () => {
+  run();
+  renameSync(live, `${live}.old`);
+  rmSync(join(state, 'builds'), { recursive: true, force: true });
+  const r = run();
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /^unchanged /);
+  assert.equal(existsSync(live), false);
+  assert.equal(existsSync(join(state, 'lock')), false);
+});
+
+test('a real folder at the live path fails fast: the build command is never run', () => {
+  mkdirSync(live);
+  writeFileSync(join(live, 'keep.txt'), 'precious');
+  const r = run();
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /^failed /);
+  assert.match(log(), /not a link/);
+  assert.equal(builds(), 0, 'the fake build writes the marker file when it runs');
+  assert.equal(existsSync(join(state, 'work')), false, 'no work folder was made');
+  assert.equal(readFileSync(join(live, 'keep.txt'), 'utf8'), 'precious');
+  assert.equal(existsSync(join(state, 'lock')), false);
 });

@@ -140,7 +140,7 @@ function swapLink(link, target) {
   checkLivePath(link);
   removeLink(tmp);
   removeLink(old);
-  symlinkSync(target, tmp, 'junction');   // 'junction' needs no admin rights on Windows; ignored on Linux
+  makeLink(tmp, target);
   try {
     renameSync(tmp, link);
     return;
@@ -156,6 +156,33 @@ function swapLink(link, target) {
     throw e;
   }
   removeLink(old);
+}
+
+// 'junction' needs no admin rights on Windows; it is ignored on Linux (an ordinary symlink).
+function makeLink(link, target) {
+  symlinkSync(target, link, 'junction');
+}
+
+// Under the lock, before deciding anything: fail fast if the live path is a real folder, and
+// bring back a missing live link (crash between the two Windows renames, or deleted by hand).
+// Returns a short note of what was repaired, or ''.
+function prepareLive(cfg) {
+  checkLivePath(cfg.live);
+  if (existsSync(cfg.live)) return '';
+  const old = `${cfg.live}.old`;
+  if (isLink(old) && existsSync(old)) {
+    removeLink(cfg.live);   // a dangling link, if any
+    renameSync(old, cfg.live);
+    return 'repaired the live link from the previous link (live.old)';
+  }
+  const last = readState(cfg, 'last_published');
+  const target = join(cfg.state, 'builds', last);
+  if (last && existsSync(target)) {
+    removeLink(cfg.live);
+    makeLink(cfg.live, target);
+    return `repaired the missing live link (pointed at build ${last.slice(0, 8)})`;
+  }
+  return '';
 }
 
 // The live path may be missing or a link. A real folder or file there is never touched.
@@ -240,6 +267,10 @@ export async function publish(env = process.env) {
   let sha = '';
   try {
     if (lock.stale) say(cfg, '', 'note', 'cleared a stale lock left by a crashed run');
+    try {
+      const note = prepareLive(cfg);
+      if (note) say(cfg, '', 'note', note);
+    } catch (e) { return say(cfg, '', 'failed', e.message); }
     try { sha = updateClone(cfg); } catch (e) { return say(cfg, '', 'failed', e.message); }
     if (sha === readState(cfg, 'last_published')) return say(cfg, sha, 'unchanged');
     if (sha === readState(cfg, 'last_failed')) return say(cfg, sha, 'skipped-failed', 'waiting for a newer commit');
