@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { validateContact } from './validate.mjs';
 import { createLimiter } from './rate-limit.mjs';
 import { createMailer } from './mailer.mjs';
+import { loadEnvFile } from './env-file.mjs';
 
 export const MAX_BODY = 10_000;
 const HOST = '127.0.0.1';
@@ -111,8 +112,11 @@ export function createContactServer({ mailer, limiter, logFile, allowedOrigin = 
 }
 
 if (resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)) {
+  // Settings come from the real environment first, then from .env next to this file (not the cwd).
+  const here = dirname(fileURLToPath(import.meta.url));
   const env = process.env;
-  const logFile = env.CONTACT_LOG || './contacts.jsonl';
+  loadEnvFile(resolve(here, '.env'), env);
+  const logFile = env.CONTACT_LOG || resolve(here, 'contacts.jsonl');
   await mkdir(dirname(resolve(logFile)), { recursive: true });
   const server = createContactServer({
     mailer: createMailer(env), limiter: createLimiter({ max: 5, windowMs: 3_600_000 }),
