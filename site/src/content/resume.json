@@ -1,0 +1,7 @@
+{
+  "personal_info": {
+    "first_name": "Test", "last_name": "Person", "headline": "Tester",
+    "email": "test@example.com", "phone": "(555) 010-0000",
+    "city": "Testville", "state": "CA", "summary": "Fixture summary."
+  }
+}

@@ -22,3 +22,8 @@ node_modules/
 
 # IDE
 .idea/
+
+# Static site build output and contact service secrets
+site/dist/
+contact-service/.env
+site/.astro/
