@@ -519,6 +519,20 @@ main { flex: 1; padding: 3rem 0 4rem; }
     * { transition: none !important; scroll-behavior: auto !important; }
 }
 
+/* ---------- Showcase demo and code pages ---------- */
+
+.code-page { max-width: 56rem; }
+.code-block {
+    margin: .75rem 0 0;
+    padding: 1rem 1.25rem;
+    overflow-x: auto;
+    background: var(--ink);
+    color: #eaf1f5;
+    border-radius: var(--radius);
+    font-size: .9rem;
+    line-height: 1.5;
+}
+
 /* ---------- Print (résumé → PDF) ---------- */
 
 @media print {
