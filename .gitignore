@@ -27,3 +27,4 @@ node_modules/
 site/dist/
 contact-service/.env
 site/.astro/
+contact-service/contacts.jsonl
