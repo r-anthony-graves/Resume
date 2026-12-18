@@ -40,6 +40,10 @@ test('landing page: buttons go to the real resume and contact URLs; the journey 
   assert.deepEqual(current(home), ['/']);
 });
 
+test('landing page title is the default "name — headline"', () => {
+  assert.match(home, /<title>Test Person — Tester<\/title>/);
+});
+
 test('resume page: summary becomes paragraphs, with a line break and no raw html', () => {
   assert.match(resume, /<div class="summary"><p>Fixture summary line\.<\/p>\s*<p>Second paragraph<br\s*\/?>with a break &lt;b&gt;raw&lt;\/b&gt;<\/p>\s*<\/div>/);
   assert.deepEqual(current(resume).filter((h) => h === '/resume/'), ['/resume/', '/resume/']); // nav + sub-nav
@@ -81,8 +85,12 @@ test('resume page: work timeline, skill chips, education and certifications sit 
   assert.ok(idx(side, 'Newer University') < idx(side, 'Older College'));
   assert.match(side, /<strong>MS<\/strong>/);
   assert.match(side, /<div class="meta">Data<\/div>/);
-  assert.match(side, /<div class="meta">GPA: 3\.9<\/div>/);
-  assert.doesNotMatch(side, /GPA: null/);
+  assert.match(side, /<div class="meta">GPA: 3\.50<\/div>/);
+  assert.match(side, /<div class="meta">GPA: 4\.00<\/div>/);
+  // exactly the two rows with a non-zero GPA show one: none for a missing or 0.00 GPA
+  assert.equal((side.match(/GPA:/g) || []).length, 2);
+  // a 0.00 GPA prints nothing, not a stray "0" after the field line
+  assert.match(side, /Zero Institute · Sep 2014 – May 2015<\/span>\s*<div class="meta">Misc<\/div>\s*<\/li>/);
 });
 
 test('resume page: education falls back to the field when there is no degree', () => {
@@ -117,7 +125,12 @@ test('resume page: an undated certification says In progress and shows no links 
 test('education page: order, GPA, field and plain-text description', () => {
   assert.ok(idx(education, 'Newer University') < idx(education, 'Older College'));
   assert.match(education, /<h3>MS<\/h3>/);
-  assert.match(education, /Sep 2020 – May 2022 · Data · GPA 3\.9/);
+  assert.match(education, /Sep 2020 – May 2022 · Data · GPA 3\.50/);
+  assert.match(education, /Sep 2015 – May 2016 · Art · GPA 4\.00/);
+  assert.equal((education.match(/GPA /g) || []).length, 2);    // not for no GPA, not for 0
+  const noGpa = (name) => { const a = education.slice(education.indexOf(name)); return a.slice(0, a.indexOf('</article>')); };
+  assert.match(education, /<p class="meta">Sep 2014 – May 2015 · Misc<\/p>/);
+  for (const n of ['Older College', 'Field Only School', 'Zero Institute']) assert.doesNotMatch(noGpa(n), /GPA|>0</, n);
   assert.match(education, /<p style="margin-top:\.75rem">Thesis work<\/p>/);
   assert.match(education, /<h3>Welding<\/h3>/);
 });

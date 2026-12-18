@@ -22,7 +22,7 @@ const { personal_info: p, education, certifications } = getResume();
         <article class="card">
             <h3>{edu.degree || edu.field_of_study}</h3>
             <p class="timeline-org">{edu.institution}</p>
-            <p class="meta"><Dates start={edu.start_date} end={edu.end_date} />{edu.field_of_study && edu.degree && ` · ${edu.field_of_study}`}{edu.gpa && ` · GPA ${edu.gpa}`}</p>
+            <p class="meta"><Dates start={edu.start_date} end={edu.end_date} />{edu.field_of_study && edu.degree && ` · ${edu.field_of_study}`}{edu.gpa ? ` · GPA ${Number(edu.gpa).toFixed(2)}` : null}</p>
             {edu.description && <p style="margin-top:.75rem">{edu.description}</p>}
         </article>
         ))}

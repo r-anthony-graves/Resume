@@ -54,7 +54,7 @@ const { personal_info: p, work_experience, skills, education, certifications } =
                     <strong>{edu.degree || edu.field_of_study}</strong>
                     <span class="meta">{edu.institution} · <Dates start={edu.start_date} end={edu.end_date} /></span>
                     {edu.field_of_study && edu.degree && <div class="meta">{edu.field_of_study}</div>}
-                    {edu.gpa && <div class="meta">GPA: {edu.gpa}</div>}
+                    {edu.gpa ? <div class="meta">GPA: {Number(edu.gpa).toFixed(2)}</div> : null}
                 </li>
                 ))}
             </ul>

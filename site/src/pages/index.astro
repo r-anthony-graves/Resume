@@ -5,7 +5,7 @@ const p = getResume().personal_info;
 const name = `${p.first_name} ${p.last_name}`;
 const place = [p.city, p.state].filter(Boolean).join(', ');
 ---
-<Layout title={`Welcome — ${name}`} active="landing">
+<Layout active="landing">
 
 <section class="hero">
     <div>
