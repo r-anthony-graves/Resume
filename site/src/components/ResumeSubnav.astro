@@ -1,0 +1,12 @@
+---
+const { current = '' } = Astro.props as { current?: string };
+const links = [
+  { href: '/resume/', label: 'Full résumé' },
+  { href: '/resume/experience/', label: 'Experience' },
+  { href: '/resume/education/', label: 'Education' },
+  { href: '/resume/skills/', label: 'Skills' },
+];
+---
+<nav class="subnav no-print" aria-label="Résumé sections">
+  {links.map((l) => <a href={l.href} aria-current={current === l.href ? 'page' : undefined}>{l.label}</a>)}
+</nav>

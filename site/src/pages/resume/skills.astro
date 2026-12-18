@@ -1,0 +1,31 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ResumeSubnav from '../../components/ResumeSubnav.astro';
+import { getResume } from '../../lib/resume';
+const { personal_info: p, skills } = getResume();
+// Same fixed order as views.skills_detail; within a level the export's order is kept.
+const levels = ['expert', 'advanced', 'intermediate', 'beginner'];
+const skillsByLevel = levels.map((level) => [level, skills.filter((s) => s.level === level)] as const);
+const capfirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+---
+<Layout title={`Skills — ${p.first_name} ${p.last_name}`} active="resume">
+
+<header class="page-head">
+    <span class="eyebrow">Résumé</span>
+    <h1>Technical skills &amp; expertise</h1>
+    <p>Core competencies and technical proficiencies.</p>
+    <ResumeSubnav current="/resume/skills/" />
+</header>
+
+<div class="grid">
+    {skillsByLevel.map(([level, group]) => group.length > 0 && (
+    <section class="card">
+        <h2 class="section-title" style="font-size:1.25rem">{capfirst(level)} <span class="meta" style="font-family:var(--sans);font-weight:400">· {group.length} skill{group.length === 1 ? '' : 's'}</span></h2>
+        <ul class="chips">
+            {group.map((skill) => <li class="chip">{skill.name}</li>)}
+        </ul>
+    </section>
+    ))}
+</div>
+
+</Layout>

@@ -44,3 +44,29 @@ export function linebreaksBr(text: string): string {
 export function fileKind(name: string): 'pdf' | 'image' {
   return name.toLowerCase().endsWith('.pdf') ? 'pdf' : 'image';
 }
+
+// "Jan 2023", like Django's date:"M Y".
+export function shortMonthYear(iso: string | null): string {
+  if (!iso) return '';
+  const [y, m] = iso.split('-').map(Number);
+  return `${MONTHS[m - 1].slice(0, 3)} ${y}`;
+}
+
+// Django's linebreaks filter: blank lines start a new <p>, single newlines become <br>.
+export function linebreaks(text: string): string {
+  return text.replace(/\r\n?/g, '\n').split(/\n{2,}/)
+    .map((p) => `<p>${escapeHtml(p).replace(/\n/g, '<br>')}</p>`)
+    .join('\n\n');
+}
+
+// The splitlines filter in resume_extras.py: trimmed, non-empty lines.
+export function splitLines(text: string): string[] {
+  return (text || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+}
+
+// A tel: link target from a display phone number: digits only, +1 added to a 10-digit US number.
+export function telHref(phone: string): string {
+  const digits = phone.replace(/\D/g, '');
+  if (phone.trim().startsWith('+')) return `tel:+${digits}`;
+  return digits.length === 10 ? `tel:+1${digits}` : `tel:${digits}`;
+}
