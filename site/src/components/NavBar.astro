@@ -1,11 +1,11 @@
 ---
 const { active = '' } = Astro.props;
 const links = [
-  { key: 'home', href: '/', label: 'Welcome' },
+  { key: 'landing', href: '/', label: 'Welcome' },
   { key: 'resume', href: '/resume/', label: 'Résumé' },
-  { key: 'achievements', href: '/achievements/', label: 'Achievements' },
-  { key: 'projects', href: '/projects/', label: 'Projects' },
-  { key: 'contact', href: '/contact/', label: 'Contact' },
+  { key: 'achievements', href: '/resume/achievements/', label: 'Achievements' },
+  { key: 'projects', href: '/resume/projects/', label: 'Projects' },
+  { key: 'contact', href: '/resume/contact/', label: 'Contact' },
 ];
 ---
 <nav class="site-nav" aria-label="Main">

@@ -20,9 +20,9 @@ test('home page has the five nav links in order', () => {
   assert.deepEqual(links, [
     ['/', 'Welcome'],
     ['/resume/', 'Résumé'],
-    ['/achievements/', 'Achievements'],
-    ['/projects/', 'Projects'],
-    ['/contact/', 'Contact'],
+    ['/resume/achievements/', 'Achievements'],
+    ['/resume/projects/', 'Projects'],
+    ['/resume/contact/', 'Contact'],
   ]);
 });
 
