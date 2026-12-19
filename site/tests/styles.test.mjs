@@ -115,3 +115,106 @@ test('workspace: its CSS loads on /resume/ only', () => {
     if (p !== 'resume/') assert.doesNotMatch(pageCss(wsOut, readPage(wsOut, p || '/')), /\.rs-workspace|\.resume-style/, p);
   }
 });
+
+// ---- Profile ----
+let pr, prOut, prHidden, prEmpty;
+before(() => {
+  prOut = build('full', { resume_style: 'profile' });
+  pr = readPage(prOut, 'resume/');
+  prHidden = readPage(build('full', { resume_style: 'profile', sections: { projects: false } }), 'resume/');
+  prEmpty = readPage(build('empty', { resume_style: 'profile' }), 'resume/');
+});
+
+test('profile: signature markup, sidebar facts and README', () => {
+  assert.match(pr, /<div class="resume-style rs-profile">/);
+  assert.doesNotMatch(pr, /rs-board|rs-workspace|class="page-head"/);
+  assert.match(pr, /<h1>Test Person<\/h1><p class="h">Tester<\/p>/);
+  assert.match(pr, /<li>Testville, CA<\/li>/);
+  assert.match(pr, /<li><a href="tel:\+15550100000">\(555\) 010-0000<\/a><\/li>/);
+  assert.match(pr, /<li>MS, 2022<\/li>/);
+  assert.match(pr, /<li>Welding<\/li>/);
+  assert.match(pr, /<p class="fn">README\.md<\/p>/);
+  assert.match(pr, /<p>Fixture summary line\.<\/p>/);
+  assert.match(pr, /with a break &lt;b&gt;raw&lt;\/b&gt;/);
+  assert.match(pr, /<ul class="ach"><li><i class="dot ok"><\/i>Fixture Cert One<\/li><\/ul>/);
+});
+
+test('profile: pinned projects and credentials, and the activity feed', () => {
+  assert.equal(count(pr, /<article class="pin">/g), 4);   // 3 projects + 1 finished certification
+  assert.match(pr, /<a href="https:\/\/github\.com\/example\/p1" target="_blank" rel="noopener">Fixture Project<\/a>/);
+  assert.match(pr, /<b>Newest Project<\/b>/);             // no GitHub link: plain text, never href="#"
+  assert.doesNotMatch(pr, /href="#"/);
+  assert.match(pr, /<i class="dot"><\/i>Python <i class="dot"><\/i>Go/);
+  assert.equal(count(pr, /<li><b>[^<]*<\/b><small>/g), 8);
+  assert.match(pr, /<ol class="tl"><li><b>Analyst · Current Co<\/b><small>2022–now<\/small><\/li>/);
+});
+
+test('profile: "All projects" follows its switch; empty data hides pins, activity and achievements', () => {
+  assert.match(pr, /<a href="\/resume\/projects\/">All projects<\/a>/);
+  assert.doesNotMatch(prHidden, /href="\/resume\/(projects|showcase)\//);
+  assert.match(prEmpty, /<div class="resume-style rs-profile">/);
+  assert.doesNotMatch(prEmpty, /class="pins"|class="tl"|class="ach"|<h2>Pinned<\/h2>|rs-chips/);
+});
+
+test('profile: its CSS loads on /resume/ only', () => {
+  assert.match(pageCss(prOut, pr), /\.rs-profile/);
+  for (const p of allPages(prOut)) {
+    if (p !== 'resume/') assert.doesNotMatch(pageCss(prOut, readPage(prOut, p || '/')), /\.rs-profile|\.resume-style/, p);
+  }
+});
+
+// ---- every style from one fixture ----
+const STYLE_NAMES = ['classic', 'board', 'workspace', 'profile'];
+const SIGNATURE = { classic: /<div class="resume-layout">/, board: /class="resume-style rs-board"/,
+  workspace: /class="resume-style rs-workspace"/, profile: /class="resume-style rs-profile"/ };
+
+test('each style renders only its own markup, and every other page is the same in all four', async () => {
+  const { STYLES } = await import('../src/lib/settings.mjs');
+  const { normalizeBody } = await import('./helpers.mjs');
+  assert.deepEqual([...STYLES].sort(), [...STYLE_NAMES].sort());
+  const bodies = {};
+  for (const style of STYLES) {
+    const out = build('full', { resume_style: style });
+    const html = readPage(out, 'resume/');
+    for (const [other, re] of Object.entries(SIGNATURE)) assert.equal(re.test(html), other === style, `${style} vs ${other}`);
+    for (const p of allPages(out)) if (p !== 'resume/') (bodies[p] ??= new Set()).add(normalizeBody(readPage(out, p || '/')));
+  }
+  for (const [p, set] of Object.entries(bodies)) assert.equal(set.size, 1, `${p} differs between styles`);
+});
+
+test('with every section hidden, no style links to a hidden section page', () => {
+  const off = { education: false, experience: false, skills: false, achievements: false, projects: false };
+  for (const style of STYLE_NAMES) {
+    const out = build('full', { resume_style: style, sections: off });
+    for (const p of allPages(out)) {
+      const html = readPage(out, p || '/');
+      assert.doesNotMatch(html, /href="\/resume\/(education|experience|skills|achievements|projects|showcase)\//, `${style}: ${p || '/'}`);
+    }
+    assert.match(readPage(out, 'resume/'), SIGNATURE[style], style);
+  }
+});
+
+// Hostile tags that sit in the markup as real elements. The same text inside a quoted attribute value
+// (a <meta> description, an alt text) is harmless, so a hit inside another tag's attribute does not count.
+const TAG = /<\/?[a-zA-Z][a-zA-Z0-9-]*(?:\s+[^\s"'>\/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'>]+))?)*\s*\/?>/g;
+function rawPayloadTags(html) {
+  const starts = new Set([...html.matchAll(TAG)].map((m) => m.index));
+  return [...html.matchAll(/<script>alert\(\d+\)|<img src=x/g)].filter((m) => starts.has(m.index)).map((m) => m[0]);
+}
+
+test('hostile text in every field is escaped in every style', () => {
+  const payload = /&lt;script&gt;alert\((\d+)\)&lt;\/script&gt;&lt;img src=x onerror=alert\(\1\)&gt;/g;
+  for (const style of STYLE_NAMES) {
+    const out = buildWithSettings('tests/fixtures/styles-escape.fixture.json', { resume_style: style }, pub());
+    for (const p of allPages(out)) {
+      const html = readPage(out, p || '/');
+      assert.deepEqual(rawPayloadTags(html), [], `${style}: ${p || '/'}`);
+    }
+    const html = readPage(out, 'resume/');
+    const shown = new Set([...html.matchAll(payload)].map((m) => Number(m[1])));
+    // Fields that every style shows on /resume/: headline (1), summary (2, 3), last name (5),
+    // the two jobs' positions and companies, the first project's title, the first skill.
+    for (const n of [1, 2, 3, 5]) assert.ok(shown.has(n), `${style}: field ${n} shown escaped`);
+    assert.ok(shown.size >= 12, `${style}: ${shown.size} hostile fields rendered escaped`);
+  }
+});
