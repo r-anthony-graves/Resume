@@ -1,0 +1,33 @@
+---
+import Layout from '../../../../../layouts/Layout.astro';
+import { getResume } from '../../../../../lib/resume';
+
+// Only projects that have code samples get a page.
+export function getStaticPaths() {
+  const r = getResume();
+  const ids = new Set(r.code_samples.map((c) => c.project_id));
+  return r.projects.filter((p) => ids.has(p.id)).map((p) => ({ params: { id: p.id } }));
+}
+const { id } = Astro.params;
+const r = getResume();
+const project = r.projects.find((p) => p.id === id)!;
+const samples = r.code_samples.filter((c) => c.project_id === id).map((c) => ({
+  ...c,
+  technology_name: r.skills.find((s) => s.id === c.technology)?.name ?? '',
+}));
+---
+<Layout title={`${project.title} Code`}>
+  <div class="code-page">
+    <h1>{project.title}</h1>
+    <p class="meta"><a href="/resume/showcase/">All projects</a></p>
+
+    {samples.map((sample) => (
+      <section class="section" id={`sample-${sample.id}`}>
+        <h2>{sample.filename}</h2>
+        {sample.technology_name && <p class="meta">{sample.technology_name}</p>}
+        {sample.description && <p>{sample.description}</p>}
+        <pre class="code-block"><code>{sample.code}</code></pre>
+      </section>
+    ))}
+  </div>
+</Layout>

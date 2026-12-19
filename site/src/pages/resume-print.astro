@@ -1,0 +1,75 @@
+---
+// The page the PDF is made from (scripts/build-pdf.mjs). Plain HTML with its own small inline
+// stylesheet, no site layout, no nav and no outside file, so it renders the same offline.
+// Everything comes from resume.json.
+import { getResume, shortMonthYear, splitLines, linebreaks } from '../lib/resume';
+const r = getResume();
+const p = r.personal_info;
+const levels = ['expert', 'advanced', 'intermediate', 'beginner'];
+const capfirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const range = (a: string | null, b: string | null) =>
+  `${a ? `${shortMonthYear(a)} - ` : ''}${b ? shortMonthYear(b) : 'Present'}`;
+const contact = [
+  p.headline, p.email, p.phone,
+  [p.city, p.state].filter(Boolean).join(', '),
+  p.linkedin, p.github, p.portfolio,
+].filter(Boolean);
+const skillGroups = levels
+  .map((l) => [l, r.skills.filter((s) => s.level === l).map((s) => s.name)] as const)
+  .filter(([, names]) => names.length > 0);
+---
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex" />
+    <title>{p.first_name} {p.last_name} - Resume</title>
+    <style is:inline>
+      body { font-family: Georgia, 'Times New Roman', serif; color: #1E2A32; margin: 0; font-size: 11pt; line-height: 1.35; }
+      h1 { font-size: 22pt; margin: 0; }
+      h2 { font-size: 13pt; border-bottom: 1px solid #999; margin: 14pt 0 6pt; }
+      h3 { font-size: 11pt; margin: 8pt 0 0; }
+      p { margin: 3pt 0; }
+      .meta { color: #555; font-size: 10pt; }
+      .row { break-inside: avoid; page-break-inside: avoid; }
+      ul { margin: 2pt 0; padding-left: 16pt; }
+    </style>
+  </head>
+  <body>
+    <h1>{p.first_name} {p.last_name}</h1>
+    <div class="meta">{contact.join(' | ')}</div>
+
+    <h2>Summary</h2>
+    <div set:html={linebreaks(p.summary)} />
+
+    {r.work_experience.length > 0 && <h2>Experience</h2>}
+    {r.work_experience.map((w) => (
+      <div class="row">
+        <h3>{w.position}, {w.company}</h3>
+        <div class="meta">{[[w.city, w.state].filter(Boolean).join(', '), range(w.start_date, w.end_date)].filter(Boolean).join(' | ')}</div>
+        {splitLines(w.description).length > 0 && <ul>{splitLines(w.description).map((b) => <li>{b}</li>)}</ul>}
+      </div>
+    ))}
+
+    {r.education.length > 0 && <h2>Education</h2>}
+    {r.education.map((e) => (
+      <div class="row">
+        <h3>{e.degree && e.field_of_study ? `${e.degree} in ${e.field_of_study}` : (e.degree || e.field_of_study)}, {e.institution}</h3>
+        <div class="meta">{range(e.start_date, e.end_date)}{e.gpa ? ` | GPA ${Number(e.gpa).toFixed(2)}` : ''}</div>
+      </div>
+    ))}
+
+    {r.certifications.length > 0 && <h2>Certifications</h2>}
+    {r.certifications.map((c) => (
+      <div class="row">
+        <strong>{c.name}</strong>
+        <span class="meta"> | {[c.issuing_organization, c.completion_date ? shortMonthYear(c.completion_date) : 'In progress'].filter(Boolean).join(' | ')}</span>
+      </div>
+    ))}
+
+    {skillGroups.length > 0 && <h2>Skills</h2>}
+    {skillGroups.map(([level, names]) => (
+      <div class="row"><strong>{capfirst(level)}:</strong> {names.join(', ')}</div>
+    ))}
+  </body>
+</html>

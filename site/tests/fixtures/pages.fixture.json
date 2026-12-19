@@ -1,0 +1,47 @@
+{
+  "landing": {
+    "lede": "Fixture lede for the landing page.",
+    "highlights": [
+      { "title": "Highlight one", "detail": "first detail" },
+      { "title": "Highlight two", "detail": "second detail" },
+      { "title": "Highlight three", "detail": "third detail" }
+    ],
+    "journey_title": "Fixture journey heading",
+    "journey": [
+      { "title": "Journey one", "body": "Body one.", "tag": "Tag one" },
+      { "title": "Journey two", "body": "Body two.", "tag": "Tag two" },
+      { "title": "Architecture & Design", "body": "Body three.", "tag": "Tag three" },
+      { "title": "Journey four", "body": "Body four.", "tag": "Tag four" }
+    ]
+  },
+  "personal_info": { "first_name": "Test", "last_name": "Person", "headline": "Tester", "email": "test@example.com",
+    "phone": "(555) 010-0000", "city": "Testville", "state": "CA",
+    "summary": "Fixture summary line.\n\nSecond paragraph\nwith a break <b>raw</b>" },
+  "education": [
+    { "id": "e1", "institution": "Newer University", "degree": "MS", "field_of_study": "Data", "start_date": "2020-09-01", "end_date": "2022-05-01", "gpa": 3.5, "description": "Thesis work" },
+    { "id": "e2", "institution": "Older College", "degree": "BS", "field_of_study": "Math", "start_date": null, "end_date": "2020-05-01", "gpa": null, "description": "" },
+    { "id": "e3", "institution": "Field Only School", "degree": "", "field_of_study": "Welding", "start_date": "2019-01-01", "end_date": null, "gpa": null, "description": "" },
+    { "id": "e4", "institution": "Perfect Academy", "degree": "AA", "field_of_study": "Art", "start_date": "2015-09-01", "end_date": "2016-05-01", "gpa": 4.0, "description": "" },
+    { "id": "e5", "institution": "Zero Institute", "degree": "Cert", "field_of_study": "Misc", "start_date": "2014-09-01", "end_date": "2015-05-01", "gpa": 0, "description": "" }
+  ],
+  "work_experience": [
+    { "id": "w1", "company": "Current Co", "position": "Analyst", "city": "Testville", "state": "CA", "start_date": "2022-06-01", "end_date": null, "description": "Did things\n  \n  and more  \n" },
+    { "id": "w2", "company": "Past Co", "position": "Intern", "city": "", "state": "NV", "start_date": "2021-01-01", "end_date": "2021-08-01", "description": "Learned" },
+    { "id": "w3", "company": "Quiet Co", "position": "Helper", "city": "", "state": "", "start_date": "2020-01-01", "end_date": "2020-12-01", "description": "" }
+  ],
+  "skills": [
+    { "id": "s1", "name": "Python", "level": "expert" },
+    { "id": "s2", "name": "Go", "level": "beginner" },
+    { "id": "s3", "name": "SQL", "level": "expert" },
+    { "id": "s4", "name": "Rust", "level": "intermediate" }
+  ],
+  "projects": [],
+  "achievements": [],
+  "certifications": [
+    { "id": "c1", "name": "Fixture Cert One", "issuing_organization": "Example Org", "completion_date": "2022-03-10",
+      "credential_url": "https://example.com/verify/1", "description": "cert description", "certificate_file": "fixture-cert.pdf" },
+    { "id": "c2", "name": "Fixture Cert Two", "issuing_organization": "Another Org", "completion_date": null,
+      "credential_url": "", "description": "", "certificate_file": null }
+  ],
+  "code_samples": [], "project_frameworks": [], "project_demos": []
+}

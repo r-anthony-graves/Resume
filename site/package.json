@@ -1,0 +1,13 @@
+{
+  "name": "resume-site",
+  "type": "module",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "node ../scripts/validate-content.mjs && astro build && node ../scripts/build-pdf.mjs dist",
+    "test": "node --test --test-concurrency=1 tests/*.test.mjs"
+  },
+  "dependencies": {
+    "astro": "^4.16.0"
+  }
+}

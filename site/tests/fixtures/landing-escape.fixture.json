@@ -1,0 +1,38 @@
+{
+  "personal_info": {
+    "first_name": "Test",
+    "last_name": "Person",
+    "headline": "Tester",
+    "email": "test@example.com",
+    "phone": "(555) 010-0000",
+    "city": "Testville",
+    "state": "CA",
+    "summary": "Fixture summary."
+  },
+  "education": [],
+  "work_experience": [],
+  "skills": [],
+  "projects": [],
+  "achievements": [],
+  "certifications": [],
+  "code_samples": [],
+  "project_frameworks": [],
+  "project_demos": [],
+  "landing": {
+    "lede": "<b>x</b> & y",
+    "highlights": [
+      {
+        "title": "<b>x</b> & y",
+        "detail": "<i>d</i> & e"
+      }
+    ],
+    "journey_title": "<b>x</b> & y",
+    "journey": [
+      {
+        "title": "<b>x</b> & y",
+        "body": "<b>x</b> & y",
+        "tag": "<b>x</b> & y"
+      }
+    ]
+  }
+}

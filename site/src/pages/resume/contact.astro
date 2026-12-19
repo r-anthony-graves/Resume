@@ -1,0 +1,112 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getResume } from '../../lib/resume';
+import states from '../../content/states.json';
+const { personal_info: p } = getResume();
+const name = `${p.first_name} ${p.last_name}`;
+// Contact details come from resume.json only; each line is shown only when the value exists.
+const phoneDigits = (p.phone || '').replace(/\D/g, '');
+const phoneHref = phoneDigits.length === 10 ? `tel:+1${phoneDigits}` : phoneDigits ? `tel:${phoneDigits}` : '';
+const location = [p.city, p.state].filter(Boolean).join(', ');
+---
+<Layout title={`Contact — ${name}`} active="contact">
+
+<header class="page-head">
+    <span class="eyebrow">Contact</span>
+    <h1>Get in touch</h1>
+    <p>I'd love to hear from you. Send me a message and I'll get back to you soon.</p>
+</header>
+
+<div class="contact-layout">
+    <aside class="card">
+        <h2 style="font-size:1.15rem">Reach me directly</h2>
+        <ul class="contact-details">
+            <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><span><small>Email</small><a href={`mailto:${p.email}`}>{p.email}</a></span></li>
+            {p.phone && (
+            <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg><span><small>Phone</small><a href={phoneHref}>{p.phone}</a></span></li>
+            )}
+            {location && (
+            <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg><span><small>Location</small><strong style="color:var(--ink)">{location}</strong></span></li>
+            )}
+        </ul>
+    </aside>
+
+    <form id="contactForm" method="post" action="/api/contact" class="card">
+        <noscript>
+            <div class="alert alert-error" role="alert">
+                The message form needs JavaScript. Please email me directly at <a href={`mailto:${p.email}`}>{p.email}</a>.
+            </div>
+        </noscript>
+
+        <div id="contactStatus" role="status" aria-live="polite"></div>
+
+        <div class="form-grid">
+            <div class="field">
+                <label for="id_first_name">First name</label>
+                <input type="text" name="first_name" id="id_first_name" required maxlength="100" autocomplete="given-name">
+            </div>
+            <div class="field">
+                <label for="id_last_name">Last name</label>
+                <input type="text" name="last_name" id="id_last_name" required maxlength="100" autocomplete="family-name">
+            </div>
+            <div class="field">
+                <label for="id_email">Email</label>
+                <input type="email" name="email" id="id_email" required autocomplete="email">
+            </div>
+            <div class="field">
+                <label for="id_phone">Phone <span class="optional">(optional)</span></label>
+                <input type="tel" name="phone" id="id_phone" autocomplete="tel" placeholder="(555) 555-5555">
+            </div>
+            <div class="field">
+                <label for="id_title">Job title <span class="optional">(optional)</span></label>
+                <input type="text" name="title" id="id_title" maxlength="100" autocomplete="organization-title">
+            </div>
+            <div class="field">
+                <label for="id_company">Company <span class="optional">(optional)</span></label>
+                <input type="text" name="company" id="id_company" maxlength="200" autocomplete="organization">
+            </div>
+            <div class="field">
+                <label for="id_city">City <span class="optional">(optional)</span></label>
+                <input type="text" name="city" id="id_city" maxlength="100" autocomplete="address-level2">
+            </div>
+            <div class="field">
+                <label for="id_state">State <span class="optional">(optional)</span></label>
+                <select name="state" id="id_state" class="form-control">
+                    <option value="">Select State</option>
+                    {states.map((s) => <option value={s.code}>{s.name}</option>)}
+                </select>
+            </div>
+            <div class="field field-wide">
+                <label for="id_subject">Subject</label>
+                <input type="text" name="subject" id="id_subject" required maxlength="200">
+            </div>
+            <div class="field field-wide">
+                <label for="id_message">Message</label>
+                <textarea name="message" id="id_message" rows="6" minlength="10" maxlength="2000" required></textarea>
+            </div>
+        </div>
+
+        <!-- Spam trap: real visitors never see or fill this; the service drops any message that has it filled in. -->
+        <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden" aria-hidden="true">
+            <label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+        </div>
+
+        <div class="form-foot">
+            <span class="meta">Fields not marked optional are required.</span>
+            <button type="submit" class="btn" id="contactSubmit">Send message</button>
+        </div>
+    </form>
+</div>
+
+</Layout>
+
+<script>
+  import { attachContactForm } from '../../lib/contact-client.mjs';
+
+  attachContactForm({
+    form: document.getElementById('contactForm'),
+    button: document.getElementById('contactSubmit'),
+    status: document.getElementById('contactStatus'),
+    fetchFn: (url, init) => window.fetch(url, init),
+  });
+</script>

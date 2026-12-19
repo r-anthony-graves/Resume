@@ -1,0 +1,17 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ProjectCards from '../../components/ProjectCards.astro';
+import { getResume } from '../../lib/resume';
+const { personal_info: p, projects: all, skills } = getResume();
+// Django: Project.objects.order_by('-start_date'). Array.sort is stable, so ties keep the export order.
+const projects = [...all].sort((a, b) => b.start_date.localeCompare(a.start_date));
+---
+<Layout title={`Projects — ${p.first_name} ${p.last_name}`} active="projects">
+  <header class="page-head">
+    <span class="eyebrow">Projects</span>
+    <h1>Projects</h1>
+    <p>Public repositories and work samples. Source code is available on GitHub.</p>
+  </header>
+
+  <ProjectCards projects={projects} skills={skills} />
+</Layout>

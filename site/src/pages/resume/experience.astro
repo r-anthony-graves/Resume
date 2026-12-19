@@ -1,0 +1,25 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ResumeSubnav from '../../components/ResumeSubnav.astro';
+import Timeline from '../../components/Timeline.astro';
+import { getResume } from '../../lib/resume';
+const { personal_info: p, work_experience: experience } = getResume();
+---
+<Layout title={`Experience — ${p.first_name} ${p.last_name}`} active="resume">
+
+<header class="page-head">
+    <span class="eyebrow">Résumé</span>
+    <h1>Professional experience</h1>
+    <p>Key roles and achievements throughout my career.</p>
+    <ResumeSubnav current="/resume/experience/" />
+</header>
+
+{experience.length > 0 ? (
+<section class="card">
+    <Timeline jobs={experience} />
+</section>
+) : (
+<p class="card empty">No work experience entries yet.</p>
+)}
+
+</Layout>

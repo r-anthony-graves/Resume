@@ -1,0 +1,51 @@
+---
+// The card grid from showcase_list.html, used by /resume/projects/ and /resume/showcase/.
+import Dates from './Dates.astro';
+import type { Resume } from '../lib/resume';
+interface Props {
+  projects: Resume['projects'];
+  skills: Resume['skills'];
+  // Showcase page only: ids of projects that have demos / code samples, so their sub-pages are linked.
+  demoIds?: Set<string>;
+  codeIds?: Set<string>;
+}
+const { projects, skills, demoIds = new Set<string>(), codeIds = new Set<string>() } = Astro.props;
+const skillName = (id: string) => skills.find((s) => s.id === id)?.name;
+---
+{projects.length > 0 ? (
+  <div class="grid grid-2">
+    {projects.map((project) => {
+      const techs = project.technologies.map(skillName).filter(Boolean);
+      const hasDemos = demoIds.has(project.id);
+      const hasCode = codeIds.has(project.id);
+      return (
+        <article class="card card-link journey-card">
+          <h3>{project.title}</h3>
+          {project.start_date && <p class="meta"><Dates start={project.start_date} end={project.end_date} /></p>}
+          <p style="margin-top:.6rem">
+            {project.description
+              ? project.description
+              : <span class="meta">Description coming soon — see the repository for details.</span>}
+          </p>
+
+          {techs.length > 0 && (
+            <ul class="chips" style="margin-top:1rem">
+              {techs.map((name) => <li class="chip">{name}</li>)}
+            </ul>
+          )}
+
+          {(project.github_url || project.project_url || hasDemos || hasCode) && (
+            <div class="btn-row" style="margin-top:1.25rem">
+              {project.github_url && <a class="btn btn-small" href={project.github_url} target="_blank" rel="noopener">View on GitHub</a>}
+              {project.project_url && <a class="btn btn-outline btn-small" href={project.project_url} target="_blank" rel="noopener">Live demo</a>}
+              {hasDemos && <a class="btn btn-outline btn-small" href={`/resume/showcase/${project.id}/`}>View demos</a>}
+              {hasCode && <a class="btn btn-outline btn-small" href={`/resume/showcase/${project.id}/code/`}>Code samples</a>}
+            </div>
+          )}
+        </article>
+      );
+    })}
+  </div>
+) : (
+  <p class="card empty">No projects yet. Check back soon for updates.</p>
+)}

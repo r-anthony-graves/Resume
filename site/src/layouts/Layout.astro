@@ -1,0 +1,43 @@
+---
+import Header from '../components/Header.astro';
+import '../styles/site.css';
+import { getResume } from '../lib/resume';
+const p = getResume().personal_info;
+const name = `${p.first_name} ${p.last_name}`;
+const { title = `${name} — ${p.headline}`, active = '' } = Astro.props;
+const year = new Date().getFullYear();
+// Optional profile links: shown only when resume.json has a value, never hard-coded.
+const profiles = [['GitHub', p.github], ['LinkedIn', p.linkedin]].filter(([, url]) => url);
+---
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={`Résumé and portfolio of ${name}, ${p.headline}.`} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <Header active={active} />
+
+    <main id="main">
+      <div class="container">
+        <slot />
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <span>© {year} {name}. All rights reserved.</span>
+        <span>
+          <a href={`mailto:${p.email}`}>Email</a> ·
+          {profiles.map(([label, url]) => <><a href={url} target="_blank" rel="noopener">{label}</a> · </>)}
+          <a href="/resume/contact/">Contact</a> ·
+          <a href="/resume.pdf" download>Download PDF</a>
+        </span>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,9 +1,0 @@
-{% with name=request.resolver_match.url_name %}
-<nav class="site-nav" aria-label="Main">
-    <a href="/" {% if name == 'landing' %}aria-current="page"{% endif %}>Welcome</a>
-    <a href="{% url 'resume:home' %}" {% if name == 'home' or name == 'education' or name == 'experience' or name == 'skills' %}aria-current="page"{% endif %}>Résumé</a>
-    <a href="{% url 'resume:achievements' %}" {% if name == 'achievements' %}aria-current="page"{% endif %}>Achievements</a>
-    <a href="{% url 'resume:projects' %}" {% if name == 'projects' or name == 'showcase_list' %}aria-current="page"{% endif %}>Projects</a>
-    <a href="{% url 'resume:contact' %}" {% if name == 'contact' %}aria-current="page"{% endif %}>Contact</a>
-</nav>
-{% endwith %}
