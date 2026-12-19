@@ -303,3 +303,6 @@ CSRF_COOKIE_SECURE = not DEBUG
 FILE_UPLOAD_MAX_MEMORY_SIZE = 5242880  # 5MB
 FILE_UPLOAD_PERMISSIONS = 0o644
 FILE_UPLOAD_DIRECTORY_PERMISSIONS = 0o755
+# Résumé page style shown to visitors who haven't picked one on /resume/settings/.
+# One of: classic, board, workspace, profile.
+RESUME_DEFAULT_STYLE = os.environ.get('RESUME_DEFAULT_STYLE', 'profile')

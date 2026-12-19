@@ -5,5 +5,6 @@
     <a href="{% url 'resume:achievements' %}" {% if name == 'achievements' %}aria-current="page"{% endif %}>Achievements</a>
     <a href="{% url 'resume:projects' %}" {% if name == 'projects' or name == 'showcase_list' %}aria-current="page"{% endif %}>Projects</a>
     <a href="{% url 'resume:contact' %}" {% if name == 'contact' %}aria-current="page"{% endif %}>Contact</a>
+    <a href="{% url 'resume:settings' %}" {% if name == 'settings' %}aria-current="page"{% endif %}>Settings</a>
 </nav>
 {% endwith %}

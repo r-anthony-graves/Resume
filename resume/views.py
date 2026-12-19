@@ -2,7 +2,10 @@ from django import forms
 from django.conf import settings
 from django.contrib import messages
 from django.http import JsonResponse, Http404
-from django.shortcuts import render, get_object_or_404
+import json
+
+from django.shortcuts import render, get_object_or_404, redirect
+from django.views.decorators.http import require_http_methods
 from django.core.mail import send_mail
 import logging
 from .models import (
@@ -19,6 +22,9 @@ from .models import (
     ProjectFramework,
     ProjectDemo,
 )
+from . import styles
+from .templatetags import resume_extras
+from django.utils.text import slugify
 
 # Configure logging
 logging.basicConfig(
@@ -42,7 +48,88 @@ def resume(request):
         'projects': Project.objects.filter(personal_info=personal_info),
         'achievements': Achievement.objects.filter(personal_info=personal_info),
     }
-    return render(request, 'resume.html', context)
+    style = styles.current_style(request)
+    if style != 'classic':
+        context.update(_styled_context(personal_info, context, style))
+    return render(request, styles.STYLES[style]['template'], context)
+
+
+def _styled_context(personal_info, context, style):
+    """Extra data shared by the Board, Workspace and Profile styles."""
+    certs = list(context['certifications'])
+    jobs = list(context['work_experience'])
+    education = list(context['education'])
+    projects = list(context['projects'])
+    certs_done = [c for c in certs if c.completion_date]
+    certs_open = [c for c in certs if not c.completion_date]
+    digits = ''.join(ch for ch in personal_info.phone if ch.isdigit())
+    phone = f'({digits[:3]}) {digits[3:6]}-{digits[6:]}' if len(digits) == 10 else personal_info.phone
+
+    profile_json = {
+        'name': f'{personal_info.first_name} {personal_info.last_name}',
+        'role': styles.ROLE,
+        'location': f'{personal_info.city}, {personal_info.state}',
+        'skills': [s.name for s in context['skills']],
+        'education': [
+            {'degree': e.degree, 'school': e.institution,
+             'year': e.end_date.year if e.end_date else None}
+            for e in education
+        ],
+        'roles': [f'{j.position}, {j.company}' for j in jobs[:6]],
+        'projects': [p.title for p in projects],
+        'contact': personal_info.email,
+    }
+
+    # Career activity feed for the Profile style, newest first.
+    activity = []
+    for c in certs_done:
+        activity.append({'date': c.completion_date, 'title': f'Earned {c.name}',
+                         'meta': f'{c.issuing_organization} · {c.completion_date:%b %Y}'})
+    for e in education:
+        if e.end_date:
+            activity.append({'date': e.end_date, 'title': f'Completed {e.degree}',
+                             'meta': f'{e.institution} · {e.end_date:%b %Y}'})
+    for j in jobs:
+        activity.append({'date': j.start_date, 'title': f'{j.position} · {j.company}',
+                         'meta': resume_extras.years(j)})
+    activity.sort(key=lambda a: a['date'], reverse=True)
+
+    return {
+        'style': style,
+        'styles': styles.STYLES,
+        'headline': styles.HEADLINE,
+        'role': styles.ROLE,
+        'phone_display': phone,
+        'initials': f'{personal_info.first_name[:1]}{personal_info.last_name[:1]}'.upper(),
+        'certs_done': certs_done,
+        'certs_open': certs_open,
+        'projects_list': projects,
+        'jobs': jobs,
+        'slug': slugify(f'{personal_info.first_name} {personal_info.last_name}'),
+        'counts': {
+            'open': len(certs_open) + len(projects),
+            'done': len(certs_done) + len(education),
+            'board': len(jobs) + len(certs) + len(education) + len(projects),
+        },
+        'profile_json': json.dumps(profile_json, indent=2, ensure_ascii=False),
+        'activity': activity[:8],
+    }
+
+
+@require_http_methods(['GET', 'POST'])
+def resume_settings(request):
+    """Let a visitor pick which style the résumé page uses. Saved in their session."""
+    if request.method == 'POST':
+        choice = request.POST.get('style')
+        if choice in styles.STYLES:
+            request.session[styles.SESSION_KEY] = choice
+            messages.success(request, f'Résumé style set to {styles.STYLES[choice]["label"]}.')
+            return redirect('resume:home')
+        messages.error(request, 'Please choose one of the styles.')
+    return render(request, 'settings.html', {
+        'styles': styles.STYLES,
+        'current': styles.current_style(request),
+    })
 
 def education_detail(request):
     """Detailed view of education history."""
