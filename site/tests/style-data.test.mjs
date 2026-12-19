@@ -19,7 +19,11 @@ test('text helpers', () => {
   assert.equal(phoneDisplay('+44 20 0000'), '+44 20 0000');
   assert.equal(initials({ first_name: 'test', last_name: 'person' }), 'TP');
   assert.equal(slugify('Test Person & Co'), 'test-person-co');
-  assert.equal(truncateWords('one two three', 2), 'one two…');
+  assert.equal(truncateWords('one two three', 2), 'one two …');
+  assert.equal(truncateWords('one two three.', 3), 'one two three.');
+  assert.equal(truncateWords('one two three, four', 3), 'one two three, …');
+  assert.equal(truncateWords('  one\n\ttwo   three \n four ', 3), 'one two three …');
+  assert.equal(truncateWords('  one\n two ', 2), 'one two');
   assert.equal(truncateWords('one two', 2), 'one two');
   assert.equal(monYear('2022-03-10'), 'Mar 2022');
   assert.equal(fullDate('2022-03-10'), 'Mar 10, 2022');

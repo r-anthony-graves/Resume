@@ -34,10 +34,10 @@ export const initials = (p) => `${(p.first_name || '').slice(0, 1)}${(p.last_nam
 
 export const slugify = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
-// Django's truncatewords: the first n words, '…' added only when something was cut.
+// Django's truncatewords: the first n words, ' …' (space, then the ellipsis) added only when something was cut.
 export function truncateWords(text, n) {
   const words = (text || '').trim().split(/\s+/).filter(Boolean);
-  return words.length > n ? `${words.slice(0, n).join(' ')}…` : words.join(' ');
+  return words.length > n ? `${words.slice(0, n).join(' ')} …` : words.join(' ');
 }
 
 export const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -78,7 +78,7 @@ export function styleData(resume) {
     ...education.filter((e) => e.end_date).map((e) => ({ date: e.end_date, title: `Completed ${degreeOf(e)}`,
       meta: `${e.institution} · ${monYear(e.end_date)}` })),
     ...jobs.map((j) => ({ date: j.start_date, title: `${j.position} · ${j.company}`, meta: years(j) })),
-  ].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
+  ].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)).slice(0, 8);
 
   return {
     name, headline: p.headline || '', initials: initials(p), phoneDisplay: phoneDisplay(p.phone), place,
