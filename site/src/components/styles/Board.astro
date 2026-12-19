@@ -1,0 +1,114 @@
+---
+// Board style: career as a ticket board (backlog, in progress, done, shipped).
+import '../../styles/resume-styles/common.css';
+import '../../styles/resume-styles/board.css';
+import { truncateWords, years, monYear, fullDate } from '../../lib/style-data.mjs';
+import { telHref, splitLines } from '../../lib/resume';
+const { resume, data: d } = Astro.props as { resume: any; data: any };
+const p = resume.personal_info;
+const short = (s: string, n = 18) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
+const hasCols = d.counts.open + d.counts.done + d.jobs.length > 0;
+---
+<div class="resume-style rs-board">
+<div class="app">
+    <aside class="side">
+        <div class="me">
+            <img src="/images/BlackTurtleNeck.jpeg" alt="" width="40" height="40">
+            <div><strong>{d.name}</strong>{d.headline && <small>{d.headline}</small>}</div>
+        </div>
+        <h2>Profile</h2>
+        <a class="on" href="#board">Career board <span>{d.counts.board}</span></a>
+        {d.links.achievements && <a href="/resume/achievements/">Certifications <span>{d.certifications.length}</span></a>}
+        {d.links.projects && <a href="/resume/projects/">Projects <span>{d.projects.length}</span></a>}
+        {d.skills.length > 0 && <h2>Skills</h2>}
+        {d.skills.length > 0 && <ul class="skills">{d.skills.map((s: any) => <li>{s.name}</li>)}</ul>}
+        <h2>Contact</h2>
+        <p class="contact">
+            <a href={`mailto:${p.email}`}>{p.email}</a>
+            {p.phone && <a href={telHref(p.phone)}>{d.phoneDisplay}</a>}
+            {d.place && <span>{d.place}</span>}
+        </p>
+    </aside>
+
+    <div class="rs-main" id="board">
+        <p class="crumb">Profile / Career board</p>
+        {d.headline && <h1>{d.headline}</h1>}
+        {d.summary && <div class="lede">{truncateWords(d.summary, 45)}</div>}
+
+        {hasCols && (
+        <div class="cols">
+            {d.counts.open > 0 && (
+            <section class="col">
+                <h2>In progress <span>{d.counts.open}</span></h2>
+                {d.projects.map((x: any, i: number) => (
+                <a class="rs-card" href={`#prj-${i + 1}`}><p>{x.title}</p>
+                    <span class="meta"><i class="ty t-red">◆</i><span class="lz l3">Project</span><span class="key">PRJ-{i + 1}</span></span></a>))}
+                {d.certsOpen.map((c: any, i: number) => (
+                <a class="rs-card" href={`#cert-open-${i + 1}`}><p>{c.name}</p>
+                    <span class="meta"><i class="ty t-blue">✓</i><span class="lz l1">Cert</span><span class="key">{short(c.issuing_organization || '')}</span></span></a>))}
+            </section>)}
+            {d.counts.done > 0 && (
+            <section class="col">
+                <h2>Done <span>{d.counts.done}</span></h2>
+                {d.certsDone.map((c: any, i: number) => (
+                <a class="rs-card" href={`#cert-${i + 1}`}><p>{c.name}</p>
+                    <span class="meta"><i class="ty t-green">✓</i><span class="lz l2">Cert</span><span class="key">{monYear(c.completion_date)}</span></span></a>))}
+                {d.education.map((e: any, i: number) => (
+                <a class="rs-card" href={`#edu-${i + 1}`}><p>{e.degree || e.field_of_study}</p>
+                    <span class="meta"><i class="ty t-blue">✓</i><span class="lz l1">Education</span><span class="key">{e.end_date ? e.end_date.slice(0, 4) : ''}</span></span></a>))}
+            </section>)}
+            {d.jobs.length > 0 && (
+            <section class="col col-wide">
+                <h2>Shipped · career <span>{d.jobs.length}</span></h2>
+                {d.jobs.map((j: any, i: number) => (
+                <a class="rs-card" href={`#job-${i + 1}`}><p>{j.position} · {j.company}</p>
+                    <span class="meta"><i class="ty t-green">✓</i><span class="lz l4">{years(j)}</span><span class="key">JOB-{i + 1}</span></span></a>))}
+            </section>)}
+        </div>)}
+
+        {d.counts.board > 0 && (
+        <div class="details">
+            {d.jobs.map((j: any, i: number) => {
+                const place = [j.city, j.state].filter(Boolean).join(', ');
+                const bullets = splitLines(j.description);
+                return (
+            <article class="detail" id={`job-${i + 1}`}>
+                <div><p class="crumb">JOB-{i + 1}</p><h3>{j.position} · {j.company}</h3>
+                    {bullets.length > 0 && <ul>{bullets.map((b) => <li>{b}</li>)}</ul>}</div>
+                <dl><dt>Status</dt><dd><span class="st">Done</span></dd>
+                    {place && <><dt>Location</dt><dd>{place}</dd></>}
+                    <dt>Dates</dt><dd>{monYear(j.start_date)} – {monYear(j.end_date) || 'Present'}</dd></dl>
+            </article>); })}
+            {d.certsDone.map((c: any, i: number) => (
+            <article class="detail" id={`cert-${i + 1}`}>
+                <div><p class="crumb">Certification</p><h3>{c.name}</h3>{c.description && <p>{c.description}</p>}
+                    {c.credential_url && <p><a href={c.credential_url} target="_blank" rel="noopener">Verify credential</a></p>}</div>
+                <dl><dt>Status</dt><dd><span class="st">Done</span></dd>
+                    {c.issuing_organization && <><dt>Issuer</dt><dd>{c.issuing_organization}</dd></>}
+                    <dt>Completed</dt><dd>{fullDate(c.completion_date)}</dd></dl>
+            </article>))}
+            {d.certsOpen.map((c: any, i: number) => (
+            <article class="detail" id={`cert-open-${i + 1}`}>
+                <div><p class="crumb">Certification</p><h3>{c.name}</h3>{c.description && <p>{c.description}</p>}</div>
+                <dl><dt>Status</dt><dd><span class="st st-open">In progress</span></dd>
+                    {c.issuing_organization && <><dt>Issuer</dt><dd>{c.issuing_organization}</dd></>}</dl>
+            </article>))}
+            {d.education.map((e: any, i: number) => (
+            <article class="detail" id={`edu-${i + 1}`}>
+                <div><p class="crumb">Education</p><h3>{e.degree || e.field_of_study}</h3>{e.degree && e.field_of_study && <p>{e.field_of_study}</p>}</div>
+                <dl><dt>Status</dt><dd><span class="st">Done</span></dd><dt>School</dt><dd>{e.institution}</dd>
+                    {e.end_date && <><dt>Completed</dt><dd>{monYear(e.end_date)}</dd></>}</dl>
+            </article>))}
+            {d.projects.map((x: any, i: number) => {
+                const tech = x.technologies.map(d.skillName).filter(Boolean).join(', ');
+                return (
+            <article class="detail" id={`prj-${i + 1}`}>
+                <div><p class="crumb">Project</p><h3>{x.title}</h3>{x.description && <p>{x.description}</p>}
+                    {x.github_url && <p><a href={x.github_url} target="_blank" rel="noopener">View on GitHub</a></p>}</div>
+                <dl><dt>Status</dt><dd><span class="st st-open">In progress</span></dd><dt>Started</dt><dd>{monYear(x.start_date)}</dd>
+                    {tech && <><dt>Tech</dt><dd>{tech}</dd></>}</dl>
+            </article>); })}
+        </div>)}
+    </div>
+</div>
+</div>

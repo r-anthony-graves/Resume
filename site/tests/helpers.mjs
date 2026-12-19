@@ -101,3 +101,10 @@ export function normalizeBody(html) {
     .replace(/> </g, '><')
     .trim();
 }
+
+// All CSS a built page loads: inline <style> blocks plus the stylesheet files it links.
+export function pageCss(outDir, html) {
+  let css = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n');
+  for (const m of html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)) css += '\n' + readFileSync(join(outDir, m[1]), 'utf8');
+  return css;
+}

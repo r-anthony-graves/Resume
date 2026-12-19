@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import Classic from '../../components/styles/Classic.astro';
+import Board from '../../components/styles/Board.astro';
 import { getResume } from '../../lib/resume';
 import { siteSettings } from '../../lib/settings.mjs';
 import { styleData } from '../../lib/style-data.mjs';
@@ -8,8 +9,8 @@ const resume = getResume();
 const p = resume.personal_info;
 const { resumeStyle } = siteSettings(resume);
 const data = styleData(resume);
-// Each style is one component taking { resume, data }. Tasks 5-7 add board, workspace and profile here.
-const STYLE_COMPONENTS = { classic: Classic } as Record<string, any>;
+// Each style is one component taking { resume, data }. Tasks 6-7 add workspace and profile here.
+const STYLE_COMPONENTS = { classic: Classic, board: Board } as Record<string, any>;
 const Style = STYLE_COMPONENTS[resumeStyle] ?? Classic;
 ---
 <Layout title={`Résumé — ${p.first_name} ${p.last_name}`} active="resume">
