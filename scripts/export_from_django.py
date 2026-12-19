@@ -167,7 +167,7 @@ def _read_database(db_path: Path) -> dict:
 
 
 def export(db_path, media_dir, site_dir, headline, report_path, approved=False,
-           skip_missing_certificate_files=False) -> dict:
+           skip_missing_certificate_files=False, skip_missing_achievement_files=False) -> dict:
     if not approved:
         raise ExportError("Ray's yes is required before reading the database (approved=False)")
     db_path, media_dir, site_dir = Path(db_path), Path(media_dir), Path(site_dir)
@@ -191,10 +191,17 @@ def export(db_path, media_dir, site_dir, headline, report_path, approved=False,
         jobs.append((kind, row_id, stored, src, sub))
         return src
 
+    skipped_achievement_ids, skipped_achievements = set(), []
     for a in d["achievements"]:
         if a["image"]:
             if plan("achievement", a["id"], a["image"], "achievements") is None:
-                missing.append(a["image"])
+                if skip_missing_achievement_files:
+                    skipped_achievement_ids.add(a["id"])
+                    skipped_achievements.append({"id": str(a["id"]), "original_path": a["image"]})
+                    warnings.append(f"achievement {a['id']}: file {a['image']} is not on disk; "
+                                    "exported with file null")
+                else:
+                    missing.append(a["image"])
     for p in d["projects"]:
         if p["image"]:
             if plan("project", p["id"], p["image"], "projects") is None:
@@ -271,7 +278,7 @@ def export(db_path, media_dir, site_dir, headline, report_path, approved=False,
                       "github_url": _s(r["github_url"]), "image": base(r["image"]),
                       "start_date": r["start_date"], "end_date": _date(r["end_date"])} for r in d["projects"]],
         "achievements": [{"id": str(r["id"]), "title": _s(r["title"]), "description": _s(r["description"]),
-                          "date_achieved": _date(r["date_achieved"]), "file": base(r["image"])}
+                          "date_achieved": _date(r["date_achieved"]), "file": None if r["id"] in skipped_achievement_ids else base(r["image"])}
                          for r in d["achievements"]],
         "certifications": [{"id": str(r["id"]), "name": _s(r["name"]),
                             "issuing_organization": _s(r["issuing_organization"]),
@@ -317,6 +324,7 @@ def export(db_path, media_dir, site_dir, headline, report_path, approved=False,
         "unreferenced_files": unreferenced["achievements"],
         "unreferenced_certification_files": unreferenced["certifications"],
         "skipped_certificate_files": skipped,
+        "skipped_achievement_files": skipped_achievements,
         "warnings": warnings,
     }
     Path(report_path).parent.mkdir(parents=True, exist_ok=True)
@@ -334,15 +342,20 @@ def main(argv=None) -> int:
     ap.add_argument("--ray-approved", action="store_true", help="pass only after Ray said yes in chat")
     ap.add_argument("--skip-missing-certificate-files", action="store_true",
                     help="export certificate_file null for a certification whose file is not on disk")
+    ap.add_argument("--skip-missing-achievement-files", action="store_true",
+                    help="export file null for an achievement whose file is not on disk")
     a = ap.parse_args(argv)
     try:
-        r = export(a.db, a.media, a.site, a.headline, a.report, a.ray_approved, a.skip_missing_certificate_files)
+        r = export(a.db, a.media, a.site, a.headline, a.report, a.ray_approved, a.skip_missing_certificate_files,
+                   a.skip_missing_achievement_files)
     except ExportError as e:
         print(f"EXPORT STOPPED: {e}", file=sys.stderr)
         return 2
     print(json.dumps(r["counts"]))
     if r["skipped_certificate_files"]:
         print(f"skipped {len(r['skipped_certificate_files'])} missing certificate file(s); see the report")
+    if r["skipped_achievement_files"]:
+        print(f"skipped {len(r['skipped_achievement_files'])} missing achievement file(s); see the report")
     return 0
 
 

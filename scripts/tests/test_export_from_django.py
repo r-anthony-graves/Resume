@@ -71,8 +71,9 @@ class Base(unittest.TestCase):
         con.commit()
         con.close()
 
-    def run_export(self, approved=True, skip=False):
-        return export(self.db, self.media, self.site, "Tester", self.report, approved, skip)
+    def run_export(self, approved=True, skip=False, skip_achievements=False):
+        return export(self.db, self.media, self.site, "Tester", self.report, approved, skip,
+                      skip_missing_achievement_files=skip_achievements)
 
     def content(self):
         return json.loads((self.site / "src/content/resume.json").read_text(encoding="utf8"))
@@ -276,6 +277,126 @@ class CertificationTests(Base):
 
 
 NODE_OK = shutil.which("node") is not None and (SCRIPTS / "node_modules").is_dir()
+
+
+class AchievementSkipTests(Base):
+    """--skip-missing-achievement-files: an achievement whose file is gone exports with file null."""
+
+    def validate(self):
+        proc = subprocess.run(
+            ["node", str(SCRIPTS / "validate-content.mjs"),
+             "--content", str(self.site / "src/content/resume.json"),
+             "--schema", str(REPO / "site/src/content/resume.schema.json"),
+             "--public", str(self.site / "public")],
+            capture_output=True, text=True, cwd=str(REPO))
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+
+    def test_flag_on_exports_null_file_and_reports_it(self):
+        (self.media / "achievements" / "cert.pdf").unlink()  # a2 "Newer"
+        report = self.run_export(skip_achievements=True)
+        by_id = {a["id"]: a for a in self.content()["achievements"]}
+        self.assertIsNone(by_id["a2"]["file"])
+        self.assertEqual(by_id["a2"]["title"], "Newer")
+        self.assertEqual(by_id["a2"]["description"], "line1\nline2")
+        self.assertEqual(by_id["a2"]["date_achieved"], "2024-06-01")
+        self.assertEqual(by_id["a1"]["file"], "badge.png")  # others unaffected
+        self.assertIsNone(by_id["a3"]["file"])
+        self.assertEqual(report["skipped_achievement_files"],
+                         [{"id": "a2", "original_path": "achievements/cert.pdf"}])
+        self.assertEqual(sum("cert.pdf" in w and "achievement" in w for w in report["warnings"]), 1)
+        self.assertEqual([x["id"] for x in report["achievements"]], ["a1"])
+        self.assertTrue(all(len(x["sha256"]) == 64 for x in report["achievements"]))
+        self.assertEqual(sha(self.media / "achievements/badge.png"), sha(self.site / "public/achievements/badge.png"))
+        self.assertFalse((self.site / "public/achievements/cert.pdf").exists())
+        self.assertEqual(sha(self.media / "certifications/cert.pdf"), sha(self.site / "public/certifications/cert.pdf"))
+        self.assertEqual(report["skipped_certificate_files"], [])
+        self.assertEqual(report["counts"]["achievements"], 3)
+        self.assertEqual(json.loads(self.report.read_text(encoding="utf8")), report)
+        self.assertEqual([a["title"] for a in self.content()["achievements"]], ["Newer", "Older", "Undated"])
+
+    def test_flag_on_changes_nothing_else_in_resume_json(self):
+        full = self.run_export()
+        reference = self.content()
+        full_counts = full["counts"]
+        shutil.rmtree(self.site)
+        self.report.unlink()
+        (self.media / "achievements" / "cert.pdf").unlink()
+        report = self.run_export(skip_achievements=True)
+        for a in reference["achievements"]:
+            if a["id"] == "a2":
+                a["file"] = None
+        self.assertEqual(self.content(), reference)
+        self.assertEqual(report["counts"], full_counts)
+
+    @unittest.skipUnless(NODE_OK, "node or scripts/node_modules is missing: cannot run the real validator")
+    def test_flag_on_result_validates_against_the_schema(self):
+        (self.media / "achievements" / "cert.pdf").unlink()
+        self.run_export(skip_achievements=True)
+        self.validate()
+
+    def test_flag_off_still_stops_and_writes_nothing(self):
+        (self.media / "achievements" / "cert.pdf").unlink()
+        with self.assertRaises(ExportError) as ctx:
+            self.run_export(skip_achievements=False)
+        self.assertIn("cert.pdf", str(ctx.exception))
+        self.assertNothingWritten()
+
+    def test_flag_on_does_not_hide_a_missing_certificate_file(self):
+        (self.media / "achievements" / "cert.pdf").unlink()
+        (self.media / "certifications" / "cert.pdf").unlink()
+        with self.assertRaises(ExportError) as ctx:
+            self.run_export(skip_achievements=True)
+        self.assertIn("certifications/cert.pdf", str(ctx.exception).replace("\\", "/"))
+        self.assertNothingWritten()
+
+    def test_flag_on_does_not_hide_a_missing_project_file(self):
+        (self.media / "achievements" / "cert.pdf").unlink()
+        self.sql("INSERT INTO resume_project VALUES ('pr1','p','Proj','desc','','','projects/GONE.png','2023-01-01',NULL)")
+        with self.assertRaises(ExportError) as ctx:
+            self.run_export(skip_achievements=True)
+        self.assertIn("GONE.png", str(ctx.exception))
+        self.assertNothingWritten()
+
+    def test_flag_on_does_not_hide_a_missing_framework_icon(self):
+        (self.media / "achievements" / "cert.pdf").unlink()
+        self.sql("INSERT INTO resume_projectframework VALUES (1,'MVC','frameworks/GONE.png','fd','Python')")
+        with self.assertRaises(ExportError) as ctx:
+            self.run_export(skip_achievements=True)
+        self.assertIn("GONE.png", str(ctx.exception))
+        self.assertNothingWritten()
+
+    def test_flag_on_does_not_excuse_an_unsafe_achievement_name(self):
+        self.sql("UPDATE resume_achievement SET image='../x.pdf' WHERE id='a1'")
+        with self.assertRaises(ExportError):
+            self.run_export(skip_achievements=True)
+        self.assertNothingWritten()
+
+    def test_empty_or_null_image_is_unchanged_and_not_reported_as_skipped(self):
+        self.sql("INSERT INTO resume_achievement VALUES ('a4','p','Blank','','','2020-01-01')")
+        for flag in (False, True):
+            if self.site.exists():
+                shutil.rmtree(self.site)
+            report = self.run_export(skip_achievements=flag)
+            by_id = {a["id"]: a for a in self.content()["achievements"]}
+            self.assertIsNone(by_id["a3"]["file"])
+            self.assertIsNone(by_id["a4"]["file"])
+            self.assertEqual(report["skipped_achievement_files"], [])
+
+    def test_no_flag_report_has_an_empty_skipped_achievement_list(self):
+        self.assertEqual(self.run_export()["skipped_achievement_files"], [])
+
+    def test_cli_flag_prints_a_count_only_line(self):
+        (self.media / "achievements" / "cert.pdf").unlink()
+        args = [sys.executable, str(SCRIPTS / "export_from_django.py"), "--db", str(self.db),
+                "--media", str(self.media), "--site", str(self.site), "--headline", "Tester",
+                "--report", str(self.report), "--ray-approved"]
+        bad = subprocess.run(args, capture_output=True, text=True)
+        self.assertEqual(bad.returncode, 2)
+        good = subprocess.run(args + ["--skip-missing-achievement-files"], capture_output=True, text=True)
+        self.assertEqual(good.returncode, 0, good.stderr)
+        self.assertIn("skipped 1 missing achievement file(s); see the report", good.stdout)
+        for marker in ("Newer", "Older", "line1"):
+            self.assertNotIn(marker, good.stdout + good.stderr)
 
 
 class SchemaValidationTest(Base):

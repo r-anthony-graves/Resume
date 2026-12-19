@@ -136,7 +136,7 @@ def _check_section(kind, spec, rows, data, media, site_dir, skipped_ids, fails, 
     for r in rows:
         rid, stored = str(r["id"]), r[spec["file_col"]]
         item = items.get(rid)
-        skipped = kind == "certification" and rid in skipped_ids
+        skipped = rid in skipped_ids.get(kind, ())
         if item is None:
             fails.append(f"{kind} {rid} is missing from resume.json")
         else:
@@ -191,11 +191,14 @@ def _check_section(kind, spec, rows, data, media, site_dir, skipped_ids, fails, 
                 fails.append(f"extra file {sub}/{f.name} in site/public is not in the database or media")
 
 
-def preservation_report(db, media, site_dir, dist_dir=None, skipped_certificate_ids=()) -> dict:
-    """Run every preservation check. Returns {"failures": [...], "skipped": [ids], "notes": [...]}."""
+def preservation_report(db, media, site_dir, dist_dir=None, skipped_certificate_ids=(),
+                        skipped_achievement_ids=()) -> dict:
+    """Run every preservation check. Returns {"failures": [...], "skipped": [certification ids],
+    "skipped_achievements": [achievement ids], "notes": [...]}."""
     fails, notes = [], []
     media, site_dir = Path(media), Path(site_dir)
     skipped_ids = {str(i) for i in skipped_certificate_ids}
+    skipped_ach_ids = {str(i) for i in skipped_achievement_ids}
     con = _ro(db)
     con.row_factory = sqlite3.Row
     try:
@@ -206,8 +209,12 @@ def preservation_report(db, media, site_dir, dist_dir=None, skipped_certificate_
     cert_ids = {str(r["id"]) for r in rows["certification"]}
     for i in sorted(skipped_ids - cert_ids):
         fails.append(f"skipped id {i[:40]} is not a certification in the database")
+    ach_ids = {str(r["id"]) for r in rows["achievement"]}
+    for i in sorted(skipped_ach_ids - ach_ids):
+        fails.append(f"skipped id {i[:40]} is not an achievement in the database")
+    skips = {"certification": skipped_ids, "achievement": skipped_ach_ids}
     for kind, spec in SECTIONS.items():
-        _check_section(kind, spec, rows[kind], data, media, site_dir, skipped_ids, fails, notes)
+        _check_section(kind, spec, rows[kind], data, media, site_dir, skips, fails, notes)
     if dist_dir is None:
         notes.append("rendered check not run (no dist folder given)")
     else:
@@ -224,14 +231,17 @@ def preservation_report(db, media, site_dir, dist_dir=None, skipped_certificate_
                 fails.append(f"rendered: no card for achievement {i}")
             for i in sorted(set(cards) - want):
                 fails.append(f"rendered: card for unknown achievement id {i[:40]}")
-    return {"failures": fails, "skipped": sorted(skipped_ids & cert_ids), "notes": notes}
+    return {"failures": fails, "skipped": sorted(skipped_ids & cert_ids),
+            "skipped_achievements": sorted(skipped_ach_ids & ach_ids), "notes": notes}
 
 
-def check_preservation(db, media, site_dir, dist_dir=None, skipped_certificate_ids=()) -> list:
+def check_preservation(db, media, site_dir, dist_dir=None, skipped_certificate_ids=(),
+                       skipped_achievement_ids=()) -> list:
     """The preservation checks for achievements and certifications. Returns the failures (ids, field names
     and file names only); an empty list means every check passed. dist_dir is the built site's folder: the
     achievements page is read from <dist_dir>/resume/achievements/index.html. None skips that check."""
-    return preservation_report(db, media, site_dir, dist_dir, skipped_certificate_ids)["failures"]
+    return preservation_report(db, media, site_dir, dist_dir, skipped_certificate_ids,
+                               skipped_achievement_ids)["failures"]
 
 
 def _join(ids) -> str:
@@ -263,9 +273,14 @@ def _run_check(a) -> int:
     if a.report:
         rep = json.loads(Path(a.report).read_text(encoding="utf8"))
         skipped += [str(x["id"]) for x in rep.get("skipped_certificate_files", [])]  # ids only
-    r = preservation_report(a.db, a.media, a.site, a.dist, skipped)
+    skipped_ach = list(a.skipped_achievement_id)
+    if a.report:
+        skipped_ach += [str(x["id"]) for x in rep.get("skipped_achievement_files", [])]  # ids only
+    r = preservation_report(a.db, a.media, a.site, a.dist, skipped, skipped_ach)
     for i in r["skipped"]:
         print(f"skipped certificate {i} (file not on this PC; certificate_file is null)")
+    for i in r["skipped_achievements"]:
+        print(f"skipped achievement {i} (file not on this PC; file is null)")
     for n in r["notes"]:
         print(f"note: {n}")
     for f in r["failures"]:
@@ -289,7 +304,10 @@ def main(argv=None) -> int:
     k.add_argument("--dist", help="the built site folder; reads resume/achievements/index.html in it")
     k.add_argument("--skipped-certificate-id", action="append", default=[], metavar="ID",
                    help="a certification whose file was skipped by the export (repeatable)")
-    k.add_argument("--report", help="the export report; its skipped_certificate_files ids are used")
+    k.add_argument("--skipped-achievement-id", action="append", default=[], metavar="ID",
+                   help="an achievement whose file was skipped by the export (repeatable)")
+    k.add_argument("--report", help="the export report; its skipped_certificate_files and "
+                                    "skipped_achievement_files ids are used")
     a = ap.parse_args(argv)
     try:
         return _run_compare(a) if a.cmd == "compare" else _run_check(a)

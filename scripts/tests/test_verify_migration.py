@@ -73,10 +73,11 @@ class Base(unittest.TestCase):
         con.commit()
         con.close()
 
-    def do_export(self, skip=True):
+    def do_export(self, skip=True, skip_achievements=False):
         """Export the live copy the way Ray will: with the skip flag, since c2's file is missing."""
         return export(self.t / "live.db", self.t / "live_media", self.site, "Tester", self.t / "rep.json",
-                      approved=True, skip_missing_certificate_files=skip)
+                      approved=True, skip_missing_certificate_files=skip,
+                      skip_missing_achievement_files=skip_achievements)
 
     def content_path(self):
         return self.site / "src/content/resume.json"
@@ -488,6 +489,130 @@ class CliAndLeakTests(Base):
         for text in outputs + [buf.getvalue(), json.dumps(fails), json.dumps(rep), json.dumps(cmp_)]:
             self.assertNotIn(MARKER, text)
         self.assertTrue(any(len(o) > 0 for o in outputs))
+
+
+class AchievementSkipTests(Base):
+    """An achievement whose file is gone: a3 points at achievements/GONE.png, which is not in media."""
+
+    def setUp(self):
+        super().setUp()
+        self.sql("live.db", f"INSERT INTO resume_achievement VALUES ('a3','p','Lost {MARKER}','dl {MARKER}',"
+                            "'achievements/GONE.png','2022-05-05')")
+        self.report = self.do_export(skip_achievements=True)
+
+    def fails(self, **kw):
+        kw.setdefault("skipped_achievement_ids", ["a3"])
+        return self.check(**kw)
+
+    def cli(self, *args):
+        p = subprocess.run([sys.executable, str(SCRIPTS / "verify_migration.py"), "check", "--db",
+                            str(self.t / "live.db"), "--media", str(self.t / "live_media"), "--site", str(self.site),
+                            *map(str, args)], capture_output=True, text=True, cwd=str(self.t))
+        return p.returncode, p.stdout, p.stderr
+
+    def test_a_skipped_achievement_is_reported_by_id_and_is_not_a_failure(self):
+        self.assertEqual([s["id"] for s in self.report["skipped_achievement_files"]], ["a3"])
+        r = preservation_report(self.t / "live.db", self.t / "live_media", self.site,
+                                skipped_certificate_ids=["c2"], skipped_achievement_ids=["a3"])
+        self.assertEqual(r["failures"], [])
+        self.assertEqual(r["skipped_achievements"], ["a3"])
+        self.assertEqual(r["skipped"], ["c2"])
+        self.assertEqual(self.fails(), [])
+
+    def test_the_missing_achievement_file_is_a_failure_unless_its_id_is_skipped(self):
+        fails = self.fails(skipped_achievement_ids=[])
+        self.assertTrue(any("a3" in f and "GONE.png" in f for f in fails), fails)
+
+    def test_a_skipped_achievement_must_have_a_null_file_in_resume_json(self):
+        data = self.content()
+        next(a for a in data["achievements"] if a["id"] == "a3")["file"] = "GONE.png"
+        self.save(data)
+        fails = self.fails()
+        self.assertTrue(any("a3" in f and "null" in f for f in fails), fails)
+
+    def test_a_skipped_id_that_is_not_an_achievement_is_a_failure(self):
+        fails = self.fails(skipped_achievement_ids=["a3", "zzz"])
+        self.assertTrue(any("zzz" in f and "achievement" in f for f in fails), fails)
+        fails = self.fails(skipped_achievement_ids=["a3", "c1"])  # a certification id is not an achievement id
+        self.assertTrue(any("c1" in f for f in fails), fails)
+
+    def test_other_achievements_are_still_checked_byte_for_byte(self):
+        (self.site / "public/achievements/badge.png").write_bytes(b"tampered")
+        fails = self.fails()
+        self.assertTrue(any("badge.png" in f and "a1" in f for f in fails), fails)
+
+    def test_a_non_skipped_achievement_with_a_missing_site_copy_is_still_a_failure(self):
+        (self.site / "public/achievements/badge.png").unlink()
+        fails = self.fails()
+        self.assertTrue(any("a1" in f and "badge.png" in f and "not in site/public" in f for f in fails), fails)
+
+    def test_a_non_skipped_achievement_with_a_missing_media_file_is_still_a_failure(self):
+        (self.t / "live_media/achievements/badge.png").unlink()
+        fails = self.fails()
+        self.assertTrue(any("a1" in f and "badge.png" in f for f in fails), fails)
+
+    def test_the_other_file_checks_still_hold(self):
+        (self.site / "public/achievements/stray.png").write_bytes(b"x")
+        self.assertTrue(any("stray.png" in f for f in self.fails()))
+        (self.site / "public/achievements/stray.png").unlink()
+        (self.t / "live_media/achievements/loose.png").write_bytes(b"loose")
+        self.assertTrue(any("loose.png" in f for f in self.fails()))
+
+    def test_a_skipped_achievement_still_counts_as_one_rendered_card(self):
+        dist = write_dist(self.t / "dist", ["a1", "a2", "a3", "a9"])
+        self.assertEqual(self.fails(dist_dir=dist), [])
+        write_dist(self.t / "dist", ["a1", "a2", "a9"])
+        fails = self.fails(dist_dir=dist)
+        self.assertTrue(any("rendered" in f and "a3" in f for f in fails), fails)
+
+    def test_the_cli_takes_a_repeatable_skipped_achievement_id(self):
+        code, out, err = self.cli("--skipped-certificate-id", "c2", "--skipped-achievement-id", "a3")
+        self.assertEqual(code, 0, out + err)
+        self.assertIn("skipped achievement a3", out)
+        self.assertIn("passed", out)
+        code, out, err = self.cli("--skipped-certificate-id", "c2", "--skipped-achievement-id", "a3",
+                                  "--skipped-achievement-id", "a2")
+        self.assertEqual(code, 0, out + err)  # a2 has no file at all: skipping it changes nothing but is allowed
+        self.assertIn("skipped achievement a2", out)
+
+    def test_the_cli_exits_non_zero_when_the_skipped_id_is_not_given(self):
+        code, out, _ = self.cli("--skipped-certificate-id", "c2")
+        self.assertEqual(code, 1)
+        self.assertIn("a3", out)
+
+    def test_the_cli_reads_skipped_achievement_ids_from_the_export_report(self):
+        code, out, err = self.cli("--report", self.t / "rep.json")
+        self.assertEqual(code, 0, out + err)
+        self.assertIn("skipped achievement a3", out)
+        self.assertIn("skipped certificate c2", out)
+
+    def test_a_report_without_the_achievement_key_is_tolerated(self):
+        rep = json.loads((self.t / "rep.json").read_text(encoding="utf8"))
+        del rep["skipped_achievement_files"]
+        (self.t / "rep_old.json").write_text(json.dumps(rep), encoding="utf8")
+        code, out, err = self.cli("--report", self.t / "rep_old.json")
+        self.assertEqual(code, 1, out + err)  # a3 is not skipped now, so it fails; but the run does not crash
+        self.assertIn("a3", out)
+        self.assertIn("skipped certificate c2", out)
+        self.assertNotIn("Traceback", err)
+
+    def test_no_resume_text_reaches_the_output_or_the_returned_data(self):
+        data = self.content()
+        next(a for a in data["achievements"] if a["id"] == "a3")["file"] = "GONE.png"  # a failure on a3
+        next(a for a in data["achievements"] if a["id"] == "a1")["title"] = "Changed " + MARKER
+        self.save(data)
+        dist = write_dist(self.t / "dist", ["a1"])
+        code, out, err = self.cli("--report", self.t / "rep.json", "--dist", dist)
+        self.assertEqual(code, 1)
+        self.assertTrue(out)
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+            fails = self.fails(dist_dir=dist)
+            rep = preservation_report(self.t / "live.db", self.t / "live_media", self.site, dist,
+                                      ["c2"], ["a3"])
+        self.assertTrue(fails)
+        for text in (out, err, buf.getvalue(), json.dumps(fails), json.dumps(rep), json.dumps(self.report)):
+            self.assertNotIn(MARKER, text)
 
 
 if __name__ == "__main__":
