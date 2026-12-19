@@ -216,3 +216,94 @@ test('invalid with no listed errors still produces an error line', () => {
   assert.deepEqual(schemaErrorLines({ errors: [] }), ['schema validation failed']);
   assert.deepEqual(schemaErrorLines({ errors: [{ instancePath: '/a', message: 'bad' }] }), ['/a bad']);
 });
+
+// ---- the optional landing block (home page copy) ----
+const FULL_LANDING = {
+  lede: 'A short lede.',
+  highlights: [{ title: 'T1', detail: 'd1' }, { title: 'T2', detail: 'd2' }, { title: 'T3', detail: 'd3' }],
+  journey_title: 'My journey',
+  journey: [{ title: 'J1', body: 'b1', tag: 'g1' }, { title: 'J2', body: 'b2', tag: 'g2' }],
+};
+const withLanding = (landing) => (d) => { d.landing = landing; };
+
+test('a full landing block is accepted', () => {
+  assert.deepEqual(validateContent(fixture(withLanding(FULL_LANDING))), []);
+});
+
+test('content with no landing block is still accepted', () => {
+  assert.deepEqual(validateContent(fixture()), []);
+});
+
+test('an empty landing block and a partial one are accepted', () => {
+  assert.deepEqual(validateContent(fixture(withLanding({}))), []);
+  assert.deepEqual(validateContent(fixture(withLanding({ lede: 'Only a lede' }))), []);
+  assert.deepEqual(validateContent(fixture(withLanding({ highlights: [], journey: [] }))), []);
+});
+
+test('more than 4 highlights are refused, 4 are accepted', () => {
+  const item = { title: 'T', detail: 'd' };
+  const errs = validateContent(fixture(withLanding({ highlights: [item, item, item, item, item] })));
+  assert.ok(errs.some((e) => e.includes('/landing/highlights')), errs.join('\n'));
+  assert.deepEqual(validateContent(fixture(withLanding({ highlights: [item, item, item, item] }))), []);
+});
+
+test('more than 8 journey cards are refused', () => {
+  const card = { title: 'T', body: 'b', tag: 'g' };
+  const errs = validateContent(fixture(withLanding({ journey: Array(9).fill(card) })));
+  assert.ok(errs.some((e) => e.includes('/landing/journey')), errs.join('\n'));
+});
+
+test('an unknown key is refused in landing and in its items', () => {
+  const cases = [
+    [{ extra: 'x' }, '/landing'],
+    [{ highlights: [{ title: 'T', detail: 'd', extra: 'x' }] }, '/landing/highlights/0'],
+    [{ journey: [{ title: 'T', body: 'b', tag: 'g', extra: 'x' }] }, '/landing/journey/0'],
+  ];
+  for (const [landing, where] of cases) {
+    const errs = validateContent(fixture(withLanding(landing)));
+    assert.ok(errs.some((e) => e.includes(where) && e.includes('additional properties')), `${where}: ${errs.join('\n')}`);
+  }
+});
+
+test('an empty string is refused in every landing text field', () => {
+  const cases = [
+    [{ lede: '' }, '/landing/lede'],
+    [{ highlights: [{ title: '', detail: 'd' }] }, '/landing/highlights/0/title'],
+    [{ highlights: [{ title: 'T', detail: '' }] }, '/landing/highlights/0/detail'],
+    [{ journey_title: '' }, '/landing/journey_title'],
+    [{ journey: [{ title: '', body: 'b', tag: 'g' }] }, '/landing/journey/0/title'],
+    [{ journey: [{ title: 'T', body: '', tag: 'g' }] }, '/landing/journey/0/body'],
+    [{ journey: [{ title: 'T', body: 'b', tag: '' }] }, '/landing/journey/0/tag'],
+  ];
+  for (const [landing, where] of cases) {
+    const errs = validateContent(fixture(withLanding(landing)));
+    assert.ok(errs.some((e) => e.includes(where)), `${where}: ${errs.join('\n')}`);
+  }
+});
+
+test('a non-string landing field is refused', () => {
+  const cases = [
+    [{ lede: 5 }, '/landing/lede'],
+    [{ lede: null }, '/landing/lede'],
+    [{ highlights: [{ title: 1, detail: 'd' }] }, '/landing/highlights/0/title'],
+    [{ journey_title: ['x'] }, '/landing/journey_title'],
+    [{ journey: [{ title: 'T', body: { x: 1 }, tag: 'g' }] }, '/landing/journey/0/body'],
+    [{ highlights: 'nope' }, '/landing/highlights'],
+  ];
+  for (const [landing, where] of cases) {
+    const errs = validateContent(fixture(withLanding(landing)));
+    assert.ok(errs.some((e) => e.includes(where)), `${where}: ${errs.join('\n')}`);
+  }
+});
+
+test('landing text over its length limit is refused', () => {
+  const cases = [
+    [{ lede: 'x'.repeat(401) }, '/landing/lede'],
+    [{ journey: [{ title: 'T', body: 'x'.repeat(801), tag: 'g' }] }, '/landing/journey/0/body'],
+  ];
+  for (const [landing, where] of cases) {
+    const errs = validateContent(fixture(withLanding(landing)));
+    assert.ok(errs.some((e) => e.includes(where)), `${where}: ${errs.join('\n')}`);
+  }
+  assert.deepEqual(validateContent(fixture(withLanding({ lede: 'x'.repeat(400) }))), []);
+});

@@ -93,3 +93,22 @@ schtasks /Create /SC MINUTE /MO 5 /TN "ResumePublish" /TR "node <path to repo>\s
 - Roll back: point `RESUME_LIVE` at an older folder in `RESUME_STATE/builds/`, or revert the pull request.
   A manual rollback is overwritten by the next new commit.
 - `publish.log` grows by one line per run; trim it now and then.
+
+## validate-content.mjs and the optional `landing` block
+
+`validate-content.mjs` checks `site/src/content/resume.json` against `site/src/content/resume.schema.json`
+(the build runs it first). Besides the required sections (`personal_info`, `education`, `work_experience`,
+`skills`, `projects`, `achievements`, `certifications`, `code_samples`, `project_frameworks`, `project_demos`)
+the file may hold an optional `landing` block with the home page copy. Every part is optional, and the page
+shows only the parts that are present:
+
+| Key | Type | Limits |
+| --- | --- | --- |
+| `lede` | text under the name | 1-400 characters |
+| `highlights` | list of `{title, detail}` | at most 4 items; title 1-120, detail 1-160 |
+| `journey_title` | heading above the cards | 1-120 characters |
+| `journey` | list of `{title, body, tag}` | at most 8 items; title 1-120, body 1-800, tag 1-160 |
+
+Text only (no HTML; it is escaped when the page is built). Unknown keys are refused. A `resume.json` with no
+`landing` block still validates and builds; the home page then shows just the hero (name, headline, buttons,
+contact line). `export_from_django.py` writes today's copy into `landing` once (`LANDING_FROM_DJANGO_TEMPLATE`).

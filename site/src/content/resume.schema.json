@@ -12,6 +12,37 @@
     "url": { "type": "string", "pattern": "^(https?://.+)?$" }
   },
   "properties": {
+    "landing": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lede": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "highlights": {
+          "type": "array", "maxItems": 4,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["title", "detail"],
+            "properties": {
+              "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+              "detail": { "type": "string", "minLength": 1, "maxLength": 160 }
+            }
+          }
+        },
+        "journey_title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "journey": {
+          "type": "array", "maxItems": 8,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["title", "body", "tag"],
+            "properties": {
+              "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+              "body": { "type": "string", "minLength": 1, "maxLength": 800 },
+              "tag": { "type": "string", "minLength": 1, "maxLength": 160 }
+            }
+          }
+        }
+      }
+    },
     "personal_info": {
       "type": "object",
       "additionalProperties": false,
