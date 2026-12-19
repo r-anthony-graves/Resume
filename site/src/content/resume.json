@@ -1,4 +1,44 @@
 {
+  "landing": {
+    "lede": "I translate business needs into working software. Over 15 years I have built and supported systems for government, healthcare, and corporate teams.",
+    "highlights": [
+      {
+        "title": "15+ years",
+        "detail": "implementing business solutions"
+      },
+      {
+        "title": "B.S. Information Technology",
+        "detail": "Purdue Global University, 2024"
+      },
+      {
+        "title": "Google Data Analytics",
+        "detail": "Professional Certificate"
+      }
+    ],
+    "journey_title": "My journey in technology and innovation",
+    "journey": [
+      {
+        "title": "Foundations in Innovation",
+        "body": "My journey into technology began in the public sector, where a fascination with problem-solving sparked a transformative career path. This early experience blossomed into a robust career journey spanning multiple sectors including government, healthcare, and corporate environments.",
+        "tag": "Core: Proficient Across Diverse Programming Ecosystems"
+      },
+      {
+        "title": "Technical Leadership",
+        "body": "Leading teams through complex technical challenges has been a cornerstone of my career. By fostering collaboration and innovation, I've helped organizations transform their technological landscape and achieve significant milestones in their digital journey.",
+        "tag": "Leadership: Building High-Performance Teams"
+      },
+      {
+        "title": "Architecture & Design",
+        "body": "Designing scalable solutions requires both technical expertise and strategic thinking. My approach combines modern architectural patterns with practical implementation strategies to create robust, maintainable systems.",
+        "tag": "Systems: Scalable Architecture Design"
+      },
+      {
+        "title": "Quality Assurance & Testing",
+        "body": "My professional development includes Board Infinity's Software Testing Fundamentals for ISTQB Exams Prep specialization, completed May 2026, encompassing static testing principles, test management practices, and ISTQB Foundation Level concepts.",
+        "tag": "Quality: Validating Systems Before They Ship"
+      }
+    ]
+  },
   "personal_info": { "first_name": "Test", "last_name": "Person", "headline": "Tester",
     "email": "test@example.com", "phone": "(555) 010-0000", "city": "Testville", "state": "CA", "summary": "Fixture summary." },
   "education": [], "work_experience": [], "skills": [], "projects": [],

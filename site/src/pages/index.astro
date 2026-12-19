@@ -1,7 +1,11 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { getResume, telHref } from '../lib/resume';
-const p = getResume().personal_info;
+const resume = getResume();
+const p = resume.personal_info;
+const landing = resume.landing ?? {};
+const highlights = landing.highlights ?? [];
+const journey = landing.journey ?? [];
 const name = `${p.first_name} ${p.last_name}`;
 const place = [p.city, p.state].filter(Boolean).join(', ');
 ---
@@ -12,10 +16,7 @@ const place = [p.city, p.state].filter(Boolean).join(', ');
         <span class="eyebrow">Welcome</span>
         <h1>{name}</h1>
         <p class="hero-role">{p.headline}</p>
-        <p class="hero-lede">
-            I translate business needs into working software. Over 15 years I have built
-            and supported systems for government, healthcare, and corporate teams.
-        </p>
+        {landing.lede && <p class="hero-lede">{landing.lede}</p>}
         <div class="btn-row">
             <a class="btn" href="/resume/">View résumé</a>
             <a class="btn btn-outline" href="/resume/contact/">Get in touch</a>
@@ -29,60 +30,25 @@ const place = [p.city, p.state].filter(Boolean).join(', ');
     <img class="hero-photo" src="/images/BlackTurtleNeck.jpeg" alt={`Portrait of ${name}`} width="280" height="280">
 </section>
 
+{highlights.length > 0 && (
 <ul class="highlights">
-    <li><strong>15+ years</strong><span>implementing business solutions</span></li>
-    <li><strong>B.S. Information Technology</strong><span>Purdue Global University, 2024</span></li>
-    <li><strong>Google Data Analytics</strong><span>Professional Certificate</span></li>
+    {highlights.map((h) => <li><strong>{h.title}</strong><span>{h.detail}</span></li>)}
 </ul>
+)}
 
+{journey.length > 0 && (
 <section class="section">
-    <h2 class="section-title">My journey in technology and innovation</h2>
+    {landing.journey_title && <h2 class="section-title">{landing.journey_title}</h2>}
     <div class="grid grid-2">
+        {journey.map((j) => (
         <article class="card journey-card">
-            <h3>Foundations in Innovation</h3>
-            <p>
-                My journey into technology began in the public sector, where a
-                fascination with problem-solving sparked a transformative career path.
-                This early experience blossomed into a robust career journey spanning
-                multiple sectors including government, healthcare, and corporate
-                environments.
-            </p>
-            <div class="journey-tag">Core: Proficient Across Diverse Programming Ecosystems</div>
+            <h3>{j.title}</h3>
+            <p>{j.body}</p>
+            <div class="journey-tag">{j.tag}</div>
         </article>
-
-        <article class="card journey-card">
-            <h3>Technical Leadership</h3>
-            <p>
-                Leading teams through complex technical challenges has been a cornerstone
-                of my career. By fostering collaboration and innovation, I've helped
-                organizations transform their technological landscape and achieve
-                significant milestones in their digital journey.
-            </p>
-            <div class="journey-tag">Leadership: Building High-Performance Teams</div>
-        </article>
-
-        <article class="card journey-card">
-            <h3>Architecture &amp; Design</h3>
-            <p>
-                Designing scalable solutions requires both technical expertise and
-                strategic thinking. My approach combines modern architectural patterns
-                with practical implementation strategies to create robust, maintainable
-                systems.
-            </p>
-            <div class="journey-tag">Systems: Scalable Architecture Design</div>
-        </article>
-
-        <article class="card journey-card">
-            <h3>Quality Assurance &amp; Testing</h3>
-            <p>
-                My professional development includes Board Infinity's Software Testing
-                Fundamentals for ISTQB Exams Prep specialization, completed May 2026,
-                encompassing static testing principles, test management practices, and
-                ISTQB Foundation Level concepts.
-            </p>
-            <div class="journey-tag">Quality: Validating Systems Before They Ship</div>
-        </article>
+        ))}
     </div>
 </section>
+)}
 
 </Layout>

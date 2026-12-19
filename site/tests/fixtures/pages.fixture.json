@@ -1,4 +1,19 @@
 {
+  "landing": {
+    "lede": "Fixture lede for the landing page.",
+    "highlights": [
+      { "title": "Highlight one", "detail": "first detail" },
+      { "title": "Highlight two", "detail": "second detail" },
+      { "title": "Highlight three", "detail": "third detail" }
+    ],
+    "journey_title": "Fixture journey heading",
+    "journey": [
+      { "title": "Journey one", "body": "Body one.", "tag": "Tag one" },
+      { "title": "Journey two", "body": "Body two.", "tag": "Tag two" },
+      { "title": "Architecture & Design", "body": "Body three.", "tag": "Tag three" },
+      { "title": "Journey four", "body": "Body four.", "tag": "Tag four" }
+    ]
+  },
   "personal_info": { "first_name": "Test", "last_name": "Person", "headline": "Tester", "email": "test@example.com",
     "phone": "(555) 010-0000", "city": "Testville", "state": "CA",
     "summary": "Fixture summary line.\n\nSecond paragraph\nwith a break <b>raw</b>" },

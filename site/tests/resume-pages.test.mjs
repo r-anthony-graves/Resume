@@ -36,6 +36,8 @@ test('landing page: buttons go to the real resume and contact URLs; the journey 
   assert.match(home, /<a class="btn btn-outline" href="\/resume\/contact\/">Get in touch<\/a>/);
   assert.equal((home.match(/class="card journey-card"/g) || []).length, 4);
   assert.match(home, /<ul class="highlights">/);
+  assert.equal((home.match(/<li><strong>Highlight /g) || []).length, 3);
+  assert.match(home, /<p class="hero-lede">Fixture lede for the landing page\.<\/p>/);
   assert.match(home, /Architecture &amp; Design/);
   assert.deepEqual(current(home), ['/']);
 });

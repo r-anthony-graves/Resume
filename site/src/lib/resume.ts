@@ -8,7 +8,14 @@ export interface Certification {
   id: string; name: string; issuing_organization: string; completion_date: string | null;
   credential_url: string; description: string; certificate_file: string | null;
 }
+export interface Landing {
+  lede?: string;
+  highlights?: { title: string; detail: string }[];
+  journey_title?: string;
+  journey?: { title: string; body: string; tag: string }[];
+}
 export interface Resume {
+  landing?: Landing;
   personal_info: Record<string, string>;
   education: any[]; work_experience: any[]; skills: any[]; projects: any[];
   achievements: Achievement[]; certifications: Certification[];
