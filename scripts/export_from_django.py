@@ -7,6 +7,7 @@ Nothing is written unless every check passes first."""
 from __future__ import annotations
 
 import argparse
+import copy
 import hashlib
 import json
 import shutil
@@ -15,6 +16,66 @@ import sys
 from pathlib import Path, PurePosixPath
 
 ALLOWED_EXTENSIONS = (".pdf", ".png", ".jpg", ".jpeg")  # lowercase only: the schema pattern is case-sensitive
+
+
+# The old landing-page copy: it was hard-coded in site/src/pages/index.astro. The Django database has no
+# landing text, so the export carries it over once into the "landing" block of resume.json. After that
+# resume.json is the only place it lives (it is edited there, not here). Plain characters, no HTML.
+LANDING_FROM_DJANGO_TEMPLATE = {
+    "lede": (
+        "I translate business needs into working software. Over 15 years I have built "
+        "and supported systems for government, healthcare, and corporate teams."
+    ),
+    "highlights": [
+        {"title": "15+ years", "detail": "implementing business solutions"},
+        {"title": "B.S. Information Technology", "detail": "Purdue Global University, 2024"},
+        {"title": "Google Data Analytics", "detail": "Professional Certificate"},
+    ],
+    "journey_title": "My journey in technology and innovation",
+    "journey": [
+        {
+            "title": "Foundations in Innovation",
+            "body": (
+                "My journey into technology began in the public sector, where a "
+                "fascination with problem-solving sparked a transformative career path. "
+                "This early experience blossomed into a robust career journey spanning "
+                "multiple sectors including government, healthcare, and corporate "
+                "environments."
+            ),
+            "tag": "Core: Proficient Across Diverse Programming Ecosystems",
+        },
+        {
+            "title": "Technical Leadership",
+            "body": (
+                "Leading teams through complex technical challenges has been a cornerstone "
+                "of my career. By fostering collaboration and innovation, I've helped "
+                "organizations transform their technological landscape and achieve "
+                "significant milestones in their digital journey."
+            ),
+            "tag": "Leadership: Building High-Performance Teams",
+        },
+        {
+            "title": "Architecture & Design",
+            "body": (
+                "Designing scalable solutions requires both technical expertise and "
+                "strategic thinking. My approach combines modern architectural patterns "
+                "with practical implementation strategies to create robust, maintainable "
+                "systems."
+            ),
+            "tag": "Systems: Scalable Architecture Design",
+        },
+        {
+            "title": "Quality Assurance & Testing",
+            "body": (
+                "My professional development includes Board Infinity's Software Testing "
+                "Fundamentals for ISTQB Exams Prep specialization, completed May 2026, "
+                "encompassing static testing principles, test management practices, and "
+                "ISTQB Foundation Level concepts."
+            ),
+            "tag": "Quality: Validating Systems Before They Ship",
+        },
+    ],
+}
 
 
 class ExportError(Exception):
@@ -187,6 +248,7 @@ def export(db_path, media_dir, site_dir, headline, report_path, approved=False,
         tech_by_project.setdefault(t["project_id"], []).append(str(t["skill_id"]))
 
     data = {
+        "landing": copy.deepcopy(LANDING_FROM_DJANGO_TEMPLATE),
         "personal_info": {
             "first_name": _s(pi["first_name"]), "last_name": _s(pi["last_name"]), "headline": headline,
             "email": _s(pi["email"]), "phone": _s(pi["phone"]), "address1": _s(pi["address1"]),
@@ -249,7 +311,7 @@ def export(db_path, media_dir, site_dir, headline, report_path, approved=False,
     out.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf8")
 
     report = {
-        "counts": {k: (1 if k == "personal_info" else len(v)) for k, v in data.items()},
+        "counts": {k: (1 if k == "personal_info" else len(v)) for k, v in data.items() if k != "landing"},
         "achievements": copied["achievement"],
         "certifications": copied["certification"],
         "unreferenced_files": unreferenced["achievements"],

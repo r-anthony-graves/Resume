@@ -299,5 +299,40 @@ class SchemaValidationTest(Base):
         self.assertIn("valid", proc.stdout)
 
 
+class LandingTests(Base):
+    """The Django database has no landing text; the export carries over the old hard-coded landing copy once."""
+
+    def test_export_writes_the_landing_block(self):
+        self.run_export()
+        landing = self.content()["landing"]
+        self.assertEqual(len(landing["highlights"]), 3)
+        self.assertEqual(len(landing["journey"]), 4)
+        self.assertTrue(landing["lede"].startswith("I translate business needs into working software."))
+        self.assertEqual(landing["journey_title"], "My journey in technology and innovation")
+        self.assertEqual(landing["highlights"][0], {"title": "15+ years", "detail": "implementing business solutions"})
+        self.assertEqual([j["title"] for j in landing["journey"]],
+                         ["Foundations in Innovation", "Technical Leadership", "Architecture & Design",
+                          "Quality Assurance & Testing"])
+        for text in [landing["lede"]] + [j["body"] for j in landing["journey"]]:
+            self.assertNotIn("\n", text)
+            self.assertNotIn("  ", text)
+            self.assertNotIn("&amp;", text)
+
+    def test_landing_is_not_counted_as_a_database_table(self):
+        report = self.run_export()
+        self.assertNotIn("landing", report["counts"])
+
+    @unittest.skipUnless(NODE_OK, "node or scripts/node_modules is missing: cannot run the real validator")
+    def test_exported_content_with_landing_validates_against_the_schema(self):
+        self.run_export()
+        proc = subprocess.run(
+            ["node", str(SCRIPTS / "validate-content.mjs"),
+             "--content", str(self.site / "src/content/resume.json"),
+             "--schema", str(REPO / "site/src/content/resume.schema.json"),
+             "--public", str(self.site / "public")],
+            capture_output=True, text=True, cwd=str(REPO))
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()
