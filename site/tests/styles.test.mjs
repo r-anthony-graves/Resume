@@ -1,6 +1,7 @@
 import { test, before } from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { buildWithSettings, makePublicDir, allPages, readPage, pageCss, TINY_PDF } from './helpers.mjs';
+import { buildSite, writeFixture, buildWithSettings, makePublicDir, allPages, readPage, pageCss, TINY_PDF } from './helpers.mjs';
 
 const count = (html, re) => (html.match(re) || []).length;
 const pub = () => makePublicDir({ 'certifications/fixture-cert.pdf': TINY_PDF });
@@ -53,5 +54,64 @@ test('board: its CSS loads on /resume/ only', () => {
   for (const p of allPages(boardOut)) {
     if (p === 'resume/') continue;
     assert.doesNotMatch(pageCss(boardOut, readPage(boardOut, p || '/')), /\.rs-board|\.resume-style/, p);
+  }
+});
+
+// ---- Workspace ----
+let ws, wsOut, wsHidden, wsEmpty, wsHostile;
+before(() => {
+  wsOut = build('full', { resume_style: 'workspace' });
+  ws = readPage(wsOut, 'resume/');
+  wsHidden = readPage(build('full', { resume_style: 'workspace', sections: { projects: false } }), 'resume/');
+  wsEmpty = readPage(build('empty', { resume_style: 'workspace' }), 'resume/');
+  const hostile = JSON.parse(readFileSync('tests/fixtures/full.fixture.json', 'utf8'));
+  hostile.settings = { resume_style: 'workspace' };
+  hostile.personal_info.headline = 'Tester <script>alert("x")</script> & "co"';
+  hostile.work_experience[0].description = '<img src=x onerror=alert(1)>\nplain';
+  wsHostile = readPage(buildSite(writeFixture(hostile), pub()), 'resume/');
+});
+
+test('workspace: signature markup, the profile as a highlighted JSON response', () => {
+  assert.match(ws, /<div class="resume-style rs-workspace">/);
+  assert.doesNotMatch(ws, /rs-board|rs-profile|class="page-head"/);
+  assert.match(ws, /<p class="folder">▾ test-person<\/p>/);
+  assert.match(ws, /<div class="url"><b>GET<\/b><span>\/api\/profile<\/span><\/div>/);
+  assert.match(ws, /<pre class="json">\{\s*<span class="k">&quot;name&quot;<\/span>: <span class="s">&quot;Test Person&quot;<\/span>/);
+  assert.match(ws, /<span class="k">&quot;role&quot;<\/span>: <span class="s">&quot;Tester&quot;<\/span>/);
+  assert.match(ws, /<h1>Tester<\/h1><p>Testville, CA<\/p>/);
+});
+
+test('workspace: certifications as tests, experience as records', () => {
+  assert.match(ws, /<span class="ok">1 passed<\/span> · 1 in progress/);
+  assert.equal(count(ws, /<span class="p">PASS<\/span>/g), 1);
+  assert.equal(count(ws, /<span class="p w">RUNNING<\/span>/g), 1);
+  assert.match(ws, /Example Org · Mar 2022 · <a href="https:\/\/example\.com\/verify\/1" target="_blank" rel="noopener">verify<\/a>/);
+  assert.match(ws, /<span class="ok">200 OK<\/span> · 3 records/);
+  assert.equal(count(ws, /<details class="row"/g), 3);
+  assert.equal(count(ws, /<details class="row" open>/g), 1);
+  assert.match(ws, /<summary><span class="yr">2022–now<\/span><b>Analyst<\/b><span class="org">Current Co<\/span><\/summary>/);
+});
+
+test('workspace: the projects link follows its switch; empty data hides the panes', () => {
+  assert.match(ws, /<a href="\/resume\/projects\/"><span class="m get">GET<\/span>\/projects<\/a>/);
+  assert.doesNotMatch(wsHidden, /href="\/resume\/(projects|showcase)\//);
+  assert.match(wsEmpty, /<div class="resume-style rs-workspace">/);
+  assert.doesNotMatch(wsEmpty, /id="tests"|id="experience"|PASS|RUNNING/);
+});
+
+test('workspace: résumé text is escaped everywhere, including the highlighted JSON panel', () => {
+  const body = wsHostile.slice(wsHostile.indexOf('class="resume-style'));
+  assert.doesNotMatch(body, /<script>|<img src=x/);
+  assert.match(body, /<h1>Tester &lt;script&gt;alert\(&quot;x&quot;\)&lt;\/script&gt; &amp; &quot;co&quot;<\/h1>/);
+  const pre = body.slice(body.indexOf('<pre class="json">'), body.indexOf('</pre>'));
+  assert.match(pre, /<span class="k">&quot;role&quot;<\/span>: <span class="s">&quot;Tester &lt;script&gt;alert\(/);
+  assert.doesNotMatch(pre, /<script|<img/);
+  assert.match(wsHostile, /&lt;img src=x onerror=alert\(1\)&gt;/);
+});
+
+test('workspace: its CSS loads on /resume/ only', () => {
+  assert.match(pageCss(wsOut, ws), /\.rs-workspace/);
+  for (const p of allPages(wsOut)) {
+    if (p !== 'resume/') assert.doesNotMatch(pageCss(wsOut, readPage(wsOut, p || '/')), /\.rs-workspace|\.resume-style/, p);
   }
 });

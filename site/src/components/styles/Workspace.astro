@@ -1,0 +1,53 @@
+---
+// Workspace style: an API-client workspace (profile as a JSON response, certifications as passing tests).
+import '../../styles/resume-styles/common.css';
+import '../../styles/resume-styles/workspace.css';
+import { truncateWords, years, monYear, highlightJson } from '../../lib/style-data.mjs';
+import { splitLines } from '../../lib/resume';
+const { data: d } = Astro.props as { resume: any; data: any };
+---
+<div class="resume-style rs-workspace">
+<div class="app">
+    <aside class="side">
+        <p class="h">Collections</p>
+        <p class="folder">▾ {d.slug}</p>
+        <a class="on" href="#profile"><span class="m get">GET</span>/profile</a>
+        {d.certifications.length > 0 && <a href="#tests"><span class="m get">GET</span>/certifications</a>}
+        {d.jobs.length > 0 && <a href="#experience"><span class="m get">GET</span>/experience</a>}
+        {d.links.projects && <a href="/resume/projects/"><span class="m get">GET</span>/projects</a>}
+        <a href="/resume/contact/"><span class="m post">POST</span>/contact</a>
+    </aside>
+    <div class="rs-main">
+        <section class="rs-hero">
+            <img src="/images/BlackTurtleNeck.jpeg" alt={`Portrait of ${d.name}`} width="84" height="84">
+            <div>{d.headline && <h1>{d.headline}</h1>}{d.place && <p>{d.place}</p>}{d.summary && <p class="sum">{truncateWords(d.summary, 40)}</p>}</div>
+        </section>
+        <div class="req" id="profile"><div class="url"><b>GET</b><span>/api/profile</span></div><a class="send" href="/resume/contact/">Send</a></div>
+        <div class="split">
+            <section class="pane">
+                <div class="ph"><b>Body</b><span>JSON</span><span class="r2"><span class="ok">200 OK</span></span></div>
+                <pre class="json" set:html={highlightJson(d.profileJson)}></pre>
+            </section>
+            {d.certifications.length > 0 && (
+            <section class="pane" id="tests">
+                <div class="ph"><b>Test results</b><span class="r2"><span class="ok">{d.certsDone.length} passed</span>{d.certsOpen.length > 0 && ` · ${d.certsOpen.length} in progress`}</span></div>
+                {d.certsDone.map((c: any) => (
+                <div class="t"><span class="p">PASS</span><div>{c.name}<small>{[c.issuing_organization, monYear(c.completion_date)].filter(Boolean).join(' · ')}{c.credential_url && <> · <a href={c.credential_url} target="_blank" rel="noopener">verify</a></>}</small></div></div>))}
+                {d.certsOpen.map((c: any) => (
+                <div class="t"><span class="p w">RUNNING</span><div>{c.name}{c.issuing_organization && <small>{c.issuing_organization}</small>}</div></div>))}
+            </section>)}
+        </div>
+        {d.jobs.length > 0 && (
+        <section class="pane" id="experience">
+            <div class="ph"><b>GET /experience</b><span class="r2"><span class="ok">200 OK</span> · {d.jobs.length} records</span></div>
+            {d.jobs.map((j: any, i: number) => {
+                const bullets = splitLines(j.description);
+                return (
+            <details class="row" open={i === 0}>
+                <summary><span class="yr">{years(j)}</span><b>{j.position}</b><span class="org">{j.company}</span></summary>
+                {bullets.length > 0 && <ul>{bullets.map((b) => <li>{b}</li>)}</ul>}
+            </details>); })}
+        </section>)}
+    </div>
+</div>
+</div>
