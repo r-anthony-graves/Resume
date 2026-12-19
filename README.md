@@ -1,137 +1,56 @@
+# Résumé site
 
-# ResumeProject
+A static résumé site built with [Astro](https://astro.build). It builds to plain HTML plus a
+`resume.pdf`, with no database and no server-side code on the page itself.
 
-A Django-based **portfolio and project showcase application**.  
-This project lets you present your résumé, work experience, education, skills, and achievements, while also providing a way to showcase coding or academic projects with file uploads, execution logs, and optional API endpoints.
+## Where the content lives
 
----
+- `site/src/content/resume.json`: all résumé text and data.
+- `site/src/content/resume.schema.json`: the schema the build checks `resume.json` against.
+- `site/public/achievements/`, `site/public/certifications/`, `site/public/projects/`: files
+  (images, PDFs) the content points to.
 
-## ✨ Features
+Change content by editing `resume.json` (and adding files under `site/public/`), not the page code.
+The assistant Seven edits `resume.json` through pull requests; nothing goes live until a pull
+request is merged.
 
-### Résumé
-- Store and display personal info, education, work experience, skills, and achievements.
-- Contact form with email notifications.
+## Build and test
 
-### Projects
-- Add projects with descriptions, files, screenshots, and execution logs.
-- Upload and validate project files securely.
-- Run code samples with execution limits.
-- REST API endpoints for integration.
-
-### Admin & Utilities
-- Django admin to manage résumé content, projects, and contact messages.
-- CSRF protection for forms.
-- File validation (type, size, extension).
-- Automatic cleanup of files when models are deleted.
-- Environment-based settings with `.env` support.
-
----
-
-## 🛠️ Tech Stack
-
-- **Backend**: Django 5, Django REST Framework  
-- **Database**: SQLite (default) or PostgreSQL (via `.env`)  
-- **Frontend**: Django templates (Bootstrap-ready)  
-- **Utilities**:  
-  - `django-cleanup` (auto-delete files)  
-  - `django-cors-headers`  
-  - `django-storages`  
-  - `django-mptt` (tree models)  
-  - `python-magic` (file type validation)  
-  - `whitenoise` (static file serving)  
-  - `redis` (optional caching)  
-  - `djangorestframework-simplejwt` (JWT auth)  
-
----
-
-## 🚀 Getting Started
-
-### 1. Clone the Repository
-```bash
-git clone https://github.com/yourusername/ResumeProject.git
-cd ResumeProject
-```
-
-### 2. Create a Virtual Environment
-```bash
-python -m venv .venv
-
-# Activate
-# Windows (PowerShell)
-.venv\Scripts\activate
-# Linux / Mac
-source .venv/bin/activate
-```
-
-### 3. Install Dependencies
-```bash
-pip install -r requirements.txt
-```
-
-### 4. Configure Environment Variables
-Create a `.env` file in the project root:
-
-```env
-SECRET_KEY=your-secret-key
-DEBUG=True
-ALLOWED_HOSTS=127.0.0.1,localhost
-
-EMAIL_HOST=smtp.example.com
-EMAIL_PORT=587
-EMAIL_HOST_USER=your-email@example.com
-EMAIL_HOST_PASSWORD=your-password
-EMAIL_USE_TLS=True
-```
-
-### 5. Apply Database Migrations
-```bash
-python manage.py migrate
-```
-
-### 6. Create a Superuser
-```bash
-python manage.py createsuperuser
-```
-
-### 7. Run the Development Server
-```bash
-python manage.py runserver 8080
-```
-
-Visit the site at: [http://127.0.0.1:8080/](http://127.0.0.1:8080/)
-
----
-
-## 📂 Project Structure
+Needs Node 20.12 or newer.
 
 ```
-ResumeProject/
-│── manage.py
-│── requirements.txt
-│── .env.example
-│
-├── ResumeProject/      # Main project settings
-├── resume/             # Résumé app (models, views, templates)
-├── projects/           # Projects app (models, execution utils, APIs)
-└── templates/          # Global templates
+cd scripts && PUPPETEER_SKIP_DOWNLOAD=1 npm ci
+cd ../site && npm ci
+npm run build      # validates content, builds site/dist, writes dist/resume.pdf
+npm test
 ```
 
----
+The PDF step needs a Chrome, Chromium or Edge binary: set `PUPPETEER_EXECUTABLE_PATH` to it
+before `npm run build`. Tests for the helper scripts: `cd scripts && npm test`.
 
-## 📬 Contact
+## Contact service
 
-For setup or customization help, use the contact form once the app is running,  
-or reach out via [LinkedIn](https://linkedin.com/) / [GitHub](https://github.com/).
+The contact form is handled by a small separate Node service in `contact-service/`.
+See `contact-service/README.md` for settings and how to run it. Its secrets live in
+`contact-service/.env`, which is never committed (`contact-service/.env.example` shows the names).
 
----
+## Publishing
 
-## ✅ Future Enhancements
+The server builds from GitHub every 5 minutes with `scripts/publish.mjs` and only switches the
+live site to a build that succeeded. See `scripts/README.md`.
 
-- Add project tags and categories.
-- Multi-user (multi-resume) support.
-- Cloud storage integration (AWS S3, GCP).
-- React/Vue frontend option.
-- Deployment guides (Docker, Heroku).
-- Project screenshots in portfolio display.
+## Repository layout
 
----
+| Path | Purpose |
+| --- | --- |
+| `site/` | the Astro site, content and its tests |
+| `scripts/` | build, validate and publish helpers, plus one-time migration tools |
+| `contact-service/` | contact form backend |
+| `Documents/` | supporting documents |
+
+## History
+
+This site replaced an earlier Django application. The Django code and templates are still in
+git history: check out commit `8a4ebf2`
+(the parent of the removal commit) to see the old version. `scripts/export_from_django.py` and
+`scripts/verify_migration.py` are the tools used for that migration.

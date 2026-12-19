@@ -13,8 +13,8 @@ __pycache__/
 .venv/
 venv/
 
-# Django
-/staticfiles/
+# Old Django data (kept out of the repo on purpose)
+db.sqlite3
 /media/
 
 # Node
