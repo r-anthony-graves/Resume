@@ -39,8 +39,368 @@
       }
     ]
   },
-  "personal_info": { "first_name": "Test", "last_name": "Person", "headline": "Tester",
-    "email": "test@example.com", "phone": "(555) 010-0000", "city": "Testville", "state": "CA", "summary": "Fixture summary." },
-  "education": [], "work_experience": [], "skills": [], "projects": [],
-  "achievements": [], "certifications": [], "code_samples": [], "project_frameworks": [], "project_demos": []
+  "personal_info": {
+    "first_name": "Ray",
+    "last_name": "A Graves",
+    "headline": "Business Analyst | Application Developer",
+    "email": "r_anthony@raygraves.com",
+    "phone": "5625134170",
+    "address1": "2111 W Williams St",
+    "address2": "APT 235",
+    "city": "Long Beach",
+    "state": "CA",
+    "zip_code": "90810",
+    "linkedin": "",
+    "github": "",
+    "portfolio": "",
+    "summary": "Experienced Software Developer and Technical Support Specialist with 15+ years implementing business solutions. Proficient in multiple languages (VBA, Java, Python, C#), web technologies, and databases (SQL Server, MySQL, SQLite, PostgreSQL). Specializes in translating business needs into technical solutions. B.S. in Information Technology, pursuing an M.S. in Information Technology with an AWS Cloud Technologies specialization. Certified in Data Analytics, with Back-End Development certification in progress. Proven track record in systems implementation across multiple sectors."
+  },
+  "education": [
+    {
+      "id": "c23db0aae2124bd783656fb86d7c0eb1",
+      "institution": "Purdue Global University",
+      "degree": "Bachelor of Science in Information Technology",
+      "field_of_study": "Programming and Software Development",
+      "start_date": null,
+      "end_date": "2024-11-26",
+      "gpa": null,
+      "description": ""
+    }
+  ],
+  "work_experience": [
+    {
+      "id": "81c9fc6b722648fba3b5280918a46a4b",
+      "company": "Dynamic Investment (formerly AJF Investments)",
+      "position": "As-Needed Technical Support",
+      "city": "Los Angeles",
+      "state": "CA",
+      "start_date": "2000-01-01",
+      "end_date": "2017-01-01",
+      "description": "Developed and deployed web-based applications using ASP and Visual Basic, modernizing manual processes and improving operational efficiency.\nManaged network infrastructure and provided comprehensive technical support for staff and tenants while maintaining system uptime.\nCreated and maintained standardized IT documentation, procedures, and support protocols for system maintenance and troubleshooting.\nImplemented security measures and backup systems while providing on-call technical support for hardware and software issues."
+    },
+    {
+      "id": "9a28ec39d8d446f2b7e92bb2fbf09c4e",
+      "company": "Self-Employed",
+      "position": "Web Developer",
+      "city": "Waverly",
+      "state": "IA",
+      "start_date": "2009-01-01",
+      "end_date": "2010-01-01",
+      "description": "Designed and developed custom websites for various clients.\nManaged all project lifecycle phases from requirements gathering to deployment.\nDelivered post-launch support and created a content management system (CMS) for clients."
+    },
+    {
+      "id": "a3eb8433ec7e4c0589f2af0221cf47c0",
+      "company": "Iowa Department of Public Health",
+      "position": "Home Health Care Provider",
+      "city": "Des Moines",
+      "state": "IA",
+      "start_date": "2008-01-01",
+      "end_date": "2009-01-01",
+      "description": "Provided full-time care for an elderly family member, including personal care and medication management.\nCoordinated with healthcare professionals and developed a personalized care plan."
+    },
+    {
+      "id": "ace2c769cef84fc48db01503d3b060cc",
+      "company": "Robert Half Technology",
+      "position": "Consultant (Kaiser Permanente)",
+      "city": "Menlo Park",
+      "state": "CA",
+      "start_date": "2007-02-01",
+      "end_date": "2007-11-01",
+      "description": "Developed automation tools using VBA in Excel for financial reporting.\nProvided user training and collaborated with finance teams to align technical solutions with business needs."
+    },
+    {
+      "id": "bb04d9a7c6544a16bc42de1da6e3030e",
+      "company": "Robert Half Technology",
+      "position": "Consultant (MRM Worldwide)",
+      "city": "Menlo Park",
+      "state": "CA",
+      "start_date": "2006-02-01",
+      "end_date": "2006-11-01",
+      "description": "Supported web development by maintaining and updating the internal site.\nResolved urgent technical issues and maintained platform efficiency."
+    },
+    {
+      "id": "3d25d01d9d7049e99177d2d8df8b1a4b",
+      "company": "Safe Refuge (formerly S.A.F. Inc.)",
+      "position": "MS Access Developer",
+      "city": "Long Beach",
+      "state": "CA",
+      "start_date": "2005-04-01",
+      "end_date": "2006-01-01",
+      "description": "Assisted in the development of a portal application to improve internal data management.\nProvided ongoing maintenance and system updates."
+    },
+    {
+      "id": "48653dff6eef44559f551c2979595b9e",
+      "company": "PMI Delta Dental",
+      "position": "Developer Analyst",
+      "city": "Alpharetta",
+      "state": "GA",
+      "start_date": "2004-05-01",
+      "end_date": "2004-09-01",
+      "description": "Mastered insurance provider credentialing operations, successfully translating complex business rules into comprehensive technical requirements.\nDeveloped initial framework for an automated verification system designed to consolidate multiple manual processes."
+    },
+    {
+      "id": "844902ad48344c0299e19fd119ecf608",
+      "company": "County of Riverside",
+      "position": "Senior Developer Analyst",
+      "city": "Riverside",
+      "state": "CA",
+      "start_date": "1999-10-01",
+      "end_date": "2003-06-01",
+      "description": "Designed and implemented an automated supply order routing system using Access/VBA that streamlined departmental procurement processes.\nBuilt a Java-based vendor reporting system that automated data compilation and report generation.\nDeveloped integrated Microsoft Access databases with custom front-end interfaces to improve data management efficiency."
+    },
+    {
+      "id": "db84949283984e72865abc399869d9da",
+      "company": "Maxim Consulting",
+      "position": "Consultant",
+      "city": "",
+      "state": "",
+      "start_date": "1999-03-01",
+      "end_date": "1999-10-01",
+      "description": "Supported development of custom desktop applications and Access databases.\nLearned to analyze and document business processes for software requirements."
+    },
+    {
+      "id": "1752dfcc087e425ea63c5013a9b537f9",
+      "company": "City of Long Beach",
+      "position": "Database Administrator (DBA)",
+      "city": "Long Beach",
+      "state": "CA",
+      "start_date": "1996-02-01",
+      "end_date": "1999-03-01",
+      "description": "Developed and implemented a database application using Access/VBA to generate business mailing lists and track survey responses.\nCreated custom reports to analyze business community feedback from returned surveys.\nBuilt user-friendly interface for staff to manage survey distribution and response data."
+    },
+    {
+      "id": "30aa84a8c028409db152046d9e816d05",
+      "company": "Safe Refuge (formerly S.A.F. Inc.)",
+      "position": "MS Access Developer",
+      "city": "Long Beach",
+      "state": "CA",
+      "start_date": "1995-11-01",
+      "end_date": "1999-01-01",
+      "description": "Assisted in the development of a portal application to improve internal data management.\nProvided ongoing maintenance and system updates."
+    }
+  ],
+  "skills": [
+    {
+      "id": "0100c294c75c4df296349518416a04e8",
+      "name": "Business Process Analysis",
+      "level": "advanced"
+    },
+    {
+      "id": "651bc16241db4a18b2aa44eec66f890b",
+      "name": "C#",
+      "level": "advanced"
+    },
+    {
+      "id": "7b670e6c529148fbb7f25b26f9b1671f",
+      "name": "CSS",
+      "level": "advanced"
+    },
+    {
+      "id": "1fea09481c564e7eae95a69879064186",
+      "name": "HTML",
+      "level": "advanced"
+    },
+    {
+      "id": "78359169be204b38813e786a010020bf",
+      "name": "Java",
+      "level": "advanced"
+    },
+    {
+      "id": "f59132b2571d4097920100320e60dd06",
+      "name": "MySQL",
+      "level": "advanced"
+    },
+    {
+      "id": "f07185a3ae2c491fa240833c6e8b9143",
+      "name": "Office VBA",
+      "level": "advanced"
+    },
+    {
+      "id": "01e154b624214816bdef20d3cf5b1829",
+      "name": "PostgreSQL",
+      "level": "advanced"
+    },
+    {
+      "id": "f6b0f277b9b746b3bdb2143a259ee444",
+      "name": "Project Documentation & Analysis",
+      "level": "advanced"
+    },
+    {
+      "id": "6835d3cc94ed41ca8467c557d6ea0d37",
+      "name": "Python",
+      "level": "advanced"
+    },
+    {
+      "id": "d82aab3c519748cdbf3c3a01feb02f7c",
+      "name": "SQL Server",
+      "level": "advanced"
+    },
+    {
+      "id": "d7d924cba8724d77affa7cb10edb2c37",
+      "name": "SQLite",
+      "level": "advanced"
+    },
+    {
+      "id": "a40b7c5b91c64b64803146f77dc7e5ce",
+      "name": "System Implementation & Documentation",
+      "level": "advanced"
+    },
+    {
+      "id": "1d382c3338ba49d29321a872d9cdd49e",
+      "name": "Visual Basic",
+      "level": "advanced"
+    }
+  ],
+  "projects": [
+    {
+      "id": "a1f0b7542de749d0b03f8df45553b3ba",
+      "title": "orangehrm-qa-project",
+      "description": "",
+      "technologies": [
+        "6835d3cc94ed41ca8467c557d6ea0d37"
+      ],
+      "project_url": "",
+      "github_url": "https://github.com/r-anthony-graves/orangehrm-qa-project",
+      "image": null,
+      "start_date": "2026-06-23",
+      "end_date": null
+    },
+    {
+      "id": "b360c8fd2c8645dcbac94e9c72425311",
+      "title": "Resume",
+      "description": "",
+      "technologies": [
+        "6835d3cc94ed41ca8467c557d6ea0d37"
+      ],
+      "project_url": "",
+      "github_url": "https://github.com/r-anthony-graves/Resume",
+      "image": null,
+      "start_date": "2025-09-17",
+      "end_date": null
+    }
+  ],
+  "achievements": [
+    {
+      "id": "711e3ce63c5d4c3294da5842a7b61f86",
+      "title": "Bachelor of Science in Information Technology",
+      "description": "Purdue University Global. Concentration in Programming and Software Development. Diploma granted with all honors, privileges, and responsibilities appertaining thereto.",
+      "date_achieved": "2024-11-26",
+      "file": null
+    },
+    {
+      "id": "d4ecb2f0955d470fbf6fa4fcf94bb332",
+      "title": "Analyze Data To Answer Questions",
+      "description": "Google Cert",
+      "date_achieved": "2024-10-28",
+      "file": "AnalyzeDataToAnswerQuestions.png"
+    },
+    {
+      "id": "2daf2acf1ed748318532c4f87ad4df5d",
+      "title": "Data Data Everywhere",
+      "description": "Google Cert",
+      "date_achieved": "2024-10-28",
+      "file": "DataDataEverywhere.png"
+    },
+    {
+      "id": "4708a89a5dc24287953b12f056c98610",
+      "title": "Getting Started with Spring Boot",
+      "description": "",
+      "date_achieved": "2024-10-28",
+      "file": "certificate-of-completion-for-getting-started-with-spring-boot.png"
+    },
+    {
+      "id": "90ac9895b81240e981294013b939dac9",
+      "title": "Prepare Data For Explrations",
+      "description": "Google Cert",
+      "date_achieved": "2024-10-28",
+      "file": "PrepareDataForExplrations.png"
+    },
+    {
+      "id": "b354608d12954caba0182db75d4cd097",
+      "title": "Process Date From Dirty to Clean",
+      "description": "Goggle cert",
+      "date_achieved": "2024-10-28",
+      "file": "ProcessDateFromDirty_to_clean.png"
+    },
+    {
+      "id": "4ecfdba07c5a4f6484995507e2367ce2",
+      "title": "R Programming",
+      "description": "R Programming",
+      "date_achieved": "2024-10-28",
+      "file": "DataAnalyst_RProgramming.png"
+    },
+    {
+      "id": "fe4f66720a0e4468abeb5cebfa1d8b1a",
+      "title": "Share Data Through Visualization",
+      "description": "Google Cert",
+      "date_achieved": "2024-10-28",
+      "file": "ShareDataThroughVisualization.png"
+    },
+    {
+      "id": "b8ad652c027f4cc582e9ef96f0ea87e5",
+      "title": "Ask Questons To Make Decisions",
+      "description": "Google 2",
+      "date_achieved": null,
+      "file": "AskQuestonsToMakeDecisions.png"
+    }
+  ],
+  "certifications": [
+    {
+      "id": "0fa27f20c26e4a2089dc424b19f671b9",
+      "name": "Mastering Test Management and Tools",
+      "issuing_organization": "Board Infinity (Coursera)",
+      "completion_date": "2026-05-28",
+      "credential_url": "https://coursera.org/verify/SNUS6QAAWNRH",
+      "description": "Course within the Software Testing Fundamentals for ISTQB Exams Prep specialization.",
+      "certificate_file": null
+    },
+    {
+      "id": "6f74e5b805a0446693afcbbf6cc23569",
+      "name": "Software Testing Fundamentals for ISTQB Exams Prep",
+      "issuing_organization": "Board Infinity / Coursera Specialization",
+      "completion_date": "2026-05-28",
+      "credential_url": "https://coursera.org/verify/specialization/FZ55RMBWLMK4",
+      "description": "Specialization (3 courses): Fundamentals of Static Testing, Essential Testing Techniques in Software Development, Mastering Test Management and Tools.",
+      "certificate_file": null
+    },
+    {
+      "id": "94ce02db047c4d539460ac6b5301cb63",
+      "name": "Fundamentals of Static Testing",
+      "issuing_organization": "Board Infinity (Coursera)",
+      "completion_date": "2026-05-04",
+      "credential_url": "https://coursera.org/verify/AAZ93I28STWW",
+      "description": "Course within the Software Testing Fundamentals for ISTQB Exams Prep specialization.",
+      "certificate_file": null
+    },
+    {
+      "id": "cb5cfc615fdb43769d72cfdb4bcf1877",
+      "name": "Introduction to Enterprise Computing",
+      "issuing_organization": "IBM (Coursera)",
+      "completion_date": "2026-01-13",
+      "credential_url": "https://coursera.org/verify/L2OQTX6CJE45",
+      "description": "",
+      "certificate_file": null
+    },
+    {
+      "id": "4bf4d2a22fcd4fb1ab3d20b32faa44a5",
+      "name": "Google Data Analytics",
+      "issuing_organization": "Google (Coursera Professional Certificate)",
+      "completion_date": "2024-10-22",
+      "credential_url": "https://coursera.org/verify/professional-cert/FV5IC4BJ1U7T",
+      "description": "Professional Certificate (8 courses): tools and platforms including spreadsheets, SQL, Tableau, and R.",
+      "certificate_file": null
+    },
+    {
+      "id": "39ade45d063b4b689496bf21beb9ebea",
+      "name": "Microsoft Back-End Developer Professional Certificate",
+      "issuing_organization": "Microsoft",
+      "completion_date": null,
+      "credential_url": "",
+      "description": "In progress (4 of 8 modules completed). Completed modules: Information Systems Development Foundations, Programming Language Implementation, Enterprise Systems Architecture, .NET Systems Integration.",
+      "certificate_file": null
+    }
+  ],
+  "code_samples": [],
+  "project_frameworks": [],
+  "project_demos": []
 }
