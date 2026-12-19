@@ -2,7 +2,10 @@
 import Header from '../components/Header.astro';
 import '../styles/site.css';
 import { getResume } from '../lib/resume';
-const p = getResume().personal_info;
+import { siteSettings } from '../lib/settings.mjs';
+const resume = getResume();
+const p = resume.personal_info;
+const { showPdfLink } = siteSettings(resume);
 const name = `${p.first_name} ${p.last_name}`;
 const { title = `${name} — ${p.headline}`, active = '' } = Astro.props;
 const year = new Date().getFullYear();
@@ -34,8 +37,7 @@ const profiles = [['GitHub', p.github], ['LinkedIn', p.linkedin]].filter(([, url
         <span>
           <a href={`mailto:${p.email}`}>Email</a> ·
           {profiles.map(([label, url]) => <><a href={url} target="_blank" rel="noopener">{label}</a> · </>)}
-          <a href="/resume/contact/">Contact</a> ·
-          <a href="/resume.pdf" download>Download PDF</a>
+          <a href="/resume/contact/">Contact</a>{showPdfLink && <> · <a href="/resume.pdf" download>Download PDF</a></>}
         </span>
       </div>
     </footer>

@@ -1,0 +1,81 @@
+---
+// The contact form and its script. Rendered only when settings.contact_form is not false.
+import states from '../content/states.json';
+const { email } = Astro.props as { email: string };
+---
+<form id="contactForm" method="post" action="/api/contact" class="card">
+    <noscript>
+        <div class="alert alert-error" role="alert">
+            The message form needs JavaScript. Please email me directly at <a href={`mailto:${email}`}>{email}</a>.
+        </div>
+    </noscript>
+
+    <div id="contactStatus" role="status" aria-live="polite"></div>
+
+    <div class="form-grid">
+        <div class="field">
+            <label for="id_first_name">First name</label>
+            <input type="text" name="first_name" id="id_first_name" required maxlength="100" autocomplete="given-name">
+        </div>
+        <div class="field">
+            <label for="id_last_name">Last name</label>
+            <input type="text" name="last_name" id="id_last_name" required maxlength="100" autocomplete="family-name">
+        </div>
+        <div class="field">
+            <label for="id_email">Email</label>
+            <input type="email" name="email" id="id_email" required autocomplete="email">
+        </div>
+        <div class="field">
+            <label for="id_phone">Phone <span class="optional">(optional)</span></label>
+            <input type="tel" name="phone" id="id_phone" autocomplete="tel" placeholder="(555) 555-5555">
+        </div>
+        <div class="field">
+            <label for="id_title">Job title <span class="optional">(optional)</span></label>
+            <input type="text" name="title" id="id_title" maxlength="100" autocomplete="organization-title">
+        </div>
+        <div class="field">
+            <label for="id_company">Company <span class="optional">(optional)</span></label>
+            <input type="text" name="company" id="id_company" maxlength="200" autocomplete="organization">
+        </div>
+        <div class="field">
+            <label for="id_city">City <span class="optional">(optional)</span></label>
+            <input type="text" name="city" id="id_city" maxlength="100" autocomplete="address-level2">
+        </div>
+        <div class="field">
+            <label for="id_state">State <span class="optional">(optional)</span></label>
+            <select name="state" id="id_state" class="form-control">
+                <option value="">Select State</option>
+                {states.map((s) => <option value={s.code}>{s.name}</option>)}
+            </select>
+        </div>
+        <div class="field field-wide">
+            <label for="id_subject">Subject</label>
+            <input type="text" name="subject" id="id_subject" required maxlength="200">
+        </div>
+        <div class="field field-wide">
+            <label for="id_message">Message</label>
+            <textarea name="message" id="id_message" rows="6" minlength="10" maxlength="2000" required></textarea>
+        </div>
+    </div>
+
+    <!-- Spam trap: real visitors never see or fill this; the service drops any message that has it filled in. -->
+    <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden" aria-hidden="true">
+        <label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+    </div>
+
+    <div class="form-foot">
+        <span class="meta">Fields not marked optional are required.</span>
+        <button type="submit" class="btn" id="contactSubmit">Send message</button>
+    </div>
+</form>
+
+<script>
+  import { attachContactForm } from '../lib/contact-client.mjs';
+
+  attachContactForm({
+    form: document.getElementById('contactForm'),
+    button: document.getElementById('contactSubmit'),
+    status: document.getElementById('contactStatus'),
+    fetchFn: (url, init) => window.fetch(url, init),
+  });
+</script>
