@@ -32,8 +32,8 @@ ROLE = getattr(settings, 'RESUME_ROLE', 'QA Engineer · Business Analyst')
 
 
 def default_style():
-    style = getattr(settings, 'RESUME_DEFAULT_STYLE', 'classic')
-    return style if style in STYLES else 'classic'
+    style = getattr(settings, 'RESUME_DEFAULT_STYLE', 'profile')
+    return style if style in STYLES else 'profile'
 
 
 def current_style(request):

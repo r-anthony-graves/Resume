@@ -24,8 +24,12 @@ class ResumeStyleTests(TestCase):
                                      issuing_organization='Board', completion_date=date(2026, 5, 1))
         Certification.objects.create(personal_info=info, name='Back-End', issuing_organization='MS')
 
-    def test_default_is_classic(self):
+    def test_default_is_profile(self):
         response = self.client.get(reverse('resume:home'))
+        self.assertTemplateUsed(response, 'styles/profile.html')
+
+    def test_classic_still_available(self):
+        response = self.client.get(reverse('resume:home'), {'style': 'classic'})
         self.assertTemplateUsed(response, 'resume.html')
 
     def test_each_style_renders(self):
@@ -41,7 +45,7 @@ class ResumeStyleTests(TestCase):
 
     def test_unknown_style_falls_back(self):
         response = self.client.get(reverse('resume:home'), {'style': 'nope'})
-        self.assertTemplateUsed(response, 'resume.html')
+        self.assertTemplateUsed(response, 'styles/profile.html')
 
     def test_settings_saves_choice_in_session(self):
         self.assertEqual(self.client.get(reverse('resume:settings')).status_code, 200)
@@ -51,7 +55,7 @@ class ResumeStyleTests(TestCase):
 
     def test_settings_rejects_unknown_style(self):
         self.client.post(reverse('resume:settings'), {'style': 'nope'})
-        self.assertTemplateUsed(self.client.get(reverse('resume:home')), 'resume.html')
+        self.assertTemplateUsed(self.client.get(reverse('resume:home')), 'styles/profile.html')
 
     def test_json_highlight_escapes(self):
         out = json_highlight('{"a": "<script>", "n": 3}')
