@@ -255,7 +255,7 @@
     {
       "id": "a1f0b7542de749d0b03f8df45553b3ba",
       "title": "orangehrm-qa-project",
-      "description": "",
+      "description": "Automated browser and API tests for OrangeHRM, an open-source HR system, with the QA documents behind them. The suite of 205 tests covers all 12 OrangeHRM modules and has found ten defects. Built with Python, pytest, Playwright and Postman.",
       "technologies": [
         "6835d3cc94ed41ca8467c557d6ea0d37"
       ],
@@ -268,7 +268,7 @@
     {
       "id": "b360c8fd2c8645dcbac94e9c72425311",
       "title": "Resume",
-      "description": "",
+      "description": "The site you are reading: a static résumé and portfolio built with Astro. All of the content lives in one JSON file that the build checks against a schema, and the build produces plain HTML plus a PDF résumé.",
       "technologies": [
         "6835d3cc94ed41ca8467c557d6ea0d37"
       ],
