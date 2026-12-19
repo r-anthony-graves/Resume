@@ -14,7 +14,14 @@ export interface Landing {
   journey_title?: string;
   journey?: { title: string; body: string; tag: string }[];
 }
+export interface Settings {
+  resume_style?: 'classic' | 'board' | 'workspace' | 'profile';
+  contact_form?: boolean;
+  show_pdf_link?: boolean;
+  sections?: Partial<Record<'education' | 'experience' | 'skills' | 'achievements' | 'projects', boolean>>;
+}
 export interface Resume {
+  settings?: Settings;
   landing?: Landing;
   personal_info: Record<string, string>;
   education: any[]; work_experience: any[]; skills: any[]; projects: any[];

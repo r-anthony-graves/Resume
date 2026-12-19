@@ -43,6 +43,26 @@
         }
       }
     },
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "resume_style": { "enum": ["classic", "board", "workspace", "profile"] },
+        "contact_form": { "type": "boolean" },
+        "show_pdf_link": { "type": "boolean" },
+        "sections": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "education": { "type": "boolean" },
+            "experience": { "type": "boolean" },
+            "skills": { "type": "boolean" },
+            "achievements": { "type": "boolean" },
+            "projects": { "type": "boolean" }
+          }
+        }
+      }
+    },
     "personal_info": {
       "type": "object",
       "additionalProperties": false,

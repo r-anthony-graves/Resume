@@ -307,3 +307,26 @@ test('landing text over its length limit is refused', () => {
   }
   assert.deepEqual(validateContent(fixture(withLanding({ lede: 'x'.repeat(400) }))), []);
 });
+
+test('a full settings block is valid, and so is an empty one', () => {
+  assert.deepEqual(validateContent(fixture((d) => { d.settings = { resume_style: 'profile', contact_form: false,
+    show_pdf_link: false, sections: { education: false, experience: true, skills: false, achievements: true, projects: false } }; })), []);
+  assert.deepEqual(validateContent(fixture((d) => { d.settings = {}; })), []);
+});
+
+test('settings refuses an unknown style, wrong types and unknown keys', () => {
+  const bad = [
+    { resume_style: 'neon' },
+    { resume_style: 'Board' },
+    { contact_form: 'yes' },
+    { show_pdf_link: 1 },
+    { sections: { skills: 'off' } },
+    { sections: { blog: false } },
+    { theme: 'dark' },
+  ];
+  for (const settings of bad) {
+    const errors = validateContent(fixture((d) => { d.settings = settings; }));
+    assert.ok(errors.length > 0 && errors.some((e) => e.startsWith('/settings')), JSON.stringify(settings));
+  }
+  assert.ok(validateContent(fixture((d) => { d.settings = []; })).length > 0);
+});

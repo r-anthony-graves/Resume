@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, readdirSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -56,4 +56,48 @@ export function buildSite(fixturePath, publicDir) {
 export function readPage(outDir, path) {
   const file = path.endsWith('/') ? path + 'index.html' : path;
   return readFileSync(join(outDir, file), 'utf8');
+}
+
+// Writes a made-up content object to a temp file and returns its path.
+export function writeFixture(obj) {
+  const dir = tempDir('site-fixture-');
+  const path = join(dir, 'resume.json');
+  writeFileSync(path, JSON.stringify(obj, null, 2));
+  return path;
+}
+
+// Builds from a fixture with its settings block replaced (undefined removes it).
+export function buildWithSettings(fixturePath, settings, publicDir) {
+  const data = JSON.parse(readFileSync(resolve(fixturePath), 'utf8'));
+  if (settings === undefined) delete data.settings; else data.settings = settings;
+  return buildSite(writeFixture(data), publicDir);
+}
+
+// Every built page as a site path ('' for the home page, 'resume/education/' ...), sorted.
+export function allPages(outDir) {
+  const found = [];
+  const walk = (dir, rel) => {
+    for (const name of readdirSync(dir)) {
+      const full = join(dir, name);
+      if (statSync(full).isDirectory()) walk(full, rel + name + '/');
+      else if (name === 'index.html') found.push(rel);
+    }
+  };
+  walk(outDir, '');
+  return found.sort();
+}
+
+// The <body> with things that legitimately differ between builds removed: hashed asset names,
+// Astro's scoped-style ids, script tags (their place moves with directRenderScript), the year,
+// and whitespace between tags.
+export function normalizeBody(html) {
+  const body = html.match(/<body[^>]*>([\s\S]*)<\/body>/)[1];
+  return body
+    .replace(/<script\b[\s\S]*?<\/script>/g, '')
+    .replace(/\/_astro\/[A-Za-z0-9_.@-]+/g, '/_astro/X')
+    .replace(/ data-astro-cid-[a-z0-9]+(="")?/g, '')
+    .replace(/© \d{4}/g, '© YEAR')
+    .replace(/\s+/g, ' ')
+    .replace(/> </g, '><')
+    .trim();
 }
