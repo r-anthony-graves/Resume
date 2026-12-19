@@ -1,7 +1,12 @@
 ---
-import Layout from '../../layouts/Layout.astro';
-import ResumeSubnav from '../../components/ResumeSubnav.astro';
-import { getResume } from '../../lib/resume';
+import { gatePaths } from '../../../lib/settings.mjs';
+import { getResume as readResumeForPaths } from '../../../lib/resume';
+export function getStaticPaths() {
+  return gatePaths(readResumeForPaths(), 'skills');
+}
+import Layout from '../../../layouts/Layout.astro';
+import ResumeSubnav from '../../../components/ResumeSubnav.astro';
+import { getResume } from '../../../lib/resume';
 const { personal_info: p, skills } = getResume();
 // Same fixed order as views.skills_detail; within a level the export's order is kept.
 const levels = ['expert', 'advanced', 'intermediate', 'beginner'];

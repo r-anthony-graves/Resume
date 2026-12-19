@@ -1,4 +1,9 @@
 ---
+import { gatePaths } from '../../../lib/settings.mjs';
+import { getResume as readResumeForPaths } from '../../../lib/resume';
+export function getStaticPaths() {
+  return gatePaths(readResumeForPaths(), 'projects');
+}
 import Layout from '../../../layouts/Layout.astro';
 import ProjectCards from '../../../components/ProjectCards.astro';
 import { getResume } from '../../../lib/resume';

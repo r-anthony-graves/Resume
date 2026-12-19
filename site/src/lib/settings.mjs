@@ -13,3 +13,15 @@ export function siteSettings(resume) {
     sections: Object.fromEntries(SECTION_KEYS.map((k) => [k, sec[k] !== false])),
   };
 }
+
+// The pages each section switch removes (projects also removes every resume/showcase/... page).
+export const SECTION_PAGES = {
+  education: ['resume/education/'], experience: ['resume/experience/'], skills: ['resume/skills/'],
+  achievements: ['resume/achievements/'],
+  projects: ['resume/projects/', 'resume/showcase/'],
+};
+
+// getStaticPaths result for a page at the index of a rest route: built only when the section is on.
+export function gatePaths(resume, key) {
+  return siteSettings(resume).sections[key] ? [{ params: { page: undefined } }] : [];
+}

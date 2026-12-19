@@ -1,8 +1,13 @@
 ---
-import Layout from '../../layouts/Layout.astro';
-import AchievementCard from '../../components/AchievementCard.astro';
-import AchievementViewer from '../../components/AchievementViewer.astro';
-import { getResume, monthYear, linebreaksBr, publicFileUrl } from '../../lib/resume';
+import { gatePaths } from '../../../lib/settings.mjs';
+import { getResume as readResumeForPaths } from '../../../lib/resume';
+export function getStaticPaths() {
+  return gatePaths(readResumeForPaths(), 'achievements');
+}
+import Layout from '../../../layouts/Layout.astro';
+import AchievementCard from '../../../components/AchievementCard.astro';
+import AchievementViewer from '../../../components/AchievementViewer.astro';
+import { getResume, monthYear, linebreaksBr, publicFileUrl } from '../../../lib/resume';
 // The export already put these in the old order (newest first, then title).
 const { personal_info: p, achievements, certifications } = getResume();
 ---

@@ -1,10 +1,12 @@
 ---
 import Layout from '../../../../../layouts/Layout.astro';
 import { getResume } from '../../../../../lib/resume';
+import { siteSettings } from '../../../../../lib/settings.mjs';
 
 // Only projects that have code samples get a page.
 export function getStaticPaths() {
   const r = getResume();
+  if (!siteSettings(r).sections.projects) return [];
   const ids = new Set(r.code_samples.map((c) => c.project_id));
   return r.projects.filter((p) => ids.has(p.id)).map((p) => ({ params: { id: p.id } }));
 }

@@ -1,8 +1,13 @@
 ---
-import Layout from '../../layouts/Layout.astro';
-import ResumeSubnav from '../../components/ResumeSubnav.astro';
-import Dates from '../../components/Dates.astro';
-import { getResume, monthYear, publicFileUrl } from '../../lib/resume';
+import { gatePaths } from '../../../lib/settings.mjs';
+import { getResume as readResumeForPaths } from '../../../lib/resume';
+export function getStaticPaths() {
+  return gatePaths(readResumeForPaths(), 'education');
+}
+import Layout from '../../../layouts/Layout.astro';
+import ResumeSubnav from '../../../components/ResumeSubnav.astro';
+import Dates from '../../../components/Dates.astro';
+import { getResume, monthYear, publicFileUrl } from '../../../lib/resume';
 const { personal_info: p, education, certifications } = getResume();
 ---
 <Layout title={`Education — ${p.first_name} ${p.last_name}`} active="resume">

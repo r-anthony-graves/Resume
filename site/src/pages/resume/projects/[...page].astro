@@ -1,7 +1,12 @@
 ---
-import Layout from '../../layouts/Layout.astro';
-import ProjectCards from '../../components/ProjectCards.astro';
-import { getResume } from '../../lib/resume';
+import { gatePaths } from '../../../lib/settings.mjs';
+import { getResume as readResumeForPaths } from '../../../lib/resume';
+export function getStaticPaths() {
+  return gatePaths(readResumeForPaths(), 'projects');
+}
+import Layout from '../../../layouts/Layout.astro';
+import ProjectCards from '../../../components/ProjectCards.astro';
+import { getResume } from '../../../lib/resume';
 const { personal_info: p, projects: all, skills } = getResume();
 // Django: Project.objects.order_by('-start_date'). Array.sort is stable, so ties keep the export order.
 const projects = [...all].sort((a, b) => b.start_date.localeCompare(a.start_date));
