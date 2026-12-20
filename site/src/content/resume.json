@@ -1,4 +1,7 @@
 {
+  "settings": {
+    "resume_style": "profile"
+  },
   "landing": {
     "lede": "I translate business needs into working software. Over 15 years I have built and supported systems for government, healthcare, and corporate teams.",
     "highlights": [
