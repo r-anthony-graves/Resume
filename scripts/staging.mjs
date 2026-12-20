@@ -8,7 +8,7 @@
 //   node scripts/staging.mjs --serve-only    serve the last staging build again without rebuilding
 //   --port 4400 (default)   --lan  also answer other devices on the home network
 //
-// See scripts/README.md, "staging.mjs".
+// Run it from inside the repository. See scripts/README.md, "staging.mjs".
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -106,7 +106,8 @@ export function main(argv = process.argv.slice(2)) {
     console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(0, 11).join('\n'));
     return;
   }
-  const repo = resolve(fileURLToPath(new URL('..', import.meta.url)));
+  // The repository the command is run from (so a copy of this file kept elsewhere works too).
+  const repo = git(process.cwd(), ['rev-parse', '--show-toplevel']);
   const src = prepareSource(repo, opts);
   const site = join(src, 'site');
 
