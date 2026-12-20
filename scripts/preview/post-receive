@@ -1,0 +1,14 @@
+#!/bin/sh
+# Hook of /srv/resume/preview/incoming.git (installed by setup-server.sh).
+# When the `preview` branch was pushed, build it. What this prints is shown to the person pushing.
+# Always exits 0: the commit has been received either way, and the build result is in the output
+# and on the preview's status page.
+root="$(cd "$(dirname "$0")/../.." && pwd)"
+wanted=0
+while read -r _old _new ref; do
+  [ "$ref" = "refs/heads/preview" ] && wanted=1
+done
+if [ "$wanted" = "1" ]; then
+  PREVIEW_ROOT="$root" "$root/bin/build-preview.sh" || true
+fi
+exit 0
