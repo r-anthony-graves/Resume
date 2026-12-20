@@ -39,6 +39,9 @@ See `contact-service/README.md` for settings and how to run it. Its secrets live
 The server builds from GitHub every 5 minutes with `scripts/publish.mjs` and only switches the
 live site to a build that succeeded. See `scripts/README.md`.
 
+To host on IONOS web hosting instead, a GitHub Action builds and uploads the site on every push to
+`master`. See `ionos/README.md`.
+
 ## Repository layout
 
 | Path | Purpose |
@@ -47,6 +50,7 @@ live site to a build that succeeded. See `scripts/README.md`.
 | `scripts/` | build, validate and publish helpers, plus one-time migration tools |
 | `contact-service/` | contact form backend |
 | `Documents/` | supporting documents |
+| `ionos/` | IONOS web hosting deploy files (see `ionos/README.md`) |
 
 ## History
 
