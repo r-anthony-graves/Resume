@@ -94,6 +94,30 @@ schtasks /Create /SC MINUTE /MO 5 /TN "ResumePublish" /TR "node <path to repo>\s
   A manual rollback is overwritten by the next new commit.
 - `publish.log` grows by one line per run; trim it now and then.
 
+## staging.mjs: local staging server on your PC
+
+Builds the site the same way the server does (content check, Astro build, `resume.pdf`) and serves
+the built files on your own computer, so you can click through a version before it goes live. It
+does not need the Fedora server and does not change the public site or the LAN preview.
+
+Needs Node 20.12+ and Chrome or Edge (found automatically on Windows; otherwise set
+`PUPPETEER_EXECUTABLE_PATH`). From the repository root:
+
+```
+node scripts/staging.mjs                  # fetch and build origin/master, serve it
+node scripts/staging.mjs --ref my-branch  # a branch, tag or commit instead
+node scripts/staging.mjs --here           # this folder as it is, uncommitted edits included
+node scripts/staging.mjs --serve-only     # serve the last staging build again, no rebuild
+```
+
+Then open http://localhost:4400/ . Press Ctrl+C to stop. `--port <n>` picks another port, and
+`--lan` lets phones and other computers on the home network open `http://<PC's IP>:4400/`
+(Windows may ask once to allow Node through the firewall).
+
+Without `--here`, the build happens in a separate git worktree at `.git/staging-worktree`, so your
+working folder, current branch and uncommitted changes are never touched. `npm ci` runs only when a
+`package-lock.json` changed. To remove it: `git worktree remove --force .git/staging-worktree`.
+
 ## validate-content.mjs and the optional `landing` block
 
 `validate-content.mjs` checks `site/src/content/resume.json` against `site/src/content/resume.schema.json`
