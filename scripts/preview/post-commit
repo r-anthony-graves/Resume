@@ -1,0 +1,26 @@
+#!/bin/sh
+# Commit preview, PC side: after every commit, send HEAD to the server's preview repository.
+# Installed into .git/hooks by scripts/preview/install-local.sh. Self-contained on purpose: it
+# calls nothing in the working tree, so it also works on branches without scripts/preview/.
+#
+# The push runs in the background and this hook always exits 0, so a commit is never slowed
+# down or refused, whatever the state of the server. The result of the push, and of the build
+# on the server, is in .git/preview.log (overwritten by each commit).
+#
+# --force is required: the server keeps one preview for all branches, so an amended commit or a
+# commit on another branch is not a fast-forward. Only refs/heads/preview on the remote named
+# `preview` is ever written.
+
+git remote get-url preview >/dev/null 2>&1 || exit 0
+sha=$(git rev-parse --verify --quiet HEAD) || exit 0
+git_dir=$(git rev-parse --git-dir 2>/dev/null) || exit 0
+log="$git_dir/preview.log"
+
+printf 'push %s %s\n' "$sha" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >"$log" 2>/dev/null || exit 0
+
+# BatchMode: never wait for a password or a host-key answer nobody can give.
+# All three standard streams are redirected so that `git commit` does not wait for the push.
+GIT_SSH_COMMAND='ssh -o BatchMode=yes -o ConnectTimeout=10' \
+  git push --force preview "$sha:refs/heads/preview" </dev/null >>"$log" 2>&1 &
+
+exit 0
