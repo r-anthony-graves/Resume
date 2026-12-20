@@ -52,7 +52,7 @@ test('board: empty data hides its blocks', () => {
 test('board: its CSS loads on /resume/ and the style pages only', () => {
   assert.match(pageCss(boardOut, board), /\.rs-board/);
   for (const p of allPages(boardOut)) {
-    if (p === 'resume/' || p.startsWith('resume/styles/')) continue;
+    if (p === 'resume/' || p.startsWith('admin/styles/')) continue;
     assert.doesNotMatch(pageCss(boardOut, readPage(boardOut, p || '/')), /\.rs-board|\.resume-style/, p);
   }
 });
@@ -112,7 +112,7 @@ test('workspace: résumé text is escaped everywhere, including the highlighted 
 test('workspace: its CSS loads on /resume/ and the style pages only', () => {
   assert.match(pageCss(wsOut, ws), /\.rs-workspace/);
   for (const p of allPages(wsOut)) {
-    if (p !== 'resume/' && !p.startsWith('resume/styles/')) assert.doesNotMatch(pageCss(wsOut, readPage(wsOut, p || '/')), /\.rs-workspace|\.resume-style/, p);
+    if (p !== 'resume/' && !p.startsWith('admin/styles/')) assert.doesNotMatch(pageCss(wsOut, readPage(wsOut, p || '/')), /\.rs-workspace|\.resume-style/, p);
   }
 });
 
@@ -159,7 +159,7 @@ test('profile: "All projects" follows its switch; empty data hides pins, activit
 test('profile: its CSS loads on /resume/ and the style pages only', () => {
   assert.match(pageCss(prOut, pr), /\.rs-profile/);
   for (const p of allPages(prOut)) {
-    if (p !== 'resume/' && !p.startsWith('resume/styles/')) assert.doesNotMatch(pageCss(prOut, readPage(prOut, p || '/')), /\.rs-profile|\.resume-style/, p);
+    if (p !== 'resume/' && !p.startsWith('admin/styles/')) assert.doesNotMatch(pageCss(prOut, readPage(prOut, p || '/')), /\.rs-profile|\.resume-style/, p);
   }
 });
 
@@ -179,9 +179,9 @@ test('each style renders only its own markup, and every other page is the same i
     const out = build('full', { resume_style: style });
     const html = readPage(out, 'resume/');
     for (const [other, re] of Object.entries(SIGNATURE)) assert.equal(re.test(html), other === style, `${style} vs ${other}`);
-    // /resume/settings/ marks the site style, so it is the one other page that changes with it.
-    for (const p of allPages(out)) if (p !== 'resume/' && p !== 'resume/settings/') (bodies[p] ??= new Set()).add(normalizeBody(readPage(out, p || '/')));
-    assert.match(readPage(out, 'resume/settings/'), new RegExp(`data-style="${style}"[^>]*>(?:(?!</li>)[\\s\\S])*Site style`), style);
+    // /admin/styles/ marks the site style, so it is the one other page that changes with it.
+    for (const p of allPages(out)) if (p !== 'resume/' && p !== 'admin/styles/') (bodies[p] ??= new Set()).add(normalizeBody(readPage(out, p || '/')));
+    assert.match(readPage(out, 'admin/styles/'), new RegExp(`data-style="${style}"[^>]*>(?:(?!</li>)[\\s\\S])*Site style`), style);
   }
   for (const [p, set] of Object.entries(bodies)) assert.equal(set.size, 1, `${p} differs between styles`);
 });
