@@ -50,10 +50,10 @@ test('the settings page lists every style and only offers to change it through G
   assert.doesNotMatch(html, /localStorage/);
 });
 
-test('visitors cannot switch styles: no nav link to Settings and no browser override on /resume/', () => {
+test('every page links to Settings, but visitors cannot switch the style from the browser', () => {
   for (const p of allPages(full)) {
-    if (p === 'resume-print/') continue;
-    assert.doesNotMatch(readPage(full, p || '/'), /<nav class="site-nav"(?:(?!<\/nav>)[\s\S])*\/resume\/settings\//, p || '/');
+    if (p === 'resume-print/') continue;   // the PDF source page has no site layout
+    assert.match(readPage(full, p || '/'), /<nav class="site-nav"(?:(?!<\/nav>)[\s\S])*<a href="\/resume\/settings\/"[^>]*>Settings<\/a>/, p || '/');
   }
   const html = readPage(full, 'resume/');
   assert.doesNotMatch(html, /localStorage|location\.replace/);
