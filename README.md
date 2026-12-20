@@ -33,7 +33,7 @@ before `npm run build`. Tests for the helper scripts: `cd scripts && npm test`.
 `/admin/` is an editing page for the owner. It is static like the rest of the site: it has no
 server part and is not linked from any page. It can change:
 
-- the résumé page style (Classic, Board, Workspace, Profile) and the section, contact form and PDF switches;
+- the résumé page style (any of the eight, with previews) and the section, contact form and PDF switches;
 - everything in `resume.json`, through forms built from `resume.schema.json`;
 - the images and PDFs under `site/public/achievements/`, `certifications/` and `projects/` (upload only).
 

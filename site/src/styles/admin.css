@@ -45,23 +45,14 @@
 .admin-upload:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 .admin-styles { display: grid; grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr)); gap: .75rem; }
-.admin-style { display: grid; gap: .35rem; align-content: start; border: 2px solid var(--line); border-radius: var(--radius); padding: .75rem; cursor: pointer; background: var(--surface); }
+.admin-style { display: grid; gap: .35rem; align-content: start; border: 2px solid var(--line); border-radius: var(--radius); padding: .75rem; background: var(--surface); }
+.admin-style label { display: grid; gap: .35rem; cursor: pointer; }
 .admin-style.chosen { border-color: var(--accent); background: var(--tint); }
 .admin-style:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
 .admin-style input { position: absolute; opacity: 0; pointer-events: none; }
+.admin-style img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; border: 1px solid var(--line); border-radius: 6px; background: var(--tint); }
 .admin-style .meta { font-size: .85rem; }
-/* Small wireframes of each style: four blocks arranged the way the page is. */
-.admin-thumb { display: grid; gap: 4px; height: 5rem; padding: 6px; border-radius: 6px; background: var(--page); border: 1px solid var(--line); }
-.admin-thumb i { background: var(--muted); opacity: .45; border-radius: 3px; }
-.admin-thumb-classic { grid-template-rows: 1fr 1fr 1fr 1fr; }
-.admin-thumb-classic i:first-child { opacity: .8; }
-.admin-thumb-board { grid-template-columns: repeat(4, 1fr); }
-.admin-thumb-workspace { grid-template-columns: 1fr 2fr; grid-template-rows: 1fr 2fr; }
-.admin-thumb-workspace i:first-child { grid-row: 1 / 3; }
-.admin-thumb-workspace i:last-child { display: none; }
-.admin-thumb-profile { grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 1fr 1fr; }
-.admin-thumb-profile i:first-child { grid-row: 1 / 3; }
-.admin-thumb-profile i:nth-child(2) { grid-column: 2 / 4; }
+.admin-style a { font-size: .9rem; font-weight: 600; }
 
 @media (max-width: 760px) {
   .admin-layout { grid-template-columns: 1fr; }

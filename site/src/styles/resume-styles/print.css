@@ -1,0 +1,32 @@
+/* Print résumé style: a Letter page on screen, the page alone on paper. */
+.rs-print { --ink: #14181f; --body: #333a45; --muted: #6b7280; --accent: #1f4e79; --line: #e3e6eb; color: var(--body); font-size: 14px; }
+.rs-print .bar { max-width: 8.5in; margin: 0 auto 12px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); }
+.rs-print .bar a { padding: 7px 14px; border-radius: 8px; background: var(--accent); color: #fff; text-decoration: none; font-weight: 600; }
+.rs-print .page { max-width: 8.5in; margin: 0 auto; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.08), 0 12px 40px rgba(0,0,0,.1); padding: .6in .65in; }
+.rs-print header { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid var(--ink); padding-bottom: 12px; }
+.rs-print h1 { font: 700 36px/1 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; color: var(--ink); }
+.rs-print .title { color: var(--accent); font-weight: 600; margin: 6px 0 0; }
+.rs-print .ct { text-align: right; font-size: 12.5px; line-height: 1.6; margin: 0; overflow-wrap: anywhere; }
+.rs-print .cols { display: grid; grid-template-columns: minmax(0, 1fr) 2.1in; gap: .35in; margin-top: 16px; }
+.rs-print h2 { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin: 0 0 8px; }
+.rs-print section { margin-bottom: 16px; }
+.rs-print .sum { margin: 0; }
+.rs-print .job { margin-bottom: 11px; }
+.rs-print .jh { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.rs-print .jh b { color: var(--ink); } .rs-print .jh span { color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+.rs-print .org { margin: 1px 0 4px; font-weight: 500; } .rs-print .org em { font-style: normal; font-weight: 400; color: var(--muted); }
+.rs-print ul { margin: 0; padding-left: 16px; } .rs-print li { margin: 2px 0; } .rs-print li::marker { color: var(--accent); }
+.rs-print .early { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; font-size: 13px; }
+.rs-print .early span:nth-child(even) { color: var(--muted); }
+.rs-print .ce { margin-bottom: 8px; font-size: 12.5px; }
+.rs-print .ce b { display: block; color: var(--ink); line-height: 1.3; } .rs-print .ce span { color: var(--muted); }
+.rs-print .ip { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #92400e !important; background: #fef3c7; padding: 1px 5px; border-radius: 3px; }
+.rs-print .sk { margin: 0; font-size: 12.5px; }
+@media (max-width: 700px) { .rs-print .page { padding: 24px 18px; } .rs-print .cols { grid-template-columns: 1fr; } .rs-print .ct { text-align: left; } }
+@media print {
+  .rs-print .bar { display: none; }
+  .rs-print .page { box-shadow: none; padding: 0; max-width: none; }
+  .rs-print { font-size: 9.5pt; }
+}
+.rs-print h1, .rs-print h2 { color: var(--ink); }
+.rs-print h2 { color: var(--accent); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-weight: 700; }

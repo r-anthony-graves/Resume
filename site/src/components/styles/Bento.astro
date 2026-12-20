@@ -1,0 +1,76 @@
+---
+// QA bento style: light tiles (test-run summary, testing credentials, how-I-test strip, toolkit).
+import '../../styles/resume-styles/common.css';
+import '../../styles/resume-styles/bento.css';
+import { truncateWords, years, monYear } from '../../lib/style-data.mjs';
+const { resume, data: d } = Astro.props as { resume: any; data: any };
+const p = resume.personal_info;
+const firstYear = d.jobs.reduce((min: number | null, j: any) => {
+  const y = j.start_date ? Number(j.start_date.slice(0, 4)) : null;
+  return y !== null && (min === null || y < min) ? y : min;
+}, null);
+const featured = d.projects[0];
+const featuredTech = featured ? (featured.technologies || []).map(d.skillName).filter(Boolean) : [];
+const steps = [
+  ['Analyze requirements', 'Review specs and business rules for gaps and ambiguity before code exists.'],
+  ['Plan and design', 'Write the test plan, then cases tied to each requirement.'],
+  ['Execute and automate', 'Run manual and automated suites, and validate data with SQL.'],
+  ['Report defects', 'Clear, reproducible bug reports with steps, evidence and severity.'],
+  ['Verify and sign off', 'Regression test the fix and confirm it meets the requirement.'],
+];
+---
+<div class="resume-style rs-bento">
+<div class="tiles">
+    <section class="t rs-hero">
+        {d.place && <span class="badge">● {d.place}</span>}
+        <h1>{d.headline || d.name}</h1>
+        {d.summary && <p>{truncateWords(d.summary, 45)}</p>}
+        <div class="btns"><a class="b b1" href="/resume/contact/">Get in touch</a>{d.links.projects && <a class="b b2" href="/resume/projects/">See my work</a>}</div>
+    </section>
+    <figure class="t photo"><img src="/images/BlackTurtleNeck.jpeg" alt={`Portrait of ${d.name}`} width="300" height="400"><figcaption><b>{d.name}</b>{d.headline}</figcaption></figure>
+
+    {d.certifications.length > 0 && (
+    <section class="t run">
+        <p class="lab"><span>Test run · credentials</span><span>{d.certsOpen.length ? 'running' : '✓ passing'}</span></p>
+        {d.certsDone.map((c: any) => <div class="l"><span class="ok">✓ PASS</span><span class="nm">{c.name}</span><span class="when">{monYear(c.completion_date)}</span></div>)}
+        {d.certsOpen.map((c: any) => <div class="l"><span class="wip">● RUNNING</span><span class="nm">{c.name}</span><span class="when">in progress</span></div>)}
+        <p class="sum">{d.certsDone.length} passed{d.certsOpen.length > 0 && `, ${d.certsOpen.length} in progress`} · 0 failed</p>
+    </section>)}
+
+    {d.skills.length > 0 && (
+    <section class="t tk">
+        <p class="lab"><span>Toolkit</span><span>{d.skills.length} skills</span></p>
+        <ul class="rs-tags">{d.skills.map((s: any) => <li>{s.name}</li>)}</ul>
+    </section>)}
+
+    <section class="t proc">
+        <p class="lab"><span>How I test</span><span>Requirements → release</span></p>
+        <ol class="steps">{steps.map(([title, text]) => <li><b>{title}</b><span>{text}</span></li>)}</ol>
+    </section>
+
+    {featured && (
+    <section class="t proj">
+        <p class="lab"><span>Featured project</span>{featured.github_url && <span>GitHub</span>}</p>
+        <h2 class="name">{featured.title}</h2>
+        {featured.description && <p>{truncateWords(featured.description, 40)}</p>}
+        {featuredTech.length > 0 && <ul class="rs-tags">{featuredTech.map((t: string) => <li>{t}</li>)}</ul>}
+        {featured.github_url && <a class="more" href={featured.github_url} target="_blank" rel="noopener">View repository →</a>}
+    </section>)}
+
+    {d.jobs.length > 0 && (
+    <section class="t exp">
+        <p class="lab"><span>Selected experience</span><span>{d.jobs.length} roles</span></p>
+        {d.jobs.slice(0, 4).map((j: any) => <div class="role"><span class="d">{years(j)}</span><div><b>{j.position}</b><small>{j.company}</small></div></div>)}
+    </section>)}
+
+    {d.jobs.length > 0 && (
+    <section class="t stat"><p class="lab"><span>Experience</span></p><p class="big">{d.jobs.length}</p><p class="sub">roles{firstYear && ` since ${firstYear}`}</p></section>)}
+    {d.education.length > 0 && (
+    <section class="t stat"><p class="lab"><span>Education</span></p><p class="deg">{d.education[0].degree || d.education[0].field_of_study}</p><p class="sub">{d.education[0].institution}{d.education[0].end_date && ` · ${d.education[0].end_date.slice(0, 4)}`}</p></section>)}
+
+    <section class="t contact">
+        <div><h2>Let's work together.</h2><p>{p.email}{p.phone && ` · ${d.phoneDisplay}`}</p></div>
+        <a class="b b1" href="/resume/contact/">Get in touch →</a>
+    </section>
+</div>
+</div>

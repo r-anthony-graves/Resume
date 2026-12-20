@@ -15,6 +15,8 @@ before(() => {
 
 const scripts = (html) => [...html.matchAll(/<script\b[^>]*>/g)].map((m) => m[0]);
 const PDF_LINK = / · <a href="\/resume\.pdf" download>Download PDF<\/a>/;
+// The Print résumé style has its own PDF button above the page, which follows the same switch.
+const PRINT_PDF_LINK = /<a href="\/resume\.pdf" download>Download PDF<\/a><\/div><article class="page">/;
 
 test('contact_form false: contact page has the email line, no form and no script', () => {
   const html = readPage(noForm, 'resume/contact/');
@@ -42,11 +44,11 @@ test('contact_form true keeps the form and links its script only on the contact 
   }
 });
 
-test('show_pdf_link false removes only the footer PDF link; the PDF page is still built', () => {
+test('show_pdf_link false removes only the PDF links; the PDF page is still built', () => {
   for (const p of allPages(noPdf)) {
     const html = normalizeBody(readPage(noPdf, p || '/'));
     assert.doesNotMatch(html, /Download PDF/, p);
-    assert.equal(html, golden[p].replace(PDF_LINK, ''), p);
+    assert.equal(html, golden[p].replace(PDF_LINK, '').replace(PRINT_PDF_LINK, '</div><article class="page">'), p);
   }
   assert.ok(existsSync(join(noPdf, 'resume-print', 'index.html')));
 });

@@ -16,7 +16,7 @@ const navLinks = (html) => {
   }));
 };
 
-test('home page has the five nav links in order', () => {
+test('home page has the six nav links in order', () => {
   const links = navLinks(home()).map((l) => [l.href, l.label]);
   assert.deepEqual(links, [
     ['/', 'Welcome'],
@@ -24,6 +24,7 @@ test('home page has the five nav links in order', () => {
     ['/resume/achievements/', 'Achievements'],
     ['/resume/projects/', 'Projects'],
     ['/resume/contact/', 'Contact'],
+    ['/resume/settings/', 'Settings'],
   ]);
 });
 

@@ -47,7 +47,7 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "resume_style": { "enum": ["classic", "board", "workspace", "profile"] },
+        "resume_style": { "enum": ["classic", "board", "workspace", "profile", "bento", "bento-dark", "print", "redline"] },
         "contact_form": { "type": "boolean" },
         "show_pdf_link": { "type": "boolean" },
         "sections": {

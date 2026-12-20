@@ -23,8 +23,8 @@ test('an unknown style falls back to classic (the schema refuses it before a bui
   assert.equal(siteSettings({ settings: { resume_style: 'neon' } }).resumeStyle, 'classic');
 });
 
-test('the constants list the four styles and five sections', () => {
-  assert.deepEqual(STYLES, ['classic', 'board', 'workspace', 'profile']);
+test('the constants list the eight styles and five sections', () => {
+  assert.deepEqual(STYLES, ['classic', 'board', 'workspace', 'profile', 'bento', 'bento-dark', 'print', 'redline']);
   assert.deepEqual(SECTION_KEYS, ['education', 'experience', 'skills', 'achievements', 'projects']);
 });
 

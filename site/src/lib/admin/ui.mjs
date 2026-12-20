@@ -4,7 +4,7 @@ import { createClient, serializeContent } from './github.mjs';
 import { contentErrors } from './schema-check.mjs';
 import { changedKeys, fileUse } from './model.mjs';
 import { h, renderObject, renderList } from './form.mjs';
-import { siteSettings, STYLES, SECTION_KEYS } from '../settings.mjs';
+import { siteSettings, STYLES, STYLE_INFO, SECTION_KEYS } from '../settings.mjs';
 
 const TOKEN_KEY = 'resume-admin-token';
 
@@ -23,12 +23,6 @@ const SECTIONS = [
   { id: 'save', label: 'Review & save', keys: [] },
 ];
 
-const STYLE_NOTES = {
-  classic: 'The standard résumé page.',
-  board: 'Career as a ticket board: backlog, in progress, done, shipped.',
-  workspace: 'An API-client workspace: profile as a JSON response, certifications as passing tests.',
-  profile: 'A code-host profile: sidebar, README, pinned projects and a career activity feed.',
-};
 const SECTION_LABELS = { education: 'Education', experience: 'Experience', skills: 'Skills', achievements: 'Achievements', projects: 'Projects and showcase' };
 const KEY_LABELS = Object.fromEntries(SECTIONS.flatMap((s) => s.keys.map((k) => [k, s.keys.length > 1 ? `${s.label} (${k.replace(/_/g, ' ')})` : s.label])));
 
@@ -182,11 +176,13 @@ export function start(root, schema, { fetch: fetchFn } = {}) {
       h('h3', { class: 'admin-sub' }, 'Résumé page style'),
       h('p', { class: 'meta' }, 'How the Résumé page (/resume/) is laid out. The other pages keep the same look.'),
       h('div', { class: 'admin-styles', role: 'radiogroup', 'aria-label': 'Résumé page style' }, STYLES.map((name) =>
-        h('label', { class: `admin-style${current.resumeStyle === name ? ' chosen' : ''}` },
-          h('input', { type: 'radio', name: 'resume_style', value: name, checked: current.resumeStyle === name,
-            onchange: () => change(() => { settings().resume_style = name; }) }),
-          h('span', { class: `admin-thumb admin-thumb-${name}`, 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i')),
-          h('strong', {}, cap(name)), h('span', { class: 'meta' }, STYLE_NOTES[name])))),
+        h('div', { class: `admin-style${current.resumeStyle === name ? ' chosen' : ''}` },
+          h('label', {},
+            h('input', { type: 'radio', name: 'resume_style', value: name, checked: current.resumeStyle === name,
+              onchange: () => change(() => { settings().resume_style = name; }) }),
+            h('img', { src: `/images/styles/${name}.jpg`, alt: '', width: 640, height: 400, loading: 'lazy' }),
+            h('strong', {}, STYLE_INFO[name].label), h('span', { class: 'meta' }, STYLE_INFO[name].summary)),
+          h('a', { href: `/resume/styles/${name}/`, target: '_blank', rel: 'noopener', 'aria-label': `Preview the ${STYLE_INFO[name].label} style` }, 'Preview')))),
       h('h3', { class: 'admin-sub' }, 'Sections'),
       h('p', { class: 'meta' }, 'Switching a section off removes its pages and every link to them.'),
       h('div', { class: 'admin-checks' }, SECTION_KEYS.map((k) => check(SECTION_LABELS[k], current.sections[k],

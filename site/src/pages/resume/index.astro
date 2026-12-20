@@ -1,9 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import Classic from '../../components/styles/Classic.astro';
-import Board from '../../components/styles/Board.astro';
-import Workspace from '../../components/styles/Workspace.astro';
-import Profile from '../../components/styles/Profile.astro';
+import { STYLE_COMPONENTS } from '../../components/styles/registry';
 import { getResume } from '../../lib/resume';
 import { siteSettings } from '../../lib/settings.mjs';
 import { styleData } from '../../lib/style-data.mjs';
@@ -11,7 +9,6 @@ const resume = getResume();
 const p = resume.personal_info;
 const { resumeStyle } = siteSettings(resume);
 const data = styleData(resume);
-const STYLE_COMPONENTS = { classic: Classic, board: Board, workspace: Workspace, profile: Profile } as Record<string, any>;
 const Style = STYLE_COMPONENTS[resumeStyle] ?? Classic;
 ---
 <Layout title={`Résumé — ${p.first_name} ${p.last_name}`} active="resume">
