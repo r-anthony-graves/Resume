@@ -49,10 +49,10 @@ test('board: empty data hides its blocks', () => {
   assert.doesNotMatch(boardEmpty, /class="cols"|class="details"|<h2>Skills<\/h2>|class="rs-card"/);
 });
 
-test('board: its CSS loads on /resume/ only', () => {
+test('board: its CSS loads on /resume/ and the style pages only', () => {
   assert.match(pageCss(boardOut, board), /\.rs-board/);
   for (const p of allPages(boardOut)) {
-    if (p === 'resume/') continue;
+    if (p === 'resume/' || p.startsWith('resume/styles/')) continue;
     assert.doesNotMatch(pageCss(boardOut, readPage(boardOut, p || '/')), /\.rs-board|\.resume-style/, p);
   }
 });
@@ -109,10 +109,10 @@ test('workspace: résumé text is escaped everywhere, including the highlighted 
   assert.match(wsHostile, /&lt;img src=x onerror=alert\(1\)&gt;/);
 });
 
-test('workspace: its CSS loads on /resume/ only', () => {
+test('workspace: its CSS loads on /resume/ and the style pages only', () => {
   assert.match(pageCss(wsOut, ws), /\.rs-workspace/);
   for (const p of allPages(wsOut)) {
-    if (p !== 'resume/') assert.doesNotMatch(pageCss(wsOut, readPage(wsOut, p || '/')), /\.rs-workspace|\.resume-style/, p);
+    if (p !== 'resume/' && !p.startsWith('resume/styles/')) assert.doesNotMatch(pageCss(wsOut, readPage(wsOut, p || '/')), /\.rs-workspace|\.resume-style/, p);
   }
 });
 
@@ -156,19 +156,21 @@ test('profile: "All projects" follows its switch; empty data hides pins, activit
   assert.doesNotMatch(prEmpty, /class="pins"|class="tl"|class="ach"|<h2>Pinned<\/h2>|rs-chips/);
 });
 
-test('profile: its CSS loads on /resume/ only', () => {
+test('profile: its CSS loads on /resume/ and the style pages only', () => {
   assert.match(pageCss(prOut, pr), /\.rs-profile/);
   for (const p of allPages(prOut)) {
-    if (p !== 'resume/') assert.doesNotMatch(pageCss(prOut, readPage(prOut, p || '/')), /\.rs-profile|\.resume-style/, p);
+    if (p !== 'resume/' && !p.startsWith('resume/styles/')) assert.doesNotMatch(pageCss(prOut, readPage(prOut, p || '/')), /\.rs-profile|\.resume-style/, p);
   }
 });
 
 // ---- every style from one fixture ----
-const STYLE_NAMES = ['classic', 'board', 'workspace', 'profile'];
+const STYLE_NAMES = ['classic', 'board', 'workspace', 'profile', 'bento', 'bento-dark', 'print', 'redline'];
 const SIGNATURE = { classic: /<div class="resume-layout">/, board: /class="resume-style rs-board"/,
-  workspace: /class="resume-style rs-workspace"/, profile: /class="resume-style rs-profile"/ };
+  workspace: /class="resume-style rs-workspace"/, profile: /class="resume-style rs-profile"/,
+  bento: /class="resume-style rs-bento"/, 'bento-dark': /class="resume-style rs-bento-dark"/,
+  print: /class="resume-style rs-print"/, redline: /class="resume-style rs-redline"/ };
 
-test('each style renders only its own markup, and every other page is the same in all four', async () => {
+test('each style renders only its own markup, and every other page is the same in all of them', async () => {
   const { STYLES } = await import('../src/lib/settings.mjs');
   const { normalizeBody } = await import('./helpers.mjs');
   assert.deepEqual([...STYLES].sort(), [...STYLE_NAMES].sort());
@@ -177,7 +179,9 @@ test('each style renders only its own markup, and every other page is the same i
     const out = build('full', { resume_style: style });
     const html = readPage(out, 'resume/');
     for (const [other, re] of Object.entries(SIGNATURE)) assert.equal(re.test(html), other === style, `${style} vs ${other}`);
-    for (const p of allPages(out)) if (p !== 'resume/') (bodies[p] ??= new Set()).add(normalizeBody(readPage(out, p || '/')));
+    // /resume/settings/ marks the site style, so it is the one other page that changes with it.
+    for (const p of allPages(out)) if (p !== 'resume/' && p !== 'resume/settings/') (bodies[p] ??= new Set()).add(normalizeBody(readPage(out, p || '/')));
+    assert.match(readPage(out, 'resume/settings/'), new RegExp(`data-style="${style}"[^>]*>(?:(?!</li>)[\\s\\S])*Site style`), style);
   }
   for (const [p, set] of Object.entries(bodies)) assert.equal(set.size, 1, `${p} differs between styles`);
 });

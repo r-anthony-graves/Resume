@@ -15,7 +15,7 @@ export interface Landing {
   journey?: { title: string; body: string; tag: string }[];
 }
 export interface Settings {
-  resume_style?: 'classic' | 'board' | 'workspace' | 'profile';
+  resume_style?: 'classic' | 'board' | 'workspace' | 'profile' | 'bento' | 'bento-dark' | 'print' | 'redline';
   contact_form?: boolean;
   show_pdf_link?: boolean;
   sections?: Partial<Record<'education' | 'experience' | 'skills' | 'achievements' | 'projects', boolean>>;

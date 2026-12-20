@@ -1,6 +1,18 @@
 // The optional "settings" block of resume.json, with its defaults. A file without the block
 // behaves exactly like the site before settings existed.
-export const STYLES = ['classic', 'board', 'workspace', 'profile'];
+export const STYLES = ['classic', 'board', 'workspace', 'profile', 'bento', 'bento-dark', 'print', 'redline'];
+
+// Name and one-line description of each style, shown on the Settings page (/resume/settings/).
+export const STYLE_INFO = {
+  classic: { label: 'Classic', summary: 'The original layout: summary, work timeline, skills, education and certifications.' },
+  board: { label: 'Board', summary: 'Your career as a ticket board: in progress, done and shipped, with details below.' },
+  workspace: { label: 'Workspace', summary: 'An API-client workspace: your profile as a JSON response and certifications as passing tests.' },
+  profile: { label: 'Profile', summary: 'A code-host profile: sidebar, README, pinned projects and a career activity feed.' },
+  bento: { label: 'QA bento', summary: 'Light tiles with a test-run summary, testing credentials, a how-I-test strip and the toolkit.' },
+  'bento-dark': { label: 'Dark bento', summary: 'The same tile grid on a dark background, with a gradient headline.' },
+  print: { label: 'Print résumé', summary: 'A one-page Letter résumé that looks the same on screen and on paper.' },
+  redline: { label: 'Redline', summary: 'A tester\'s marked-up report on graph paper: red-pen notes, a bug-ticket pitch and credential seals.' },
+};
 export const SECTION_KEYS = ['education', 'experience', 'skills', 'achievements', 'projects'];
 
 export function siteSettings(resume) {

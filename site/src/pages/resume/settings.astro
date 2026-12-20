@@ -1,0 +1,53 @@
+---
+// Owner settings: every résumé style with a preview. Not linked from the site and noindex.
+// Visitors cannot change anything here: the live style is settings.resume_style in resume.json,
+// and only the repository owner can change that (the GitHub edit link needs his sign-in and
+// write access; anyone else can at most propose a change that he has to approve).
+import Layout from '../../layouts/Layout.astro';
+import { getResume } from '../../lib/resume';
+import { STYLES, STYLE_INFO, siteSettings } from '../../lib/settings.mjs';
+const resume = getResume();
+const p = resume.personal_info;
+const { resumeStyle } = siteSettings(resume);
+const EDIT_URL = 'https://github.com/r-anthony-graves/Resume/edit/master/site/src/content/resume.json';
+---
+<Layout title={`Settings — ${p.first_name} ${p.last_name}`} active="settings" noindex>
+<header class="page-head">
+    <span class="eyebrow">Owner settings</span>
+    <h1>Résumé style</h1>
+    <p>Every design for the résumé page. Visitors always see the site style; only the site owner can change it.</p>
+</header>
+<ol class="how">
+    <li>Pick a style below and press <strong>Set as site style</strong>. GitHub opens <code>resume.json</code> (sign in as the owner).</li>
+    <li>Change <code>"resume_style"</code> to the key shown on the card and commit. The site rebuilds within about five minutes.</li>
+</ol>
+<ul class="style-grid">
+    {STYLES.map((key) => (
+    <li class="style-card" data-style={key}>
+        <a class="shot" href={`/resume/styles/${key}/`}><img src={`/images/styles/${key}.jpg`} alt={`Preview of the ${STYLE_INFO[key].label} style`} width="640" height="400" loading="lazy"></a>
+        <div class="body">
+            <h2>{STYLE_INFO[key].label}{key === resumeStyle && <span class="tag">Site style</span>}</h2>
+            <p>{STYLE_INFO[key].summary}</p>
+            <p class="key">Key: <code>{key}</code></p>
+            <div class="acts">
+                <a href={`/resume/styles/${key}/`}>Preview</a>
+                {key !== resumeStyle && <a class="use" href={EDIT_URL} target="_blank" rel="noopener" data-style={key}>Set as site style</a>}
+            </div>
+        </div>
+    </li>))}
+</ul>
+</Layout>
+<style>
+  .how { margin: 0 0 1.5rem; padding-left: 1.25rem; color: var(--muted); display: grid; gap: .3rem; }
+  .style-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.25rem; }
+  .style-card { display: flex; flex-direction: column; background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+  .shot img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; border-bottom: 1px solid var(--line); background: var(--tint); }
+  .body { display: grid; gap: .45rem; padding: 1rem 1.1rem 1.2rem; flex: 1; align-content: start; }
+  .body h2 { font-size: 1.1rem; display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+  .tag { font: 600 .72rem var(--sans); color: var(--success); background: #e3f4ea; border-radius: 999px; padding: .1rem .55rem; }
+  .body p { margin: 0; color: var(--muted); font-size: .92rem; }
+  .acts { display: flex; gap: .75rem; align-items: center; margin-top: .35rem; flex-wrap: wrap; }
+  .acts a { font-weight: 600; font-size: .92rem; }
+  .use { display: inline-flex; align-items: center; padding: .4rem .8rem; border-radius: 8px; border: 1.5px solid var(--ink); color: var(--ink); text-decoration: none; min-height: 44px; }
+  .use:hover { background: var(--tint); }
+</style>
