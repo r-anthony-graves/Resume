@@ -15,7 +15,7 @@ const p = resume.personal_info;
 const Style = STYLE_COMPONENTS[style];
 ---
 <Layout title={`Résumé (${STYLE_INFO[style].label}) — ${p.first_name} ${p.last_name}`} active="resume" noindex>
-<p class="style-note">Owner preview of the <strong>{STYLE_INFO[style].label}</strong> style. <a href="/resume/settings/">All styles</a></p>
+<p class="style-note">Owner preview of the <strong>{STYLE_INFO[style].label}</strong> style. <a href="/admin/styles/">All styles</a></p>
 <Style resume={resume} data={styleData(resume)} />
 </Layout>
 <style>

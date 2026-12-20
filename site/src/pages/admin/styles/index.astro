@@ -2,18 +2,18 @@
 // Settings: every résumé style with a preview. Anyone can look; only the owner can change the
 // live style. "Set as site style" appears after signing in with a GitHub token that can write to
 // the repository, and commits settings.resume_style in resume.json (see lib/set-style.mjs).
-import Layout from '../../layouts/Layout.astro';
-import { getResume } from '../../lib/resume';
-import { STYLES, STYLE_INFO, siteSettings } from '../../lib/settings.mjs';
+import Layout from '../../../layouts/Layout.astro';
+import { getResume } from '../../../lib/resume';
+import { STYLES, STYLE_INFO, siteSettings } from '../../../lib/settings.mjs';
 const resume = getResume();
 const p = resume.personal_info;
 const { resumeStyle } = siteSettings(resume);
 ---
-<Layout title={`Settings — ${p.first_name} ${p.last_name}`} active="settings" noindex>
+<Layout title={`Admin: styles — ${p.first_name} ${p.last_name}`} active="settings" noindex>
 <header class="page-head">
-    <span class="eyebrow">Owner settings</span>
+    <span class="eyebrow">Admin</span>
     <h1>Résumé style</h1>
-    <p>Every design for the résumé page. Visitors always see the site style; only the site owner can change it.</p>
+    <p>Admin only. Every design for the résumé page; visitors always see the site style.</p>
 </header>
 <section class="owner" id="owner">
     <p class="owner-out" id="owner-out">Site owner? <button type="button" class="link" id="show-signin">Sign in to change the style</button></p>
@@ -27,20 +27,20 @@ const { resumeStyle } = siteSettings(resume);
 <ul class="style-grid">
     {STYLES.map((key) => (
     <li class="style-card" data-style={key}>
-        <a class="shot" href={`/resume/styles/${key}/`}><img src={`/images/styles/${key}.jpg`} alt={`Preview of the ${STYLE_INFO[key].label} style`} width="640" height="400" loading="lazy"></a>
+        <a class="shot" href={`/admin/styles/${key}/`}><img src={`/images/styles/${key}.jpg`} alt={`Preview of the ${STYLE_INFO[key].label} style`} width="640" height="400" loading="lazy"></a>
         <div class="body">
             <h2>{STYLE_INFO[key].label}{key === resumeStyle && <span class="tag">Site style</span>}</h2>
             <p>{STYLE_INFO[key].summary}</p>
             <p class="key">Key: <code>{key}</code></p>
             <div class="acts">
-                <a href={`/resume/styles/${key}/`}>Preview</a>
+                <a href={`/admin/styles/${key}/`}>Preview</a>
                 {key !== resumeStyle && <button type="button" class="use set" data-style={key} hidden>Set as site style</button>}
             </div>
         </div>
     </li>))}
 </ul>
 <script>
-  import { checkOwner, setSiteStyle } from '../../lib/set-style.mjs';
+  import { checkOwner, setSiteStyle } from '../../../lib/set-style.mjs';
   const KEY = 'resume-owner-token';
   const $ = (id) => document.getElementById(id);
   const status = $('status');

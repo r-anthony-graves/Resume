@@ -55,7 +55,7 @@ for (const key of Object.keys(ON)) {
     for (const p of allPages(builds[key])) {
       // The per-style pages render a whole style, whose own section links follow the switch
       // (checked by the test above and in styles.test.mjs).
-      if (p.startsWith('resume/styles/')) continue;
+      if (p.startsWith('admin/styles/')) continue;
       assert.equal(strip(normalizeBody(readPage(builds[key], p || '/'))), strip(golden[p]), p);
     }
   });
