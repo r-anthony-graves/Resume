@@ -112,3 +112,62 @@ shows only the parts that are present:
 Text only (no HTML; it is escaped when the page is built). Unknown keys are refused. A `resume.json` with no
 `landing` block still validates and builds; the home page then shows just the hero (name, headline, buttons,
 contact line). `export_from_django.py` writes today's copy into `landing` once (`LANDING_FROM_DJANGO_TEMPLATE`).
+
+## preview/: see every commit on the server before it is merged
+
+Each commit made on the development PC is sent straight to the web server over SSH, built there
+with the same `publish.mjs` the public site uses, and shown at a separate address that only the
+home network can reach. The public site (`/srv/resume/live`) is not involved and still changes
+only when a pull request is merged.
+
+| Address | Shows |
+| --- | --- |
+| `http://192.168.50.167:8080/` | the latest commit that built successfully |
+| `http://192.168.50.167:8080/_preview` | which commit was last sent, the result (`published`, `unchanged`, `skipped-failed`, `failed`), the time, and the end of the build output after a failure |
+
+There is one preview for all branches: the last commit sent wins. A commit that fails to build
+leaves the previous preview in place. The contact form is switched off on the preview.
+
+### How a commit gets there
+
+1. `.git/hooks/post-commit` on the PC runs `git push --force preview HEAD:refs/heads/preview` in the
+   background. The commit never waits for it and never fails because of it.
+2. On the server, the `post-receive` hook of `/srv/resume/preview/incoming.git` runs
+   `/srv/resume/preview/bin/build-preview.sh`: one build at a time, it moves the preview's clone to
+   the pushed commit (amended and rebased commits are fine) and runs production's
+   `/srv/resume/repo/scripts/publish.mjs` with the preview's own folders.
+3. nginx (`/etc/nginx/conf.d/resume-preview.conf`) serves `/srv/resume/preview/live` on port 8080
+   to `192.168.50.0/24` and the server itself; everyone else gets 403.
+
+### One-time setup
+
+On the PC, from the repository root (needs the `fedora-lan` SSH alias, and sudo on the server for the
+nginx file). Safe to run again, for example after changing a file in `scripts/preview/`:
+
+```
+git archive HEAD scripts/preview | ssh fedora-lan 'mkdir -p ~/.cache/preview-setup && tar -x -C ~/.cache/preview-setup && bash ~/.cache/preview-setup/scripts/preview/setup-server.sh'
+sh scripts/preview/install-local.sh
+```
+
+`install-local.sh` adds the git remote `preview` and the `post-commit` hook to this clone only. It
+refuses to replace a different `post-commit` hook that is already there.
+
+### Day to day
+
+- After a commit, the result of the push and of the server build is in `.git/preview.log`
+  (it holds the latest push only).
+- Merges, rebases and branch switches do not send anything by themselves. Send the current commit by
+  hand, and watch the build, with `sh scripts/preview/push.sh`.
+- A commit that failed is not rebuilt if it is sent again unchanged. To retry it after fixing the
+  server, delete the file `/srv/resume/preview/state/last_failed` and push again.
+
+### Tests
+
+`tests/preview-local.test.mjs` runs anywhere. `tests/preview-server.test.mjs` needs `flock`, so it is
+skipped on Windows; run it on the server from a copy of `scripts/`.
+
+### Removing it
+
+- PC: remove the git remote `preview` and delete the file `.git/hooks/post-commit`.
+- Server: delete `/etc/nginx/conf.d/resume-preview.conf`, run `sudo nginx -t`, reload nginx, then
+  delete the folder `/srv/resume/preview`.
