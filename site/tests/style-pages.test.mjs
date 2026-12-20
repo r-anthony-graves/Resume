@@ -34,7 +34,7 @@ test('each style has an owner preview page that search engines skip', () => {
   }
 });
 
-test('the settings page lists every style and only offers to change it through GitHub', () => {
+test('the settings page lists every style and hides the set buttons until the owner signs in', () => {
   const html = readPage(full, 'resume/settings/');
   assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
   assert.equal(count(html, /<li class="style-card"/g), STYLES.length);
@@ -44,10 +44,10 @@ test('the settings page lists every style and only offers to change it through G
   }
   assert.equal(count(html, /Site style<\/span>/g), 1);
   assert.match(html, /data-style="profile"[^>]*>(?:(?!<\/li>)[\s\S])*Site style/);
-  // Every style but the live one has a "Set as site style" link, and it goes to the owner's GitHub editor.
-  assert.equal(count(html, /class="use"/g), STYLES.length - 1);
-  for (const m of html.matchAll(/<a class="use"[^>]*href="([^"]+)"/g)) assert.equal(m[1], 'https://github.com/r-anthony-graves/Resume/edit/master/site/src/content/resume.json');
-  assert.doesNotMatch(html, /localStorage/);
+  // Every style but the live one has a "Set as site style" button, hidden until the owner signs in.
+  assert.equal(count(html, /<button[^>]*class="use set"[^>]*hidden/g), STYLES.length - 1);
+  assert.match(html, /id="signin"[^>]*hidden/);
+  assert.doesNotMatch(html, /github\.com\/[^"]*\/edit\//);
 });
 
 test('every page links to Settings, but visitors cannot switch the style from the browser', () => {
