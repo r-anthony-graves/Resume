@@ -7,7 +7,7 @@ const resume = getResume();
 const p = resume.personal_info;
 const { showPdfLink } = siteSettings(resume);
 const name = `${p.first_name} ${p.last_name}`;
-const { title = `${name} — ${p.headline}`, active = '' } = Astro.props;
+const { title = `${name} — ${p.headline}`, active = '', noindex = false } = Astro.props;
 const year = new Date().getFullYear();
 // Optional profile links: shown only when resume.json has a value, never hard-coded.
 const profiles = [['GitHub', p.github], ['LinkedIn', p.linkedin]].filter(([, url]) => url);
@@ -18,6 +18,7 @@ const profiles = [['GitHub', p.github], ['LinkedIn', p.linkedin]].filter(([, url
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <meta name="description" content={`Résumé and portfolio of ${name}, ${p.headline}.`} />
   </head>
   <body>
