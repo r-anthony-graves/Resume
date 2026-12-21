@@ -148,6 +148,10 @@ test('saveToGit commits only the given files and pushes master; other branches a
     assert.equal(git('ls-remote', 'origin', 'master').split('\t')[0], git('rev-parse', 'HEAD'));
     assert.equal(git('status', '--porcelain'), 'M b');
 
+    const same = git('rev-parse', 'HEAD');
+    assert.equal(saveToGit(work, ['a'], 'published again, nothing changed'), '');
+    assert.equal(git('rev-parse', 'HEAD'), same);
+
     git('commit', '-qam', 'own work'); writeFileSync(join(work, 'a'), '3');
     assert.match(saveToGit(work, ['a'], 'x'), /not pushed/);
 

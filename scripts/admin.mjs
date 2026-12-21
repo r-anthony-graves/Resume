@@ -57,6 +57,8 @@ function git(root, ...args) {
 export function saveToGit(root, paths, message) {
   const branch = git(root, 'rev-parse', '--abbrev-ref', 'HEAD').out;
   if (branch !== 'master') return `Not saved to GitHub: this copy is on the branch ${branch}, not master.`;
+  // "Publish again" uploads the site without changing a file: there is nothing to record then.
+  if (!git(root, 'status', '--porcelain', '--', ...paths).out) return '';
   const ahead = git(root, 'rev-list', '--count', 'origin/master..HEAD');
   git(root, 'add', '--', ...paths);
   const commit = git(root, 'commit', '-m', message, '--', ...paths);
