@@ -1,11 +1,17 @@
 # Deployed as .htaccess at the web root on IONOS web hosting (Apache).
-# Turn on "redirect HTTP to HTTPS" for the domain in the IONOS panel rather than here,
-# so the redirect cannot loop behind IONOS's front end.
 
 Options -Indexes
 DirectoryIndex index.html
 
 RewriteEngine On
+
+# Send plain http to https. Both conditions guard against a loop if IONOS ends TLS in front of
+# Apache and passes the request on as http (it then sets X-Forwarded-Proto). The certificate
+# challenge folder stays reachable over http.
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 
 # Never serve dotfiles other than the ACME challenge folder used for certificates.
 RewriteRule (^|/)\.(?!well-known/) - [F]
