@@ -3,11 +3,13 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "deploy:ionos": "node deploy-ionos.mjs"
   },
   "dependencies": {
     "ajv": "^8.17.1",
     "ajv-formats": "^3.0.1",
-    "puppeteer": "^23.11.1"
+    "puppeteer": "^23.11.1",
+    "ssh2-sftp-client": "^11.0.0"
   }
 }

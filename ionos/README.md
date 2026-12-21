@@ -1,8 +1,27 @@
 # Hosting on IONOS web hosting
 
 The pages run on an IONOS **Web Hosting** plan on `raygraves.com` as plain files (no PHP needed).
-Every push to `master` runs `.github/workflows/deploy-ionos.yml`, which builds the site
-(including `resume.pdf`) on GitHub and uploads it to the webspace over SFTP.
+There are two ways to publish them; use one:
+
+- **From your PC (current choice):** `node scripts/deploy-ionos.mjs` builds the site and uploads it,
+  with the IONOS login kept in `ionos/.env`. See "Deploy from your PC" below.
+- **From GitHub:** `.github/workflows/deploy-ionos.yml` builds and uploads on every push to `master`,
+  with the login in GitHub secrets. It stays off until the `IONOS_SFTP_HOST` repository variable is set.
+
+## Deploy from your PC
+
+1. Install the helper packages once: `cd scripts` then `npm ci` (set `PUPPETEER_SKIP_DOWNLOAD=1` first,
+   as in the main README).
+2. Copy `ionos/.env.example` to `ionos/.env` and put your SFTP password in it. `ionos/.env` is ignored
+   by git, so it never gets committed.
+3. Run `node scripts/deploy-ionos.mjs --skip-build --dry-run` once. The first time, it stops and prints
+   the server's key fingerprint with a line `IONOS_SSH_FINGERPRINT=SHA256:...`: paste that line into
+   `ionos/.env`. From then on it refuses to upload if the server's key ever changes.
+4. Publish with `node scripts/deploy-ionos.mjs` (builds, then uploads). `--skip-build` uploads the
+   existing `site/dist`; `--dry-run` only shows what would change.
+
+The upload makes the remote `site` folder match `site/dist`: files the build no longer has are removed.
+The build needs Chrome or Edge for `resume.pdf` (`PUPPETEER_EXECUTABLE_PATH`, see the main README).
 
 The **contact form** stays on the home server: the built pages send it to
 `https://olokunsite.duckdns.org/api/contact` (the Node service in `contact-service/` behind nginx).
@@ -27,7 +46,7 @@ Change that address with the `CONTACT_ENDPOINT` repository variable.
 4. **Domains & SSL → SSL certificate**: assign the included certificate to `raygraves.com` and
    `www`, and turn on the HTTP → HTTPS redirect.
 
-### On your PC (host key)
+### On your PC (host key, only for the GitHub deploy)
 
 So GitHub only ever uploads to the real IONOS server, give it the server's key once:
 
@@ -37,7 +56,7 @@ ssh-keyscan access-123456789.webspace-host.com
 
 Copy every line it prints.
 
-### In GitHub (repo → Settings → Secrets and variables → Actions)
+### In GitHub (only for the GitHub deploy; repo → Settings → Secrets and variables → Actions)
 
 Variables:
 
