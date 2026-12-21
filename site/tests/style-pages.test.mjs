@@ -25,8 +25,8 @@ test('every style has a name, a description and a preview image', () => {
 test('each style has an owner preview page that search engines skip', () => {
   const pages = allPages(full);
   for (const key of STYLES) {
-    assert.ok(pages.includes(`resume/styles/${key}/`), key);
-    const html = readPage(full, `resume/styles/${key}/`);
+    assert.ok(pages.includes(`admin/styles/${key}/`), key);
+    const html = readPage(full, `admin/styles/${key}/`);
     assert.match(html, signature(key), key);
     for (const other of STYLES) if (other !== key) assert.doesNotMatch(html, signature(other), `${key} shows ${other}`);
     assert.match(html, /<meta name="robots" content="noindex, nofollow">/, key);
@@ -34,26 +34,29 @@ test('each style has an owner preview page that search engines skip', () => {
   }
 });
 
-test('the settings page lists every style and only offers to change it through GitHub', () => {
-  const html = readPage(full, 'resume/settings/');
+test('the settings page lists every style and hides the set buttons until the owner signs in', () => {
+  const html = readPage(full, 'admin/styles/');
   assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
   assert.equal(count(html, /<li class="style-card"/g), STYLES.length);
   for (const key of STYLES) {
-    assert.ok(html.includes(`href="/resume/styles/${key}/"`), key);
+    assert.ok(html.includes(`href="/admin/styles/${key}/"`), key);
     assert.ok(html.includes(`src="/images/styles/${key}.jpg"`), key);
   }
   assert.equal(count(html, /Site style<\/span>/g), 1);
   assert.match(html, /data-style="profile"[^>]*>(?:(?!<\/li>)[\s\S])*Site style/);
-  // Every style but the live one has a "Set as site style" link, and it goes to the owner's GitHub editor.
-  assert.equal(count(html, /class="use"/g), STYLES.length - 1);
-  for (const m of html.matchAll(/<a class="use"[^>]*href="([^"]+)"/g)) assert.equal(m[1], 'https://github.com/r-anthony-graves/Resume/edit/master/site/src/content/resume.json');
-  assert.doesNotMatch(html, /localStorage/);
+  // Every style but the live one has a "Set as site style" button, hidden until the owner signs in.
+  assert.equal(count(html, /<button[^>]*class="use set"[^>]*hidden/g), STYLES.length - 1);
+  assert.match(html, /id="signin"[^>]*hidden/);
+  assert.doesNotMatch(html, /github\.com\/[^"]*\/edit\//);
 });
 
-test('every page links to Settings, but visitors cannot switch the style from the browser', () => {
-  for (const p of allPages(full)) {
-    if (p === 'resume-print/') continue;   // the PDF source page has no site layout
-    assert.match(readPage(full, p || '/'), /<nav class="site-nav"(?:(?!<\/nav>)[\s\S])*<a href="\/resume\/settings\/"[^>]*>Settings<\/a>/, p || '/');
+test('the style settings live only at the admin URL: no public page links to them', () => {
+  const pages = allPages(full);
+  assert.ok(!pages.includes('resume/settings/'));
+  assert.ok(!pages.some((p) => p.startsWith('resume/styles/')));
+  for (const p of pages) {
+    if (p.startsWith('admin/')) continue;
+    assert.doesNotMatch(readPage(full, p || '/'), /href="\/admin\/|>Settings</, p || '/');
   }
   const html = readPage(full, 'resume/');
   assert.doesNotMatch(html, /localStorage|location\.replace/);
@@ -63,7 +66,7 @@ test('every page links to Settings, but visitors cannot switch the style from th
 
 test('the new styles render with empty content and hide their empty blocks', () => {
   for (const key of ['bento', 'bento-dark', 'print', 'redline']) {
-    const html = readPage(empty, `resume/styles/${key}/`);
+    const html = readPage(empty, `admin/styles/${key}/`);
     assert.match(html, signature(key), key);
     assert.doesNotMatch(html, /class="t run"|class="t exp"|class="c log"|class="c certs"|<h2>Experience<\/h2>|<h2>Certifications<\/h2>/, key);
   }

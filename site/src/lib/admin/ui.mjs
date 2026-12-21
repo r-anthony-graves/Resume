@@ -182,7 +182,7 @@ export function start(root, schema, { fetch: fetchFn } = {}) {
               onchange: () => change(() => { settings().resume_style = name; }) }),
             h('img', { src: `/images/styles/${name}.jpg`, alt: '', width: 640, height: 400, loading: 'lazy' }),
             h('strong', {}, STYLE_INFO[name].label), h('span', { class: 'meta' }, STYLE_INFO[name].summary)),
-          h('a', { href: `/resume/styles/${name}/`, target: '_blank', rel: 'noopener', 'aria-label': `Preview the ${STYLE_INFO[name].label} style` }, 'Preview')))),
+          h('a', { href: `/admin/styles/${name}/`, target: '_blank', rel: 'noopener', 'aria-label': `Preview the ${STYLE_INFO[name].label} style` }, 'Preview')))),
       h('h3', { class: 'admin-sub' }, 'Sections'),
       h('p', { class: 'meta' }, 'Switching a section off removes its pages and every link to them.'),
       h('div', { class: 'admin-checks' }, SECTION_KEYS.map((k) => check(SECTION_LABELS[k], current.sections[k],

@@ -1,5 +1,6 @@
 // Browser-side helpers for the contact form. No DOM here, so everything can be tested with a fake fetch.
-// The service these talk to is contact-service/ (POST /api/contact, JSON in, JSON out).
+// The service these talk to is contact-service/ (POST /api/contact, JSON in, JSON out). It can live on
+// another host (endpoint option): the service then has to list this site's origin in ALLOWED_ORIGIN.
 
 export const FIELD_NAMES = Object.freeze([
   'first_name', 'last_name', 'email', 'phone', 'title', 'company', 'city', 'state', 'subject', 'message',
@@ -18,12 +19,13 @@ export const MESSAGES = Object.freeze({
 });
 
 export const TIMEOUT_MS = 20_000;
+export const DEFAULT_ENDPOINT = '/api/contact';
 
 const isText = (v) => typeof v === 'string' && v !== '';
 
 // Sends the fields as JSON. Never throws; resolves { ok: true } or { ok: false, errors } or { ok: false, error }.
 // The request is cut off after timeoutMs (default 20 s) and counts as a network failure.
-export async function submitContact(fetchFn, fields, { timeoutMs = TIMEOUT_MS } = {}) {
+export async function submitContact(fetchFn, fields, { timeoutMs = TIMEOUT_MS, endpoint = DEFAULT_ENDPOINT } = {}) {
   // AbortSignal.timeout is missing in older browsers (before Chrome 103 / Safari 16): fall back to a
   // controller and a timer, cleared when the whole exchange (including reading the body) is over.
   let timer = null;
@@ -36,16 +38,16 @@ export async function submitContact(fetchFn, fields, { timeoutMs = TIMEOUT_MS } 
     signal = controller.signal;
   }
   try {
-    return await exchange(fetchFn, fields, signal);
+    return await exchange(fetchFn, fields, signal, endpoint);
   } finally {
     if (timer !== null) clearTimeout(timer);
   }
 }
 
-async function exchange(fetchFn, fields, signal) {
+async function exchange(fetchFn, fields, signal, endpoint) {
   let res;
   try {
-    res = await fetchFn('/api/contact', {
+    res = await fetchFn(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(fields),
@@ -121,7 +123,7 @@ export function validateContactFields(fields = {}) {
 
 // Wires the submit handler. form: the <form>; button: its submit button; status: the message area;
 // fetchFn: the browser's fetch. Messages are always written with textContent, never parsed as HTML.
-export function attachContactForm({ form, button, status, fetchFn }) {
+export function attachContactForm({ form, button, status, fetchFn, endpoint = DEFAULT_ENDPOINT }) {
   if (!form || !button || !status) return null;
   // Our own messages replace the browser's pop-ups; the service re-checks everything anyway.
   form.noValidate = true;
@@ -186,7 +188,7 @@ export function attachContactForm({ form, button, status, fetchFn }) {
     form.setAttribute('aria-busy', 'true');
     say(MESSAGES.sending, '');
     try {
-      const r = await submitContact(fetchFn, fields);
+      const r = await submitContact(fetchFn, fields, { endpoint });
       if (r.ok) {
         form.reset();
         say(MESSAGES.success, 'success');

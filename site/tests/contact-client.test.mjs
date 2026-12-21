@@ -1,8 +1,13 @@
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { submitContact, validateContactFields, attachContactForm, FIELD_NAMES, MESSAGES, TIMEOUT_MS } from '../src/lib/contact-client.mjs';
 import { validateContact } from '../../contact-service/validate.mjs';
 import { makeContactForm, VALID } from './fake-dom.mjs';
+
+// AbortSignal.timeout's timer does not hold the process open, so the timeout tests below would
+// otherwise end the run early (every later test reported as cancelled). Keep it open until the end.
+const keepAlive = setInterval(() => {}, 1000);
+after(() => clearInterval(keepAlive));
 
 // Fake fetch: answers with a fixed status and body. No real network is used.
 const reply = (status, body) => async () => ({ status, ok: status >= 200 && status < 300, json: async () => body });
@@ -480,4 +485,12 @@ test('without AbortSignal.timeout a stalled body counts as a network failure', a
   });
   const r = await withoutAbortTimeout(() => submitContact(stalled, GOOD, { timeoutMs: 20 }));
   assert.deepEqual(r, { ok: false, error: MESSAGES.network });
+});
+
+test('the request goes to the endpoint given (contact service on another host)', async () => {
+  let seen;
+  const fake = async (url, init) => { seen = { url, init }; return { status: 200, ok: true, json: async () => ({ ok: true }) }; };
+  const r = await submitContact(fake, GOOD, { endpoint: 'https://forms.example.net/api/contact' });
+  assert.equal(r.ok, true);
+  assert.equal(seen.url, 'https://forms.example.net/api/contact');
 });

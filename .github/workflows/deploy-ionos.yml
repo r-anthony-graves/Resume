@@ -1,0 +1,85 @@
+# Builds the site and uploads it to IONOS web hosting over SFTP on every push to master
+# (merged pull requests and the /admin/styles/ "Set as site style" commits both land there).
+# Setup steps: ionos/README.md. Does nothing until the IONOS_SFTP_HOST repository variable is set.
+name: Deploy to IONOS
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy at a time; a newer push waits for the running upload instead of cutting it off.
+concurrency:
+  group: deploy-ionos
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: vars.IONOS_SFTP_HOST != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      REMOTE_DIR: ${{ vars.IONOS_REMOTE_DIR || '/resume' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: |
+            scripts/package-lock.json
+            site/package-lock.json
+
+      - name: Install
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: '1'
+        run: |
+          (cd scripts && npm ci)
+          (cd site && npm ci)
+
+      - name: Build
+        working-directory: site
+        env:
+          # The contact form sends to the contact service on the home server (IONOS hosting has no PHP/Node).
+          PUBLIC_CONTACT_ENDPOINT: ${{ vars.CONTACT_ENDPOINT || 'https://olokunsite.duckdns.org/api/contact' }}
+        run: |
+          export PUPPETEER_EXECUTABLE_PATH="$(command -v google-chrome || command -v chromium)"
+          npm run build
+          test -f dist/index.html
+
+      - name: Add IONOS server files
+        run: cp ionos/htaccess site/dist/.htaccess
+
+      - name: Trust the IONOS SFTP host key
+        env:
+          KNOWN_HOSTS: ${{ secrets.IONOS_SSH_KNOWN_HOSTS }}
+        run: |
+          if [ -z "$KNOWN_HOSTS" ]; then
+            echo "::error::Add the IONOS_SSH_KNOWN_HOSTS secret (see ionos/README.md)."
+            exit 1
+          fi
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Upload
+        env:
+          HOST: ${{ vars.IONOS_SFTP_HOST }}
+          SFTP_USER: ${{ secrets.IONOS_SFTP_USER }}
+          LFTP_PASSWORD: ${{ secrets.IONOS_SFTP_PASSWORD }}
+        run: |
+          sudo apt-get install -y -qq lftp >/dev/null
+          lftp <<EOF
+          set cmd:fail-exit yes
+          set net:max-retries 3
+          set net:timeout 30
+          set sftp:connect-program "ssh -a -x -o StrictHostKeyChecking=yes"
+          open --env-password -u "$SFTP_USER" "sftp://$HOST"
+          mkdir -p -f "$REMOTE_DIR/site"
+          mirror --reverse --delete --parallel=4 --no-perms site/dist/ "$REMOTE_DIR/site/"
+          bye
+          EOF

@@ -2,7 +2,7 @@
 // behaves exactly like the site before settings existed.
 export const STYLES = ['classic', 'board', 'workspace', 'profile', 'bento', 'bento-dark', 'print', 'redline'];
 
-// Name and one-line description of each style, shown on the Settings page (/resume/settings/).
+// Name and one-line description of each style, shown on the Settings page (/admin/styles/).
 export const STYLE_INFO = {
   classic: { label: 'Classic', summary: 'The original layout: summary, work timeline, skills, education and certifications.' },
   board: { label: 'Board', summary: 'Your career as a ticket board: in progress, done and shipped, with details below.' },

@@ -46,6 +46,9 @@ read and write access to **Contents** and **Pull requests**. The token stays in 
 the tab, or on the device if you tick "Remember") and is sent only to `api.github.com`. Anyone can
 open the page, but it can do nothing without a token.
 
+`/admin/styles/` is a separate, quicker page for the style alone: it commits the chosen style
+straight to `master`, with its own sign-in.
+
 The repository and branch it works on are set in `site/src/lib/admin/config.mjs`. Reading the
 messages sent through the contact form is not part of this page: they are in the contact service's
 log on the server, which a static page cannot reach.
@@ -61,6 +64,9 @@ See `contact-service/README.md` for settings and how to run it. Its secrets live
 The server builds from GitHub every 5 minutes with `scripts/publish.mjs` and only switches the
 live site to a build that succeeded. See `scripts/README.md`.
 
+To host the pages on IONOS web hosting, a GitHub Action builds and uploads them on every push to
+`master`; the contact form keeps using the home server's contact service. See `ionos/README.md`.
+
 ## Repository layout
 
 | Path | Purpose |
@@ -69,6 +75,7 @@ live site to a build that succeeded. See `scripts/README.md`.
 | `scripts/` | build, validate and publish helpers, plus one-time migration tools |
 | `contact-service/` | contact form backend |
 | `Documents/` | supporting documents |
+| `ionos/` | IONOS web hosting deploy notes and files (see `ionos/README.md`) |
 
 ## History
 
