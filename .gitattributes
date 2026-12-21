@@ -1,1 +1,2 @@
 scripts/preview/* text eol=lf
+*.cmd text eol=crlf

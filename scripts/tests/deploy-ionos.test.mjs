@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fingerprint, readSettings, listLocal, planMirror, DEFAULT_ENDPOINT } from '../deploy-ionos.mjs';
+import { fingerprint, readSettings, listLocal, planMirror, publicFiles, installedBrowser, DEFAULT_ENDPOINT } from '../deploy-ionos.mjs';
 
 test('fingerprint matches the OpenSSH SHA256 format (base64, no padding)', () => {
   const key = Buffer.from('made-up host key');
@@ -52,4 +52,19 @@ test('planMirror uploads everything and removes only what the build no longer ha
   assert.deepEqual(plan.upload, ['index.html', 'resume/index.html', '_astro/a.css']);
   assert.deepEqual(plan.deleteFiles, ['old/page.html', '_astro/old.css']);
   assert.deepEqual(plan.deleteDirs, ['old/deep', 'old'], 'deepest first, kept folders untouched');
+});
+
+test('the admin pages are never uploaded, and copies already online are removed', () => {
+  const files = publicFiles(['admin/index.html', 'admin/styles/bento/index.html', 'index.html', 'resume/index.html']);
+  assert.deepEqual(files, ['index.html', 'resume/index.html']);
+  const plan = planMirror(files, ['index.html', 'admin/index.html', 'admin/styles/index.html'], ['admin', 'admin/styles', 'resume']);
+  assert.deepEqual(plan.deleteFiles, ['admin/index.html', 'admin/styles/index.html']);
+  assert.deepEqual(plan.deleteDirs, ['admin/styles', 'admin']);
+});
+
+test('installedBrowser finds Edge, then Chrome, or nothing', () => {
+  const env = { 'ProgramFiles(x86)': 'C:\\PF86', ProgramFiles: 'C:\\PF' };
+  assert.match(installedBrowser(env, () => true), /^C:\\PF86\\Microsoft\\Edge\\.*msedge\.exe$/);
+  assert.match(installedBrowser(env, (p) => p.includes('chrome')), /chrome\.exe$/);
+  assert.equal(installedBrowser(env, () => false), undefined);
 });

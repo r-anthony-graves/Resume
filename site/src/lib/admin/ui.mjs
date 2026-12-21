@@ -1,6 +1,8 @@
-// The admin page: sign in with a GitHub token, edit the content, open a pull request.
+// The admin page. On the owner's PC (scripts/admin.mjs) it opens without a sign-in and publishes
+// to raygraves.com. On the home server's copy: sign in with a GitHub token, open a pull request.
 import { ADMIN_REPO, FILE_FOLDERS, FILE_NAME, MAX_UPLOAD_BYTES } from './config.mjs';
 import { createClient, serializeContent } from './github.mjs';
+import { findLocal, publishContent } from './local.mjs';
 import { contentErrors } from './schema-check.mjs';
 import { changedKeys, fileUse } from './model.mjs';
 import { h, renderObject, renderList } from './form.mjs';
@@ -38,7 +40,7 @@ function readFileBase64(file) {
 }
 
 export function start(root, schema, { fetch: fetchFn } = {}) {
-  const state = { client: null, original: null, data: null, baseSha: '', files: {}, section: 'style', openPulls: [], saved: null };
+  const state = { client: null, original: null, data: null, baseSha: '', files: {}, section: 'style', openPulls: [], saved: null, local: false };
 
   const dirtyKeys = () => changedKeys(state.original, state.data);
   const pendingCount = () => Object.values(state.files).reduce((n, f) => n + f.pending.size, 0);
@@ -100,6 +102,24 @@ export function start(root, schema, { fetch: fetchFn } = {}) {
     }
   }
 
+  // ---- on the owner's PC: no sign-in ----
+  function openLocal(info) {
+    state.local = true;
+    state.original = JSON.parse(info.text);
+    state.data = JSON.parse(info.text);
+    state.baseSha = info.version;
+    state.files = Object.fromEntries(Object.keys(FILE_FOLDERS).map((f) => [f, { existing: info.folders[f] || [], pending: new Map() }]));
+    state.openPulls = [];
+    state.saved = null;
+    showEditor();
+  }
+
+  async function reload() {
+    if (!state.local) return connect(sessionStorage.getItem(TOKEN_KEY), false);
+    const info = await findLocal(fetchFn);
+    if (info) openLocal(info); else panel.append(h('p', { class: 'field-error', role: 'alert' }, 'The admin program on this PC is not answering. Start it again.'));
+  }
+
   // ---- editor ----
   let nav, panel, status;
   const ctx = () => ({ root: schema, data: state.data, files: state.files, touch: refreshStatus, upload: addUpload });
@@ -112,13 +132,13 @@ export function start(root, schema, { fetch: fetchFn } = {}) {
       h('div', { class: 'admin-bar' }, status,
         h('div', { class: 'btn-row' },
           h('button', { class: 'btn btn-small', type: 'button', onclick: () => go('save') }, 'Review & save'),
-          h('button', { class: 'btn btn-outline btn-small', type: 'button', onclick: () => {
+          state.local ? null : h('button', { class: 'btn btn-outline btn-small', type: 'button', onclick: () => {
             if (isDirty() && !confirm('Sign out and lose the changes you have not saved?')) return;
             forgetToken(); state.data = null; showSignIn();
           } }, 'Sign out'))),
-      state.openPulls.length ? h('div', { class: 'admin-note' },
+      ...(state.openPulls.length ? [h('div', { class: 'admin-note' },
         `${state.openPulls.length === 1 ? 'An earlier admin pull request is' : `${state.openPulls.length} earlier admin pull requests are`} still open. Editing starts from ${ADMIN_REPO.branch}, so those changes are not shown here until merged: `,
-        state.openPulls.flatMap((p, i) => [i ? ', ' : '', h('a', { href: p.url, target: '_blank', rel: 'noopener' }, `#${p.number} ${p.title}`)])) : null,
+        state.openPulls.flatMap((p, i) => [i ? ', ' : '', h('a', { href: p.url, target: '_blank', rel: 'noopener' }, `#${p.number} ${p.title}`)]))] : []),
       h('div', { class: 'admin-layout' }, nav, panel));
     go(state.section);
   }
@@ -142,7 +162,7 @@ export function start(root, schema, { fetch: fetchFn } = {}) {
   function go(id) {
     state.section = id;
     const s = SECTIONS.find((x) => x.id === id);
-    panel.replaceChildren(h('h2', {}, s.label), ...[].concat(renderSection(id)));
+    panel.replaceChildren(h('h2', {}, s.label), ...[].concat(renderSection(id)).filter(Boolean));
     refreshStatus();
   }
 
@@ -209,7 +229,7 @@ export function start(root, schema, { fetch: fetchFn } = {}) {
 
   function renderFiles() {
     const use = fileUse(state.data);
-    const out = [h('p', { class: 'meta' }, 'Images and PDFs that content points to. Uploads are added to the pull request when you save. To attach a file to an entry, pick it in that entry\'s file field.')];
+    const out = [h('p', { class: 'meta' }, 'Images and PDFs that content points to. Uploads are added when you save. To attach a file to an entry, pick it in that entry\'s file field.')];
     for (const folder of Object.keys(FILE_FOLDERS)) {
       const store = state.files[folder];
       const names = [...new Set([...store.existing, ...store.pending.keys()])].sort();
@@ -234,28 +254,37 @@ export function start(root, schema, { fetch: fetchFn } = {}) {
 
   // ---- review & save ----
   function renderSave() {
+    if (state.saved && state.local) {
+      return [h('p', { class: 'admin-ok' }, 'Published. raygraves.com now shows these changes.'),
+        state.saved.note ? h('p', {}, state.saved.note) : null,
+        h('div', { class: 'btn-row' }, h('button', { class: 'btn btn-outline', type: 'button', onclick: reload }, 'Keep editing'))];
+    }
     if (state.saved) {
       return [h('p', { class: 'admin-ok' }, `Pull request #${state.saved.number} is open.`),
         h('p', {}, `Review and merge it on GitHub. The server publishes a merged change within about five minutes. Until it is merged, ${ADMIN_REPO.branch} does not have these changes, so reload after merging to edit again.`),
         h('div', { class: 'btn-row' },
           h('a', { class: 'btn', href: state.saved.url, target: '_blank', rel: 'noopener' }, 'Open the pull request'),
-          h('button', { class: 'btn btn-outline', type: 'button', onclick: () => connect(sessionStorage.getItem(TOKEN_KEY), false) }, `Reload from ${ADMIN_REPO.branch}`))];
+          h('button', { class: 'btn btn-outline', type: 'button', onclick: reload }, `Reload from ${ADMIN_REPO.branch}`))];
     }
     const keys = dirtyKeys();
     const uploads = Object.entries(state.files).flatMap(([folder, f]) => [...f.pending].map(([name, v]) => ({ folder, name, ...v })));
     const fileSets = Object.fromEntries(Object.entries(state.files).map(([f, s]) => [f, new Set([...s.existing, ...s.pending.keys()])]));
     const errors = contentErrors(schema, state.data, fileSets);
     const nothing = keys.length === 0 && uploads.length === 0;
+    const saveLabel = state.local ? 'Save and publish' : 'Open pull request';
     const names = [...keys.map((k) => KEY_LABELS[k] || k), ...(uploads.length ? [`${uploads.length} file${uploads.length === 1 ? '' : 's'}`] : [])];
     const title = h('input', { id: 'admin-title', type: 'text', maxlength: 120, value: `Admin: update ${names.join(', ').toLowerCase()}`.slice(0, 120) });
     const notes = h('textarea', { id: 'admin-notes', rows: 3 });
     const error = h('p', { class: 'field-error', role: 'alert' });
-    const button = h('button', { class: 'btn', type: 'button', disabled: nothing || errors.length > 0 }, 'Open pull request');
+    const button = h('button', { class: 'btn', type: 'button', disabled: nothing || errors.length > 0 }, saveLabel);
     button.addEventListener('click', async () => {
-      button.disabled = true; button.textContent = 'Saving…'; error.textContent = '';
+      button.disabled = true; button.textContent = state.local ? 'Publishing… (a minute or two)' : 'Saving…'; error.textContent = '';
       try {
         const summary = [...keys.map((k) => `- ${KEY_LABELS[k] || k}`), ...uploads.map((u) => `- File: site/public/${u.folder}/${u.name}`)].join('\n');
-        state.saved = await state.client.savePullRequest({
+        if (state.local) {
+          state.saved = await publishContent({ version: state.baseSha, content: serializeContent(state.data), title: title.value,
+            uploads: uploads.map(({ folder, name, base64 }) => ({ folder, name, base64 })) }, fetchFn);
+        } else state.saved = await state.client.savePullRequest({
           baseBranch: ADMIN_REPO.branch, baseSha: state.baseSha, content: serializeContent(state.data), uploads,
           title: title.value.trim() || 'Admin: update content',
           body: `${notes.value.trim() ? `${notes.value.trim()}\n\n` : ''}Changed from the admin page:\n\n${summary}\n`,
@@ -263,23 +292,26 @@ export function start(root, schema, { fetch: fetchFn } = {}) {
         go('save');
       } catch (e) {
         error.textContent = `Not saved. ${e.message}`;
-        button.disabled = false; button.textContent = 'Open pull request';
+        button.disabled = false; button.textContent = saveLabel;
       }
     });
     return [
       nothing ? h('p', { class: 'meta' }, 'Nothing has changed yet.') : h('div', {},
-        h('p', {}, 'This will be in the pull request:'),
+        h('p', {}, state.local ? 'This will be published:' : 'This will be in the pull request:'),
         h('ul', {}, keys.map((k) => h('li', {}, KEY_LABELS[k] || k)), uploads.map((u) => h('li', {}, `File: ${u.folder}/${u.name} (${Math.max(1, Math.round(u.size / 1024))} KB)`)))),
       errors.length ? h('div', { class: 'admin-errors', role: 'alert' },
         h('strong', {}, `Fix ${errors.length === 1 ? 'this problem' : `these ${errors.length} problems`} before saving:`),
         h('ul', {}, errors.map((e) => h('li', {}, e)))) : (nothing ? null : h('p', { class: 'admin-ok' }, 'The content passes every check.')),
-      h('div', { class: 'field' }, h('label', { for: 'admin-title' }, 'Pull request title'), title),
-      h('div', { class: 'field' }, h('label', { for: 'admin-notes' }, 'Notes ', h('span', { class: 'optional' }, '(optional)')), notes),
+      h('div', { class: 'field' }, h('label', { for: 'admin-title' }, state.local ? 'Short description' : 'Pull request title'), title),
+      state.local ? null : h('div', { class: 'field' }, h('label', { for: 'admin-notes' }, 'Notes ', h('span', { class: 'optional' }, '(optional)')), notes),
       error,
       h('div', { class: 'btn-row' }, button),
     ];
   }
 
-  const stored = sessionStorage.getItem(TOKEN_KEY) || localStorage.getItem(TOKEN_KEY);
-  if (stored) connect(stored, false); else showSignIn();
+  return findLocal(fetchFn).then((info) => {
+    if (info) return openLocal(info);
+    const stored = sessionStorage.getItem(TOKEN_KEY) || localStorage.getItem(TOKEN_KEY);
+    return stored ? connect(stored, false) : showSignIn();
+  });
 }

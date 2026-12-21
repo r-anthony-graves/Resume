@@ -21,7 +21,8 @@ There are two ways to publish them; use one:
    existing `site/dist`; `--dry-run` only shows what would change.
 
 The upload makes the remote `site` folder match `site/dist`: files the build no longer has are removed.
-The build needs Chrome or Edge for `resume.pdf` (`PUPPETEER_EXECUTABLE_PATH`, see the main README).
+The `/admin/` pages are left out; they run on the PC only (see "Admin page" in the main README).
+The build needs Chrome or Edge for `resume.pdf`; on Windows it finds an installed one by itself (or set `PUPPETEER_EXECUTABLE_PATH`, see the main README).
 
 The **contact form** stays on the home server: the built pages send it to
 `https://olokunsite.duckdns.org/api/contact` (the Node service in `contact-service/` behind nginx).
