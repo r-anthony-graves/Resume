@@ -11,6 +11,7 @@
 .admin-nav { display: flex; flex-direction: column; gap: .15rem; position: sticky; top: 1rem; }
 .admin-nav-item { text-align: left; background: none; border: 0; border-radius: 8px; padding: .5rem .75rem; font: inherit; color: var(--body); cursor: pointer; }
 .admin-nav-item:hover { background: var(--tint); }
+.admin-nav-item:disabled { opacity: .45; cursor: default; background: none; }
 .admin-nav-item.active { background: var(--accent); color: #fff; font-weight: 600; }
 .admin-dot { color: var(--danger); font-weight: 700; }
 .admin-nav-item.active .admin-dot { color: #fff; }

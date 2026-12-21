@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { schemaErrors, crossErrors, contentErrors } from '../src/lib/admin/schema-check.mjs';
-import { fieldInfo, newItem, itemLabel, storeText, changedKeys, fileUse, labelFor } from '../src/lib/admin/model.mjs';
+import { fieldInfo, newItem, itemLabel, storeText, changedKeys, fileUse, labelFor, makeId } from '../src/lib/admin/model.mjs';
 import { createClient, serializeContent, branchName } from '../src/lib/admin/github.mjs';
 import { validateContent } from '../../scripts/validate-content.mjs';
 import { buildSite, makePublicDir, readPage, writeFixture, TINY_PDF } from './helpers.mjs';
@@ -39,6 +39,9 @@ const BREAKS = {
   'missing required field': (d) => { delete d.personal_info.summary; },
   'unknown field': (d) => { d.personal_info.nickname = 'x'; },
   'bad email': (d) => { d.personal_info.email = 'nobody'; },
+  'email with two dots in a row': (d) => { d.personal_info.email = 'a@b..com'; },
+  'email starting with a dot': (d) => { d.personal_info.email = '.a@b.com'; },
+  'email with an accented letter': (d) => { d.personal_info.email = 'jos\u00e9@x.com'; },
   'bad date': (d) => { d.work_experience[0].start_date = '2024-02-30'; },
   'null where a date is required': (d) => { d.work_experience[0].start_date = null; },
   'text too long': (d) => { d.personal_info.phone = '1'.repeat(21); },
@@ -117,6 +120,13 @@ test('labels, changed keys and file use', () => {
   assert.equal(fileUse(a).certifications['fixture-cert.pdf'], 1);
 });
 
+test('a new id is made without crypto.randomUUID, which plain HTTP pages do not have', () => {
+  const noUuid = { getRandomValues: (a) => a.fill(171) };
+  assert.equal(makeId(noUuid), 'ab'.repeat(16));
+  assert.match(makeId(), /^[0-9a-f]{32}$/);
+  assert.deepEqual(schemaErrors(schema, { ...full(), skills: [{ id: makeId(noUuid), name: 'x', level: 'expert' }] }), []);
+});
+
 // ---- GitHub client ----
 
 function fakeGitHub(routes) {
@@ -173,6 +183,20 @@ test('saving makes one commit on a new branch and a pull request; the base branc
   assert.deepEqual(body('/git/refs'), { ref: 'refs/heads/admin/edit-x', sha: 'commit1' });
   assert.deepEqual(body('/pulls'), { title: 'Admin: update skills', body: '', head: 'admin/edit-x', base: 'master' });
   assert.ok(calls.every((c) => !['PATCH', 'PUT', 'DELETE'].includes(c.method)));
+});
+
+test('when the pull request cannot be opened, the new branch is removed again', async () => {
+  const calls = [];
+  const fetch = async (url, init) => {
+    const path = url.replace('https://api.github.com/repos/o/r', '');
+    calls.push(`${init.method} ${path}`);
+    if (init.method === 'POST' && path === '/pulls') return { ok: false, status: 403, json: async () => ({ message: 'Resource not accessible' }) };
+    return { ok: true, status: 200, json: async () => ({ sha: 's', tree: { sha: 't' } }) };
+  };
+  const client = createClient({ token: 't', owner: 'o', repo: 'r', fetch });
+  await assert.rejects(client.savePullRequest({ baseBranch: 'master', baseSha: 'abc', content: '{}\n', title: 'x', branch: 'admin/edit-x' }),
+    (e) => e.status === 403 && /could not be opened/.test(e.message) && !/was left on GitHub/.test(e.message));
+  assert.equal(calls.at(-1), 'DELETE /git/refs/heads/admin/edit-x');
 });
 
 test('a refused token gives a plain message', async () => {
