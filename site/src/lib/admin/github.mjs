@@ -95,7 +95,16 @@ export function createClient({ token, owner, repo, fetch: fetchFn = globalThis.f
       const newTree = await json('POST', '/git/trees', { base_tree: parent.tree.sha, tree });
       const commit = await json('POST', '/git/commits', { message: title, tree: newTree.sha, parents: [baseSha] });
       await json('POST', '/git/refs', { ref: `refs/heads/${branch}`, sha: commit.sha });
-      const pull = await json('POST', '/pulls', { title, body, head: branch, base: baseBranch });
+      let pull;
+      try {
+        pull = await json('POST', '/pulls', { title, body, head: branch, base: baseBranch });
+      } catch (e) {
+        // The branch exists but has no pull request. Take it away again so a retry starts clean.
+        let left = '';
+        try { await call('DELETE', `/git/refs/heads/${encodePath(branch)}`); }
+        catch { left = ` The branch ${branch} was left on GitHub; delete it there.`; }
+        throw new GitHubError(e.status, `The pull request could not be opened. ${e.message}${left}`);
+      }
       return { number: pull.number, url: pull.html_url, branch };
     },
   };
