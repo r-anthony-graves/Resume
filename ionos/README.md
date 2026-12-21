@@ -20,6 +20,21 @@ There are two ways to publish them; use one:
 4. Publish with `node scripts/deploy-ionos.mjs` (builds, then uploads). `--skip-build` uploads the
    existing `site/dist`; `--dry-run` only shows what would change.
 
+### One command, for a person or an assistant
+
+After steps 2 and 3 above have been done once on a computer, this publishes with no questions asked:
+
+```
+node scripts/deploy.mjs
+```
+
+It switches nothing and edits nothing: it gets the latest `master` (and stops if this folder is on
+another branch or has changed files), installs packages when they are missing or the lock file
+changed, finds Chrome or Edge by itself, then builds and uploads. `--dry-run` uploads nothing;
+`--no-pull` publishes the files as they are. The last line it prints is always `DEPLOY OK: ...` or
+`DEPLOY FAILED: ...` with the reason, and the exit code is 0 only when it worked, so an assistant
+such as Seven can run it and report that line.
+
 The upload makes the remote `site` folder match `site/dist`: files the build no longer has are removed.
 The build needs Chrome or Edge for `resume.pdf` (`PUPPETEER_EXECUTABLE_PATH`, see the main README).
 
