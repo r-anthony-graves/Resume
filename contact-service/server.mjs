@@ -42,7 +42,13 @@ export function listenLocal(server, port, cb) {
   return server.listen(port, HOST, cb);
 }
 
+// allowedOrigin: one origin, or several separated by commas (for example the site with and without www).
+export function parseOrigins(allowedOrigin = '') {
+  return String(allowedOrigin).split(',').map((o) => o.trim()).filter(Boolean);
+}
+
 export function createContactServer({ mailer, limiter, logFile, allowedOrigin = '', trustProxy = false }) {
+  const origins = parseOrigins(allowedOrigin);
   const server = http.createServer(async (req, res) => {
     try {
       await handle(req, res);
@@ -57,9 +63,9 @@ export function createContactServer({ mailer, limiter, logFile, allowedOrigin = 
     if (req.url !== '/api/contact') return json(res, 404, { ok: false });
 
     const origin = req.headers.origin;
-    const originOk = !allowedOrigin || origin === allowedOrigin;
-    if (allowedOrigin) res.setHeader('vary', 'origin');
-    if (allowedOrigin && originOk) res.setHeader('access-control-allow-origin', allowedOrigin);
+    const originOk = !origins.length || origins.includes(origin);
+    if (origins.length) res.setHeader('vary', 'origin');
+    if (origins.length && originOk) res.setHeader('access-control-allow-origin', origin);
 
     if (req.method === 'OPTIONS') {
       if (!originOk) return json(res, 403, { ok: false });

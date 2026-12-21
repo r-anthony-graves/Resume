@@ -21,7 +21,7 @@ Optional:
 | `SMTP_PORT` | mail server port |
 | `SMTP_SECURE` | implicit TLS on connect |
 | `SMTP_USER`, `SMTP_PASS` | mail login, if the mail host needs one |
-| `ALLOWED_ORIGIN` | exact origin of the site, scheme plus host (`https://www.example.com` and `https://example.com` are different origins) |
+| `ALLOWED_ORIGIN` | exact origin of the site, scheme plus host (`https://www.example.com` and `https://example.com` are different origins); several can be given separated by commas |
 | `TRUST_PROXY` | `1` only when nginx sits in front (uses the `X-Forwarded-For` it sets for the rate limit) |
 | `PORT` | listen port, default 8787 |
 | `CONTACT_LOG` | log file; default `contacts.jsonl` next to `server.mjs` |

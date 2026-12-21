@@ -43,22 +43,16 @@ jobs:
 
       - name: Build
         working-directory: site
+        env:
+          # The contact form sends to the contact service on the home server (IONOS hosting has no PHP/Node).
+          PUBLIC_CONTACT_ENDPOINT: ${{ vars.CONTACT_ENDPOINT || 'https://olokunsite.duckdns.org/api/contact' }}
         run: |
           export PUPPETEER_EXECUTABLE_PATH="$(command -v google-chrome || command -v chromium)"
           npm run build
           test -f dist/index.html
 
       - name: Add IONOS server files
-        env:
-          MAIL_TO: ${{ vars.CONTACT_MAIL_TO }}
-          MAIL_FROM: ${{ vars.CONTACT_MAIL_FROM }}
-          ALLOWED_ORIGINS: ${{ vars.CONTACT_ALLOWED_ORIGINS }}
-        run: |
-          cp ionos/htaccess site/dist/.htaccess
-          mkdir -p site/dist/api
-          cp ionos/api/contact.php site/dist/api/contact.php
-          mkdir -p "$RUNNER_TEMP/private"
-          node ionos/write-config.mjs "$RUNNER_TEMP/private/contact-config.php"
+        run: cp ionos/htaccess site/dist/.htaccess
 
       - name: Trust the IONOS SFTP host key
         env:
@@ -86,9 +80,6 @@ jobs:
           set sftp:connect-program "ssh -a -x -o StrictHostKeyChecking=yes"
           open --env-password -u "$SFTP_USER" "sftp://$HOST"
           mkdir -p -f "$REMOTE_DIR/site"
-          mkdir -p -f "$REMOTE_DIR/private"
-          chmod 700 "$REMOTE_DIR/private"
-          put -O "$REMOTE_DIR/private" "$RUNNER_TEMP/private/contact-config.php"
           mirror --reverse --delete --parallel=4 --no-perms site/dist/ "$REMOTE_DIR/site/"
           bye
           EOF
