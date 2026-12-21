@@ -1,0 +1,21 @@
+---
+// Admin page: static like the rest of the site. All editing happens in the browser, and a change
+// reaches the site only as a GitHub pull request (see src/lib/admin/).
+import Layout from '../../layouts/Layout.astro';
+import '../../styles/admin.css';
+---
+<Layout title="Site admin" noindex>
+  <header class="page-head">
+    <span class="eyebrow">Admin</span>
+    <h1>Site admin</h1>
+  </header>
+  <div id="admin-app">
+    <noscript><p>The admin page needs JavaScript.</p></noscript>
+  </div>
+</Layout>
+
+<script>
+  import schema from '../../content/resume.schema.json';
+  import { start } from '../../lib/admin/ui.mjs';
+  start(document.getElementById('admin-app'), schema);
+</script>
