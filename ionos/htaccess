@@ -3,12 +3,9 @@
 # so the redirect cannot loop behind IONOS's front end.
 
 Options -Indexes
-DirectoryIndex index.html index.php
+DirectoryIndex index.html
 
 RewriteEngine On
-
-# The contact form posts to /api/contact (no trailing slash, no extension).
-RewriteRule ^api/contact$ api/contact.php [L]
 
 # Never serve dotfiles other than the ACME challenge folder used for certificates.
 RewriteRule (^|/)\.(?!well-known/) - [F]

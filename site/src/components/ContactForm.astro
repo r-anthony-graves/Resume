@@ -2,8 +2,11 @@
 // The contact form and its script. Rendered only when settings.contact_form is not false.
 import states from '../content/states.json';
 const { email } = Astro.props as { email: string };
+// Where the form sends. Set PUBLIC_CONTACT_ENDPOINT at build time when the contact service runs on
+// another host (the IONOS deploy does this); otherwise the same site's /api/contact.
+const endpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT || '/api/contact';
 ---
-<form id="contactForm" method="post" action="/api/contact" class="card">
+<form id="contactForm" method="post" action={endpoint} class="card">
     <noscript>
         <div class="alert alert-error" role="alert">
             The message form needs JavaScript. Please email me directly at <a href={`mailto:${email}`}>{email}</a>.
@@ -72,10 +75,12 @@ const { email } = Astro.props as { email: string };
 <script>
   import { attachContactForm } from '../lib/contact-client.mjs';
 
+  const form = document.getElementById('contactForm');
   attachContactForm({
-    form: document.getElementById('contactForm'),
+    form,
     button: document.getElementById('contactSubmit'),
     status: document.getElementById('contactStatus'),
     fetchFn: (url, init) => window.fetch(url, init),
+    endpoint: form?.getAttribute('action') || undefined,
   });
 </script>
