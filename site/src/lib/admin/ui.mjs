@@ -150,9 +150,10 @@ export function start(root, schema, { fetch: fetchFn } = {}) {
     nav.replaceChildren(...SECTIONS.map((s) => {
       const changed = s.keys.some((k) => dirty.has(k)) || (s.id === 'files' && uploads > 0);
       return h('button', { type: 'button', class: `admin-nav-item${s.id === state.section ? ' active' : ''}`,
-        'aria-current': s.id === state.section ? 'page' : null, onclick: () => go(s.id) },
+        'aria-current': s.id === state.section ? 'page' : null, disabled: !!state.saved && s.id !== 'save', onclick: () => go(s.id) },
         s.label, changed ? h('span', { class: 'admin-dot', title: 'Changed' }, ' •') : null);
     }));
+    if (state.saved) { status.textContent = state.local ? 'Published. Choose Keep editing to make more changes.' : `Saved as pull request #${state.saved.number}. Reload to edit again.`; return; }
     const parts = [];
     if (dirty.size) parts.push(`${dirty.size} section${dirty.size === 1 ? '' : 's'} changed`);
     if (uploads) parts.push(`${uploads} file${uploads === 1 ? '' : 's'} to upload`);
@@ -160,6 +161,9 @@ export function start(root, schema, { fetch: fetchFn } = {}) {
   }
 
   function go(id) {
+    // Once a pull request is open, further edits could not be saved: only the result is shown
+    // until the content is reloaded.
+    if (state.saved) id = 'save';
     state.section = id;
     const s = SECTIONS.find((x) => x.id === id);
     panel.replaceChildren(h('h2', {}, s.label), ...[].concat(renderSection(id)).filter(Boolean));

@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { loadEnvFile } from '../contact-service/env-file.mjs';
+import { findBrowser } from './deploy.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const DEFAULT_ENDPOINT = 'https://olokunsite.duckdns.org/api/contact';
@@ -89,13 +90,6 @@ async function listRemote(sftp, base, prefix = '') {
   return { files, dirs };
 }
 
-// The Edge or Chrome already on a Windows PC, for the PDF step when PUPPETEER_EXECUTABLE_PATH is not set.
-export function installedBrowser(env = process.env, exists = existsSync) {
-  const places = [env['ProgramFiles(x86)'], env.ProgramFiles, env.LOCALAPPDATA].filter(Boolean);
-  const names = ['Microsoft\\Edge\\Application\\msedge.exe', 'Google\\Chrome\\Application\\chrome.exe'];
-  return names.flatMap((n) => places.map((p) => `${p}\\${n}`)).find((p) => exists(p));
-}
-
 function run(cmd, args, opts) {
   const r = spawnSync(cmd, args, { stdio: 'inherit', shell: process.platform === 'win32', ...opts });
   if (r.status !== 0) throw new Error(`${cmd} ${args.join(' ')} failed`);
@@ -115,7 +109,7 @@ async function main(argv) {
   if (!skipBuild) {
     console.log('Building the site...');
     if (process.platform === 'win32' && !process.env.PUPPETEER_EXECUTABLE_PATH) {
-      const browser = installedBrowser();
+      const browser = findBrowser(process.platform, process.env);
       if (browser) process.env.PUPPETEER_EXECUTABLE_PATH = browser;
     }
     run('npm', ['run', 'build'], { cwd: join(ROOT, 'site'), env: { ...process.env, PUBLIC_CONTACT_ENDPOINT: s.endpoint } });

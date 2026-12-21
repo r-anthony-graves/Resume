@@ -45,8 +45,11 @@ export function fieldInfo(root, table, key, rawNode) {
   return info;
 }
 
-export function makeId() {
-  return globalThis.crypto.randomUUID().replace(/-/g, '');
+// crypto.randomUUID exists only on HTTPS and localhost; getRandomValues also works on plain HTTP,
+// which is how the LAN preview is served.
+export function makeId(cryptoObj = globalThis.crypto) {
+  if (typeof cryptoObj.randomUUID === 'function') return cryptoObj.randomUUID().replace(/-/g, '');
+  return Array.from(cryptoObj.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 const today = () => new Date().toISOString().slice(0, 10);

@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fingerprint, readSettings, listLocal, planMirror, publicFiles, installedBrowser, DEFAULT_ENDPOINT } from '../deploy-ionos.mjs';
+import { fingerprint, readSettings, listLocal, planMirror, publicFiles, DEFAULT_ENDPOINT } from '../deploy-ionos.mjs';
 
 test('fingerprint matches the OpenSSH SHA256 format (base64, no padding)', () => {
   const key = Buffer.from('made-up host key');
@@ -60,11 +60,4 @@ test('the admin pages are never uploaded, and copies already online are removed'
   const plan = planMirror(files, ['index.html', 'admin/index.html', 'admin/styles/index.html'], ['admin', 'admin/styles', 'resume']);
   assert.deepEqual(plan.deleteFiles, ['admin/index.html', 'admin/styles/index.html']);
   assert.deepEqual(plan.deleteDirs, ['admin/styles', 'admin']);
-});
-
-test('installedBrowser finds Edge, then Chrome, or nothing', () => {
-  const env = { 'ProgramFiles(x86)': 'C:\\PF86', ProgramFiles: 'C:\\PF' };
-  assert.match(installedBrowser(env, () => true), /^C:\\PF86\\Microsoft\\Edge\\.*msedge\.exe$/);
-  assert.match(installedBrowser(env, (p) => p.includes('chrome')), /chrome\.exe$/);
-  assert.equal(installedBrowser(env, () => false), undefined);
 });
