@@ -1,55 +1,60 @@
 # Résumé site
 
-A static résumé site built with [Astro](https://astro.build). It builds to plain HTML plus a
-`resume.pdf`, with no database and no server-side code on the page itself.
+A résumé and portfolio site written as plain HTML and CSS. There is no generator and no build step:
+every page is an ordinary `.html` file in `site/`, and what you see in the file is what is published.
 
-## Where the content lives
+## Preview
 
-- `site/src/content/resume.json`: all résumé text and data.
-- `site/src/content/resume.schema.json`: the schema the build checks `resume.json` against.
-- `site/public/achievements/`, `site/public/certifications/`, `site/public/projects/`: files
-  (images, PDFs) the content points to.
+Open `site/index.html` in PyCharm and use the built-in preview, or the browser icons at the top right
+of the editor. Every link, image and stylesheet path is relative, so the pages work from any folder
+and need no server. Double-clicking `site/index.html` in the file manager works too.
 
-Change content by editing `resume.json` (and adding files under `site/public/`), not the page code.
-The assistant Seven edits `resume.json` through pull requests; nothing goes live until a pull
-request is merged.
+Only the contact form needs a server: in a preview it shows, but sending a message fails.
 
-## Build and test
+## Where things are
 
-Needs Node 20.12 or newer.
+| Path | What it is |
+| --- | --- |
+| `site/index.html` | home page |
+| `site/resume/index.html` | the Résumé page (Profile style) |
+| `site/resume/<section>/index.html` | Experience, Education, Skills, Projects, Showcase, Achievements, Contact |
+| `site/styles/index.html` | gallery of the eight résumé styles |
+| `site/styles/<style>/index.html` | the Résumé page in one style: `classic`, `board`, `workspace`, `profile`, `bento`, `bento-dark`, `print`, `redline` |
+| `site/resume-print/index.html` | the page `resume.pdf` is made from |
+| `site/css/site.css` | the look shared by every page |
+| `site/css/resume-styles/` | one stylesheet per résumé style, plus `common.css` |
+| `site/js/` | the contact form and the achievement viewer |
+| `site/images/`, `site/achievements/` | pictures and certificate files |
+| `site/resume.pdf` | the PDF résumé |
+
+## Changing content
+
+Edit the HTML. Text that appears on several pages has to be changed on each of them:
+
+- The **headline** under the name is in the header of every page, and in each style page.
+- The **summary**, jobs, skills and certifications are on the Résumé page, their own section pages,
+  the eight pages under `site/styles/` and the print page.
+
+Searching the `site` folder for the old text (Ctrl+Shift+F in PyCharm) finds every copy.
+
+To make another style the one visitors see, copy `site/styles/<style>/index.html` over
+`site/resume/index.html`, then in the copy change each `../../` at the start of a path to `../`
+and remove the "Preview of the ... style" line and the `noindex` line in the head.
+
+After changing the print page, refresh the PDF: `cd site && npm run pdf` (needs Chrome or Edge;
+set `PUPPETEER_EXECUTABLE_PATH` to it). The IONOS deploy also does this by itself.
+
+## Check and publish
+
+Needs Node 20.12 or newer. The site itself has no packages to install.
 
 ```
-cd scripts && PUPPETEER_SKIP_DOWNLOAD=1 npm ci
-cd ../site && npm ci
-npm run build      # validates content, builds site/dist, writes dist/resume.pdf
-npm test
+cd site
+npm test           # every link and file path resolves, on every page
+npm run build      # copies the pages to site/dist for publishing; nothing is generated
 ```
 
-The PDF step needs a Chrome, Chromium or Edge binary: set `PUPPETEER_EXECUTABLE_PATH` to it
-before `npm run build`. Tests for the helper scripts: `cd scripts && npm test`.
-
-## Admin page
-
-The admin page is private: it runs on the owner's PC only, has no sign-in, and is never uploaded to
-raygraves.com. Double-click `admin.cmd` (or run `node scripts/admin.mjs`) and leave its window open.
-It needs the one-time setup in `ionos/README.md` ("Deploy from your PC"), plus `npm ci` in `site`.
-
-- `http://localhost:4500/admin/styles/` shows all eight résumé styles. **Set as site style** publishes one.
-- `http://localhost:4500/admin/` edits everything in `resume.json`, switches sections, the contact form
-  and the PDF links on or off, and uploads images and PDFs. **Save and publish** publishes the edits.
-
-Both write the change to this copy of the repository, run `scripts/deploy-ionos.mjs`, then commit the
-change to `master` and push it. If the build or upload fails, the files are put back as they were. On a
-branch other than `master` the change is published but not committed, and the page says so. Only this PC
-can reach the page: it listens on `127.0.0.1` and refuses calls from other websites.
-
-The home server's copy of the site also has `/admin/`, built from the same files. There it asks for a
-fine-grained GitHub token (**Contents** and **Pull requests**, read and write) and works through GitHub.
-Those changes reach raygraves.com the next time it is published from the PC.
-
-The repository and branch it works on are set in `site/src/lib/admin/config.mjs`. Reading the
-messages sent through the contact form is not part of this page: they are in the contact service's
-log on the server, which a static page cannot reach.
+Tests for the helper scripts: `cd scripts && PUPPETEER_SKIP_DOWNLOAD=1 npm ci && npm test`.
 
 ## Contact service
 
@@ -59,25 +64,27 @@ See `contact-service/README.md` for settings and how to run it. Its secrets live
 
 ## Publishing
 
-The server builds from GitHub every 5 minutes with `scripts/publish.mjs` and only switches the
-live site to a build that succeeded. See `scripts/README.md`.
+The pages are hosted on IONOS web hosting at `raygraves.com` and published from the PC with
+`node scripts/deploy.mjs`; the contact form keeps using the home server's contact service. See
+`ionos/README.md`.
 
-To host the pages on IONOS web hosting, a GitHub Action builds and uploads them on every push to
-`master`; the contact form keeps using the home server's contact service. See `ionos/README.md`.
+The home server also builds from GitHub every 5 minutes with `scripts/publish.mjs` and only switches
+its copy to a build that succeeded. See `scripts/README.md`.
 
 ## Repository layout
 
 | Path | Purpose |
 | --- | --- |
-| `site/` | the Astro site, content and its tests |
-| `scripts/` | build, validate and publish helpers, plus one-time migration tools |
+| `site/` | the pages, styles, scripts, pictures and their tests |
+| `scripts/` | copy, publish and deploy helpers |
 | `contact-service/` | contact form backend |
 | `Documents/` | supporting documents |
 | `ionos/` | IONOS web hosting deploy notes and files (see `ionos/README.md`) |
 
 ## History
 
-This site replaced an earlier Django application. The Django code and templates are still in
-git history: check out commit `8a4ebf2`
-(the parent of the removal commit) to see the old version. `scripts/export_from_django.py` and
-`scripts/verify_migration.py` are the tools used for that migration.
+The site was first a Django application, then an Astro site that built its pages from one
+`resume.json` file and had an admin page. Both are in git history: commit `8a4ebf2` is the last
+Django version and `5b2b123` the last Astro version. The plain HTML pages were made from the Astro
+site's output. `scripts/export_from_django.py` and `scripts/verify_migration.py` are leftovers
+from the Django migration and are not used by the site.

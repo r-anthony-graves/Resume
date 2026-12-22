@@ -22,11 +22,12 @@ RewriteRule (^|/)\.(?!well-known/) - [F]
   Header always set X-Frame-Options "SAMEORIGIN"
 </IfModule>
 
-# Built pages change on every deploy; fingerprinted assets under /_astro/ never do.
+# Pages, styles and scripts keep the same file names from one deploy to the next, so browsers must
+# ask again each time instead of keeping an old copy.
 <IfModule mod_expires.c>
   ExpiresActive On
   ExpiresByType text/html "access plus 0 seconds"
-  <If "%{REQUEST_URI} =~ m#^/_astro/#">
-    Header set Cache-Control "public, max-age=31536000, immutable"
-  </If>
+  ExpiresByType text/css "access plus 0 seconds"
+  ExpiresByType text/javascript "access plus 0 seconds"
+  ExpiresByType application/javascript "access plus 0 seconds"
 </IfModule>

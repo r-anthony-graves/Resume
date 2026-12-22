@@ -45,12 +45,12 @@ test('listLocal returns sorted POSIX paths, dotfiles included', () => {
 
 test('planMirror uploads everything and removes only what the build no longer has', () => {
   const plan = planMirror(
-    ['index.html', 'resume/index.html', '_astro/a.css'],
-    ['index.html', 'old/page.html', '_astro/old.css', 'resume/index.html'],
-    ['old', '_astro', 'resume', 'old/deep'],
+    ['index.html', 'resume/index.html', 'css/a.css'],
+    ['index.html', 'old/page.html', 'css/old.css', 'resume/index.html'],
+    ['old', 'css', 'resume', 'old/deep'],
   );
-  assert.deepEqual(plan.upload, ['index.html', 'resume/index.html', '_astro/a.css']);
-  assert.deepEqual(plan.deleteFiles, ['old/page.html', '_astro/old.css']);
+  assert.deepEqual(plan.upload, ['index.html', 'resume/index.html', 'css/a.css']);
+  assert.deepEqual(plan.deleteFiles, ['old/page.html', 'css/old.css']);
   assert.deepEqual(plan.deleteDirs, ['old/deep', 'old'], 'deepest first, kept folders untouched');
 });
 

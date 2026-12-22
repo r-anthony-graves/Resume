@@ -1,5 +1,4 @@
-# Builds the site and uploads it to IONOS web hosting over SFTP on every push to master
-# (merged pull requests and changes made on the admin page both land there).
+# Copies the plain HTML site and uploads it to IONOS web hosting over SFTP on every push to master.
 # Setup steps: ionos/README.md. Does nothing until the IONOS_SFTP_HOST repository variable is set.
 name: Deploy to IONOS
 
@@ -54,7 +53,6 @@ jobs:
       - name: Add IONOS server files
         run: |
           cp ionos/htaccess site/dist/.htaccess
-          rm -rf site/dist/admin  # the admin pages work only on the owner's PC (scripts/admin.mjs)
 
       - name: Trust the IONOS SFTP host key
         env:
