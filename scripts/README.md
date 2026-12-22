@@ -1,6 +1,6 @@
 # scripts
 
-Node helpers for the static resume site. Tests: `cd scripts && node --test tests/*.test.mjs`
+Node helpers for the résumé site, which is plain HTML and CSS. Tests: `cd scripts && node --test tests/*.test.mjs`
 (Node 24 does not accept a bare directory).
 
 ## publish.mjs: timed publish on the server
@@ -33,7 +33,7 @@ Exit code is 1 only for `failed`.
 | `KEEP` | builds to keep (whole number, 1 or more) | `3` |
 | `BUILD_TIMEOUT_MS` | longest time for each of `npm ci` and the build; the process tree is killed and the run fails | 900000 (15 min) |
 | `LOCK_MAX_MS` | age after which a lock is treated as left by a crashed run | 7200000 (120 min) |
-| `PUPPETEER_EXECUTABLE_PATH` | Chrome/Chromium used by the build for `resume.pdf` | needed on the server |
+| `PUPPETEER_EXECUTABLE_PATH` | Chrome/Chromium used to make `resume.pdf` again; without it the committed PDF is used | optional |
 
 On the server, install the script dependencies without Puppeteer's bundled browser download, and point
 the build at the Chrome/Chromium you installed with the system package manager:
@@ -95,24 +95,17 @@ schtasks /Create /SC MINUTE /MO 5 /TN "ResumePublish" /TR "node <path to repo>\s
   A manual rollback is overwritten by the next new commit.
 - `publish.log` grows by one line per run; trim it now and then.
 
-## validate-content.mjs and the optional `landing` block
+## build-static.mjs: the copy that gets published
 
-`validate-content.mjs` checks `site/src/content/resume.json` against `site/src/content/resume.schema.json`
-(the build runs it first). Besides the required sections (`personal_info`, `education`, `work_experience`,
-`skills`, `projects`, `achievements`, `certifications`, `code_samples`, `project_frameworks`, `project_demos`)
-the file may hold an optional `landing` block with the home page copy. Every part is optional, and the page
-shows only the parts that are present:
+The pages in `site/` are plain HTML and CSS and need no build. `npm run build` in `site/` runs
+`build-static.mjs`, which copies them to `site/dist` (leaving out tests and package files) for
+`publish.mjs` and `deploy-ionos.mjs` to pick up. Two things are applied to the copy only:
 
-| Key | Type | Limits |
-| --- | --- | --- |
-| `lede` | text under the name | 1-400 characters |
-| `highlights` | list of `{title, detail}` | at most 4 items; title 1-120, detail 1-160 |
-| `journey_title` | heading above the cards | 1-120 characters |
-| `journey` | list of `{title, body, tag}` | at most 8 items; title 1-120, body 1-800, tag 1-160 |
-
-Text only (no HTML; it is escaped when the page is built). Unknown keys are refused. A `resume.json` with no
-`landing` block still validates and builds; the home page then shows just the hero (name, headline, buttons,
-contact line). `export_from_django.py` writes today's copy into `landing` once (`LANDING_FROM_DJANGO_TEMPLATE`).
+- `PUBLIC_CONTACT_ENDPOINT`: the address the contact form sends to, when the contact service is on
+  another host than the pages. The IONOS deploy sets it. Default: `/api/contact` on the same host.
+- `PUPPETEER_EXECUTABLE_PATH`: when set, `dist/resume.pdf` is made again from `resume-print/index.html`.
+  Otherwise the committed `site/resume.pdf` is copied as it is. To refresh the committed PDF by hand:
+  `cd site && npm run pdf`.
 
 ## preview/: see every commit on the server before it is merged
 

@@ -1,5 +1,0 @@
----
-import { shortMonthYear } from '../lib/resume';
-const { start = null, end = null } = Astro.props as { start?: string | null; end?: string | null };
----
-{start ? `${shortMonthYear(start)} – ` : ''}{end ? shortMonthYear(end) : 'Present'}

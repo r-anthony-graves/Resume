@@ -36,8 +36,9 @@ changed, finds Chrome or Edge by itself, then builds and uploads. `--dry-run` up
 such as Seven can run it and report that line.
 
 The upload makes the remote `site` folder match `site/dist`: files the build no longer has are removed.
-The `/admin/` pages are left out; they run on the PC only (see "Admin page" in the main README).
-The build needs Chrome or Edge for `resume.pdf`; on Windows it finds an installed one by itself (or set `PUPPETEER_EXECUTABLE_PATH`, see the main README).
+The "build" only copies the pages in `site/` to `site/dist`; nothing is generated except `resume.pdf`,
+which is made again from the print page when Chrome or Edge is found (on Windows it finds an installed one
+by itself, or set `PUPPETEER_EXECUTABLE_PATH`). Without a browser the committed `site/resume.pdf` is used.
 
 The **contact form** stays on the home server: the built pages send it to
 `https://olokunsite.duckdns.org/api/contact` (the Node service in `contact-service/` behind nginx).

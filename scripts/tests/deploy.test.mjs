@@ -40,7 +40,7 @@ test('update: refused off master or with changed tracked files; untracked files 
   assert.equal(updateBlocker('master', ''), '');
   assert.equal(updateBlocker('master', '?? ionos/.env.backup\n?? notes.txt\n'), '');
   assert.match(updateBlocker('feature', ''), /branch "feature"/);
-  assert.match(updateBlocker('master', ' M site/src/content/resume.json\n?? x\n'), /^1 changed file here/);
+  assert.match(updateBlocker('master', ' M site/index.html\n?? x\n'), /^1 changed file here/);
 });
 
 test('an unknown option stops before anything runs, with the fixed last line and exit code 1', () => {
