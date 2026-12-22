@@ -8,7 +8,7 @@ Node helpers for the static resume site. Tests: `cd scripts && node --test tests
 One run does this, then exits:
 
 1. Takes a lock (a `lock` folder in the state folder). If another run holds it, prints `busy` and stops.
-2. Fast-forwards the server's clone to `origin/<branch>` (`git fetch` + `git merge --ff-only`).
+2. Fast-forwards the server's clone to `<remote>/<branch>` (`git fetch` + `git merge --ff-only`).
    If the remote history was rewritten, this fails with a line saying so and the live site is not touched.
 3. If that commit is already live, prints `unchanged`. If it already failed to build, prints `skipped-failed`.
 4. Checks the commit out into a fresh folder, runs `npm ci` (in `scripts` and `site`) and the build, each with a timeout.
@@ -27,6 +27,7 @@ Exit code is 1 only for `failed`.
 | `RESUME_STATE` | folder for builds, state files and `publish.log` (keep it outside the repo) | required |
 | `RESUME_LIVE` | path the web server serves; becomes a link to the current build; must not be a real folder | required |
 | `RESUME_BRANCH` | branch to publish | `master` |
+| `RESUME_REMOTE` | git remote that has the branch (`preview` for the commit preview's branch) | the remote the clone's branch tracks, else `origin` |
 | `BUILD_CMD` | build command, run in `site/` | `npm run build` |
 | `SKIP_INSTALL` | `1` skips `npm ci` | off |
 | `KEEP` | builds to keep (whole number, 1 or more) | `3` |
