@@ -1,6 +1,6 @@
 # scripts
 
-Node helpers for the static resume site. Tests: `cd scripts && node --test tests/*.test.mjs`
+Node helpers for the résumé site, which is plain HTML and CSS. Tests: `cd scripts && node --test tests/*.test.mjs`
 (Node 24 does not accept a bare directory).
 
 ## publish.mjs: timed publish on the server
@@ -8,7 +8,7 @@ Node helpers for the static resume site. Tests: `cd scripts && node --test tests
 One run does this, then exits:
 
 1. Takes a lock (a `lock` folder in the state folder). If another run holds it, prints `busy` and stops.
-2. Fast-forwards the server's clone to `origin/<branch>` (`git fetch` + `git merge --ff-only`).
+2. Fast-forwards the server's clone to `<remote>/<branch>` (`git fetch` + `git merge --ff-only`).
    If the remote history was rewritten, this fails with a line saying so and the live site is not touched.
 3. If that commit is already live, prints `unchanged`. If it already failed to build, prints `skipped-failed`.
 4. Checks the commit out into a fresh folder, runs `npm ci` (in `scripts` and `site`) and the build, each with a timeout.
@@ -27,12 +27,13 @@ Exit code is 1 only for `failed`.
 | `RESUME_STATE` | folder for builds, state files and `publish.log` (keep it outside the repo) | required |
 | `RESUME_LIVE` | path the web server serves; becomes a link to the current build; must not be a real folder | required |
 | `RESUME_BRANCH` | branch to publish | `master` |
+| `RESUME_REMOTE` | git remote that has the branch (`preview` for the commit preview's branch) | the remote the clone's branch tracks, else `origin` |
 | `BUILD_CMD` | build command, run in `site/` | `npm run build` |
 | `SKIP_INSTALL` | `1` skips `npm ci` | off |
 | `KEEP` | builds to keep (whole number, 1 or more) | `3` |
 | `BUILD_TIMEOUT_MS` | longest time for each of `npm ci` and the build; the process tree is killed and the run fails | 900000 (15 min) |
 | `LOCK_MAX_MS` | age after which a lock is treated as left by a crashed run | 7200000 (120 min) |
-| `PUPPETEER_EXECUTABLE_PATH` | Chrome/Chromium used by the build for `resume.pdf` | needed on the server |
+| `PUPPETEER_EXECUTABLE_PATH` | Chrome/Chromium used to make `resume.pdf` again; without it the committed PDF is used | optional |
 
 On the server, install the script dependencies without Puppeteer's bundled browser download, and point
 the build at the Chrome/Chromium you installed with the system package manager:
@@ -96,12 +97,13 @@ schtasks /Create /SC MINUTE /MO 5 /TN "ResumePublish" /TR "node <path to repo>\s
 
 ## staging.mjs: local staging server on your PC
 
-Builds the site the same way the server does (content check, Astro build, `resume.pdf`) and serves
-the built files on your own computer, so you can click through a version before it goes live. It
+Builds the site the same way the server does (`npm run build` in `site/`, see build-static.mjs below)
+and serves the built `site/dist` on your own computer, so you can click through a version before it goes live. It
 does not need the Fedora server and does not change the public site or the LAN preview.
 
-Needs Node 20.12+ and Chrome or Edge (found automatically on Windows; otherwise set
-`PUPPETEER_EXECUTABLE_PATH`). From the repository root:
+Needs Node 20.12+. If Chrome or Edge is found (or `PUPPETEER_EXECUTABLE_PATH` is set), `resume.pdf` is
+made again from `resume-print/`; otherwise the committed `site/resume.pdf` is served. From the
+repository root:
 
 ```
 node scripts/staging.mjs                  # fetch and build origin/master, serve it
@@ -116,26 +118,19 @@ Then open http://localhost:4400/ . Press Ctrl+C to stop. `--port <n>` picks anot
 
 Without `--here`, the build happens in a separate git worktree at `.git/staging-worktree`, so your
 working folder, current branch and uncommitted changes are never touched. `npm ci` runs only when a
-`package-lock.json` changed. To remove it: `git worktree remove --force .git/staging-worktree`.
+`package-lock.json` changed. The contact form's `/api/contact` is not served, so sending it fails here. To remove it: `git worktree remove --force .git/staging-worktree`.
 
-## validate-content.mjs and the optional `landing` block
+## build-static.mjs: the copy that gets published
 
-`validate-content.mjs` checks `site/src/content/resume.json` against `site/src/content/resume.schema.json`
-(the build runs it first). Besides the required sections (`personal_info`, `education`, `work_experience`,
-`skills`, `projects`, `achievements`, `certifications`, `code_samples`, `project_frameworks`, `project_demos`)
-the file may hold an optional `landing` block with the home page copy. Every part is optional, and the page
-shows only the parts that are present:
+The pages in `site/` are plain HTML and CSS and need no build. `npm run build` in `site/` runs
+`build-static.mjs`, which copies them to `site/dist` (leaving out tests and package files) for
+`publish.mjs` and `deploy-ionos.mjs` to pick up. Two things are applied to the copy only:
 
-| Key | Type | Limits |
-| --- | --- | --- |
-| `lede` | text under the name | 1-400 characters |
-| `highlights` | list of `{title, detail}` | at most 4 items; title 1-120, detail 1-160 |
-| `journey_title` | heading above the cards | 1-120 characters |
-| `journey` | list of `{title, body, tag}` | at most 8 items; title 1-120, body 1-800, tag 1-160 |
-
-Text only (no HTML; it is escaped when the page is built). Unknown keys are refused. A `resume.json` with no
-`landing` block still validates and builds; the home page then shows just the hero (name, headline, buttons,
-contact line). `export_from_django.py` writes today's copy into `landing` once (`LANDING_FROM_DJANGO_TEMPLATE`).
+- `PUBLIC_CONTACT_ENDPOINT`: the address the contact form sends to, when the contact service is on
+  another host than the pages. The IONOS deploy sets it. Default: `/api/contact` on the same host.
+- `PUPPETEER_EXECUTABLE_PATH`: when set, `dist/resume.pdf` is made again from `resume-print/index.html`.
+  Otherwise the committed `site/resume.pdf` is copied as it is. To refresh the committed PDF by hand:
+  `cd site && npm run pdf`.
 
 ## preview/: see every commit on the server before it is merged
 

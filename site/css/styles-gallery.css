@@ -1,0 +1,63 @@
+/* The styles gallery page (styles/index.html) only. */
+.style-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.25rem;
+}
+.style-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.shot img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top left;
+  border-bottom: 1px solid var(--line);
+  background: var(--tint);
+}
+.body {
+  display: grid;
+  gap: 0.45rem;
+  padding: 1rem 1.1rem 1.2rem;
+  flex: 1;
+  align-content: start;
+}
+.body h2 {
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.tag {
+  font: 600 0.72rem var(--sans);
+  color: var(--success);
+  background: #e3f4ea;
+  border-radius: 999px;
+  padding: 0.1rem 0.55rem;
+}
+.body p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.acts {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin-top: 0.35rem;
+  flex-wrap: wrap;
+}
+.acts a {
+  font-weight: 600;
+  font-size: 0.92rem;
+}

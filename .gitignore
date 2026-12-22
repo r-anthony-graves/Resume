@@ -26,7 +26,6 @@ node_modules/
 # Static site build output and contact service secrets
 site/dist/
 contact-service/.env
-site/.astro/
 contact-service/contacts.jsonl
 
 # Publish script state (normally lives outside the repo)

@@ -1,5 +1,5 @@
-// Local staging server: builds the site exactly as the server does (content check, Astro build,
-// resume.pdf) and serves the built files on this computer, so a version can be checked before it
+// Local staging server: builds the site exactly as the server does (npm run build in site/, plus
+// resume.pdf when a Chrome or Edge is found) and serves site/dist on this computer, so a version can be checked before it
 // goes live. Your own working folder is never touched unless you pass --here.
 //
 //   node scripts/staging.mjs                 build origin/master (fetched first) and serve it
@@ -9,13 +9,13 @@
 //   --port 4400 (default)   --lan  also answer other devices on the home network
 //
 // Run it from inside the repository. See scripts/README.md, "staging.mjs".
-import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { createReadStream, existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const IS_WIN = process.platform === 'win32';
 
 export function parseArgs(argv) {
   const opts = { ref: 'origin/master', here: false, serveOnly: false, port: 4400, lan: false };
@@ -113,24 +113,83 @@ export function main(argv = process.argv.slice(2)) {
 
   if (!opts.serveOnly) {
     const browser = findBrowser();
-    if (!browser) {
-      throw new Error('no Chrome or Edge found for resume.pdf; set PUPPETEER_EXECUTABLE_PATH to one');
+    const env = { ...process.env, PUPPETEER_SKIP_DOWNLOAD: '1' };
+    if (browser) {
+      env.PUPPETEER_EXECUTABLE_PATH = browser;
+      install(join(src, 'scripts'), env);   // puppeteer, for resume.pdf
+    } else {
+      delete env.PUPPETEER_EXECUTABLE_PATH;
+      console.log('staging: no Chrome or Edge found; serving the committed resume.pdf');
     }
-    const env = { ...process.env, PUPPETEER_SKIP_DOWNLOAD: '1', PUPPETEER_EXECUTABLE_PATH: browser };
-    install(join(src, 'scripts'), env);
-    install(site, env);
     run('npm run build', site, env);
   }
 
   const host = opts.lan ? '0.0.0.0' : '127.0.0.1';
-  console.log(`\nstaging: serving ${join(site, 'dist')}`);
-  console.log(`staging: open http://localhost:${opts.port}/${opts.lan ? '  (other devices: http://<this PC\'s IP>:' + opts.port + '/)' : ''}`);
-  console.log('staging: press Ctrl+C to stop\n');
-  const astro = join(site, 'node_modules', '.bin', IS_WIN ? 'astro.cmd' : 'astro');
-  const child = spawn(`"${astro}" preview --port ${opts.port} --host ${host}`, {
-    cwd: site, stdio: 'inherit', shell: true,
+  const dist = join(site, 'dist');
+  serve(dist, opts.port, host, () => {
+    console.log(`\nstaging: serving ${dist}`);
+    console.log(`staging: open http://localhost:${opts.port}/${opts.lan ? `  (other devices: http://<this PC's IP>:${opts.port}/)` : ''}`);
+    console.log('staging: press Ctrl+C to stop\n');
   });
-  child.on('exit', (code) => process.exit(code ?? 0));
+}
+
+const TYPES = {
+  '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp',
+  '.ico': 'image/x-icon', '.pdf': 'application/pdf', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml',
+  '.woff': 'font/woff', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json',
+};
+
+// Which file answers a URL path: { file } to send, { redirect } for a folder without its trailing
+// slash (as nginx does), or {} for not found. Never a file outside root.
+export function resolveRequest(dir, urlPath, stat = (p) => { try { return statSync(p); } catch { return null; } }) {
+  const root = resolve(dir);
+  let path;
+  try { path = decodeURIComponent(urlPath.split('?')[0]); } catch { return {}; }
+  if (path.includes('\0')) return {};
+  const full = normalize(join(root, path));
+  if (full !== root && !full.startsWith(root.endsWith(sep) ? root : root + sep)) return {};
+  const st = stat(full);
+  if (!st) return {};
+  if (st.isDirectory()) {
+    if (!path.endsWith('/')) return { redirect: `${path}/` };
+    const index = join(full, 'index.html');
+    return stat(index)?.isFile() ? { file: index } : {};
+  }
+  return st.isFile() ? { file: full } : {};
+}
+
+export function serve(root, port, host, onReady) {
+  const server = createServer((req, res) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      res.writeHead(405, { Allow: 'GET, HEAD' }).end();
+      return;
+    }
+    const found = resolveRequest(root, req.url || '/');
+    if (found.redirect) {
+      res.writeHead(301, { Location: encodeURI(found.redirect) }).end();
+    } else if (found.file) {
+      res.writeHead(200, {
+        'Content-Type': TYPES[extname(found.file).toLowerCase()] || 'application/octet-stream',
+        'Cache-Control': 'no-store',
+      });
+      if (req.method === 'HEAD') res.end();
+      else createReadStream(found.file).pipe(res);
+    } else {
+      const nf = join(root, '404.html');
+      res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+      if (existsSync(nf)) createReadStream(nf).pipe(res);
+      else res.end('<h1>404</h1><p>Not on the staging build.</p>');
+    }
+    console.log(`${new Date().toLocaleTimeString()} ${req.method} ${req.url} ${res.statusCode}`);
+  });
+  server.on('error', (e) => {
+    console.error(`staging: cannot serve on port ${port}: ${e.message}`);
+    process.exit(1);
+  });
+  server.listen(port, host, onReady);
+  return server;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

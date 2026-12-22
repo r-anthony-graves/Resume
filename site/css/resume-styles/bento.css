@@ -1,0 +1,345 @@
+/* QA bento style: light tiles. */
+.rs-bento {
+  --ink: #0f1c2b;
+  --text: #334155;
+  --muted: #6b7a8c;
+  --line: #e2e7ec;
+  --pass: #15803d;
+  --passbg: #e8f6ee;
+  --warn: #b45309;
+  color: var(--text);
+}
+.rs-bento a {
+  text-decoration: none;
+}
+.rs-bento .tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.rs-bento .t {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: 0 1px 2px rgba(15, 28, 43, 0.04);
+  margin: 0;
+}
+.rs-bento .lab {
+  margin: 0 0 12px;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font:
+    600 11px/1.3 ui-monospace,
+    Consolas,
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.rs-bento .rs-hero {
+  grid-column: span 3;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 32px;
+}
+.rs-bento .badge {
+  align-self: flex-start;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--pass);
+  background: var(--passbg);
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+.rs-bento h1 {
+  font-size: clamp(32px, 4.4vw, 50px);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.rs-bento .rs-hero p {
+  font-size: 16px;
+  line-height: 1.6;
+  margin: 0;
+  max-width: 640px;
+}
+.rs-bento .btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.rs-bento .b {
+  padding: 11px 18px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 15px;
+}
+.rs-bento .b1 {
+  background: var(--ink);
+  color: #fff;
+}
+.rs-bento .b2 {
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.rs-bento .photo {
+  padding: 0;
+  position: relative;
+  overflow: hidden;
+}
+.rs-bento .photo img {
+  width: 100%;
+  height: 100%;
+  min-height: 300px;
+  object-fit: cover;
+}
+.rs-bento .photo figcaption {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  background: rgba(255, 255, 255, 0.93);
+  border-radius: 12px;
+  padding: 9px 13px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.rs-bento .photo b {
+  display: block;
+  color: var(--ink);
+}
+.rs-bento .run,
+.rs-bento .tk,
+.rs-bento .proj,
+.rs-bento .exp {
+  grid-column: span 2;
+}
+.rs-bento .l {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 7px 0;
+  border-top: 1px dashed var(--line);
+  font:
+    13px/1.4 ui-monospace,
+    Consolas,
+    monospace;
+}
+.rs-bento .l:first-of-type {
+  border-top: 0;
+}
+.rs-bento .ok {
+  color: var(--pass);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.rs-bento .wip {
+  color: var(--warn);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.rs-bento .when {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.rs-bento .sum {
+  margin: 12px 0 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--passbg);
+  color: var(--pass);
+  font:
+    600 12.5px ui-monospace,
+    Consolas,
+    monospace;
+}
+.rs-bento .rs-tags {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.rs-bento .rs-tags li {
+  font-size: 13px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--passbg);
+  border: 1px solid #c7e9d4;
+  color: #14532d;
+}
+.rs-bento .proc {
+  grid-column: 1 / -1;
+}
+.rs-bento .steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+  counter-reset: s;
+}
+.rs-bento .steps li {
+  counter-increment: s;
+}
+.rs-bento .steps li::before {
+  content: "0" counter(s);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font:
+    600 12px ui-monospace,
+    Consolas,
+    monospace;
+  margin-bottom: 10px;
+}
+.rs-bento .steps li:last-child::before {
+  content: "✓";
+  background: var(--pass);
+}
+.rs-bento .steps b {
+  display: block;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.rs-bento .steps span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.rs-bento .name {
+  font:
+    600 17px ui-monospace,
+    Consolas,
+    monospace;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+.rs-bento .proj p {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.rs-bento .more {
+  display: inline-block;
+  margin-top: 12px;
+  font-weight: 600;
+  color: #1d3a5f;
+}
+.rs-bento .role {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 10px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.rs-bento .role:first-of-type {
+  border-top: 0;
+}
+.rs-bento .role .d {
+  font:
+    12px ui-monospace,
+    Consolas,
+    monospace;
+  color: var(--muted);
+  padding-top: 2px;
+}
+.rs-bento .role b {
+  color: var(--ink);
+}
+.rs-bento .role small {
+  display: block;
+  color: var(--muted);
+}
+.rs-bento .big {
+  font-size: 46px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--ink);
+  margin: 0;
+}
+.rs-bento .deg {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0;
+}
+.rs-bento .sub {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 8px 0 0;
+}
+.rs-bento .contact {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  background: var(--passbg);
+  border-color: #c7e9d4;
+}
+.rs-bento .contact h2 {
+  font-size: 24px;
+  color: var(--ink);
+}
+.rs-bento .contact p {
+  margin: 4px 0 0;
+}
+@media (max-width: 900px) {
+  .rs-bento .tiles {
+    grid-template-columns: 1fr 1fr;
+  }
+  .rs-bento .rs-hero,
+  .rs-bento .run,
+  .rs-bento .tk,
+  .rs-bento .proj,
+  .rs-bento .exp {
+    grid-column: 1 / -1;
+  }
+  .rs-bento .steps {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 560px) {
+  .rs-bento .tiles {
+    grid-template-columns: 1fr;
+  }
+  .rs-bento .steps {
+    grid-template-columns: 1fr;
+  }
+  .rs-bento .rs-hero {
+    padding: 22px;
+  }
+}
+.rs-bento h1,
+.rs-bento h2 {
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  font-weight: 700;
+  color: var(--ink);
+}
+.rs-bento p {
+  margin: 0;
+}
+.rs-bento .l {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) auto;
+  gap: 10px;
+}

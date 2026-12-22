@@ -219,3 +219,15 @@ test('listenLocal binds to 127.0.0.1 only', async () => {
   await new Promise((r) => listenLocal(s, 0, r));
   try { assert.equal(s.address().address, '127.0.0.1'); } finally { await new Promise((r) => s.close(r)); }
 });
+
+test('several allowed origins (comma-separated) are each accepted and echoed back', async () => {
+  const other = 'https://www.example.org';
+  await restart({ allowedOrigin: `${ORIGIN}, ${other}` });
+  const a = await post(body, { origin: ORIGIN });
+  assert.equal(a.status, 200);
+  assert.equal(a.headers.get('access-control-allow-origin'), ORIGIN);
+  const b = await post(body, { origin: other });
+  assert.equal(b.status, 200);
+  assert.equal(b.headers.get('access-control-allow-origin'), other);
+  assert.equal((await post(body, { origin: 'https://evil.example.net' })).status, 403);
+});

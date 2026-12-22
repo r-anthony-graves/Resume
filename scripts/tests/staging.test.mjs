@@ -37,3 +37,22 @@ test('finds Edge on Windows', () => {
 test('empty when no browser is installed', () => {
   assert.equal(findBrowser({}, () => false, 'linux'), '');
 });
+
+test('URL paths map to files in the build, folders to index.html', async () => {
+  const { mkdtempSync, mkdirSync, writeFileSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { resolveRequest } = await import('../staging.mjs');
+  const root = mkdtempSync(join(tmpdir(), 'staging-'));
+  mkdirSync(join(root, 'resume'));
+  writeFileSync(join(root, 'index.html'), 'home');
+  writeFileSync(join(root, 'resume', 'index.html'), 'resume');
+  writeFileSync(join(root, 'resume.pdf'), 'pdf');
+  assert.equal(resolveRequest(root, '/').file, join(root, 'index.html'));
+  assert.equal(resolveRequest(root, '/resume/?x=1').file, join(root, 'resume', 'index.html'));
+  assert.deepEqual(resolveRequest(root, '/resume'), { redirect: '/resume/' });
+  assert.equal(resolveRequest(root, '/resume.pdf').file, join(root, 'resume.pdf'));
+  assert.deepEqual(resolveRequest(root, '/missing/'), {});
+  assert.deepEqual(resolveRequest(root, '/../../etc/passwd'), {});
+  assert.deepEqual(resolveRequest(root, '/%2e%2e/%2e%2e/etc/passwd'), {});
+  assert.deepEqual(resolveRequest(root, '/%E0%A4%A'), {});
+});

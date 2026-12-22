@@ -1,0 +1,6 @@
+/* The note at the top of each page under styles/. */
+.style-note {
+  margin: 0 0 1rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
