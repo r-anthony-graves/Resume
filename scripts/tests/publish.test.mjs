@@ -306,3 +306,24 @@ test('a real folder at the live path fails fast: the build command is never run'
   assert.equal(readFileSync(join(live, 'keep.txt'), 'utf8'), 'precious');
   assert.equal(existsSync(join(state, 'lock')), false);
 });
+
+test('a branch that lives on another remote is fetched from there, not from origin', () => {
+  const other = join(root, 'preview.git');
+  execFileSync('git', ['init', '--bare', '-b', 'preview', other], { stdio: 'pipe' });
+  git(dev, 'push', other, 'HEAD:preview');
+  git(repo, 'remote', 'add', 'preview', other);
+  git(repo, 'fetch', 'preview');
+  git(repo, 'checkout', '-b', 'preview', 'preview/preview');
+  writeFileSync(join(dev, 'site', 'content.txt'), 'from preview');
+  git(dev, 'commit', '-am', 'preview only');
+  git(dev, 'push', other, 'HEAD:preview');
+
+  const r = run({ RESUME_BRANCH: 'preview' });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.equal(liveText(), 'from preview');
+
+  // Without tracking it falls back to origin, says where it looked, and RESUME_REMOTE settles it.
+  git(repo, 'branch', '--unset-upstream');
+  assert.match(run({ RESUME_BRANCH: 'preview' }).stdout, /'preview' from 'origin' failed/);
+  assert.match(run({ RESUME_BRANCH: 'preview', RESUME_REMOTE: 'preview' }).stdout, /unchanged/);
+});

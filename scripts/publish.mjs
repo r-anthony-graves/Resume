@@ -25,6 +25,7 @@ export function readConfig(env = process.env) {
   return {
     repo: resolve(repo), state: resolve(state), live: resolve(live),
     branch: env.RESUME_BRANCH || 'master',
+    remote: env.RESUME_REMOTE || '',
     buildCmd: env.BUILD_CMD || 'npm run build',
     skipInstall: env.SKIP_INSTALL === '1',
     keep,
@@ -86,7 +87,16 @@ function releaseLock(cfg) {
   rmSync(join(cfg.state, 'lock'), { recursive: true, force: true });
 }
 
-// Bring the server's clone up to origin/<branch>, fast-forward only. Returns the commit to build.
+// The remote the branch comes from: RESUME_REMOTE, else the one the clone's branch tracks, else origin.
+// A `preview` branch checked out from the `preview` remote exists only there, not on origin.
+function remoteFor(cfg) {
+  if (cfg.remote) return cfg.remote;
+  let tracked = '';
+  try { tracked = gitIn(cfg.repo, ['config', '--get', `branch.${cfg.branch}.remote`]); } catch { /* tracks nothing */ }
+  return tracked && tracked !== '.' ? tracked : 'origin';
+}
+
+// Bring the server's clone up to <remote>/<branch>, fast-forward only. Returns the commit to build.
 function updateClone(cfg) {
   let current;
   try { current = gitIn(cfg.repo, ['symbolic-ref', '--short', 'HEAD']); } catch (e) {
@@ -95,11 +105,12 @@ function updateClone(cfg) {
   if (current !== cfg.branch) {
     throw new Error(`the clone is on '${current}', not '${cfg.branch}'; live site unchanged`);
   }
-  try { gitIn(cfg.repo, ['fetch', 'origin', cfg.branch]); } catch (e) {
-    throw new Error(`git fetch failed: ${gitErrorText(e)}`);
+  const remote = remoteFor(cfg);
+  try { gitIn(cfg.repo, ['fetch', remote, cfg.branch]); } catch (e) {
+    throw new Error(`git fetch of '${cfg.branch}' from '${remote}' failed: ${gitErrorText(e)}`);
   }
   try { gitIn(cfg.repo, ['merge', '--ff-only', 'FETCH_HEAD']); } catch (e) {
-    throw new Error('cannot fast-forward the clone to origin/' + cfg.branch
+    throw new Error(`cannot fast-forward the clone to ${remote}/${cfg.branch}`
       + ' (remote history was rewritten or the clone has diverged); live site unchanged: ' + gitErrorText(e));
   }
   return gitIn(cfg.repo, ['rev-parse', 'HEAD']);

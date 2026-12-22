@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { loadEnvFile } from '../contact-service/env-file.mjs';
+import { findBrowser } from './deploy.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const DEFAULT_ENDPOINT = 'https://olokunsite.duckdns.org/api/contact';
@@ -51,6 +52,10 @@ export function listLocal(dir, prefix = '') {
   }
   return out;
 }
+
+// The admin pages work only on the owner's PC (scripts/admin.mjs), so they never go to the public
+// site. Copies uploaded earlier are removed, because the mirror deletes what is not in this list.
+export const publicFiles = (files) => files.filter((f) => !f.startsWith('admin/'));
 
 // What a mirror has to do: upload every local file, delete remote files the build no longer has,
 // then remove folders left empty (deepest first). Paths are relative to the site folder.
@@ -103,6 +108,10 @@ async function main(argv) {
   const dist = join(ROOT, 'site', 'dist');
   if (!skipBuild) {
     console.log('Building the site...');
+    if (process.platform === 'win32' && !process.env.PUPPETEER_EXECUTABLE_PATH) {
+      const browser = findBrowser(process.platform, process.env);
+      if (browser) process.env.PUPPETEER_EXECUTABLE_PATH = browser;
+    }
     run('npm', ['run', 'build'], { cwd: join(ROOT, 'site'), env: { ...process.env, PUBLIC_CONTACT_ENDPOINT: s.endpoint } });
   }
   if (!existsSync(join(dist, 'index.html'))) {
@@ -145,7 +154,7 @@ async function main(argv) {
       if (!dryRun) await sftp.mkdir(s.siteDir, true);
     }
     const remote = (await sftp.exists(s.siteDir)) ? await listRemote(sftp, s.siteDir) : { files: [], dirs: [] };
-    const plan = planMirror(listLocal(dist), remote.files, remote.dirs);
+    const plan = planMirror(publicFiles(listLocal(dist)), remote.files, remote.dirs);
     console.log(`${plan.upload.length} files to upload, ${plan.deleteFiles.length} old files to remove.`);
     if (dryRun) {
       for (const f of plan.deleteFiles) console.log(`  would remove ${f}`);

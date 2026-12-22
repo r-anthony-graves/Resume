@@ -30,24 +30,22 @@ before `npm run build`. Tests for the helper scripts: `cd scripts && npm test`.
 
 ## Admin page
 
-`/admin/` is an editing page for the owner. It is static like the rest of the site: it has no
-server part and is not linked from any page. It can change:
+The admin page is private: it runs on the owner's PC only, has no sign-in, and is never uploaded to
+raygraves.com. Double-click `admin.cmd` (or run `node scripts/admin.mjs`) and leave its window open.
+It needs the one-time setup in `ionos/README.md` ("Deploy from your PC"), plus `npm ci` in `site`.
 
-- the résumé page style (any of the eight, with previews) and the section, contact form and PDF switches;
-- everything in `resume.json`, through forms built from `resume.schema.json`;
-- the images and PDFs under `site/public/achievements/`, `certifications/` and `projects/` (upload only).
+- `http://localhost:4500/admin/styles/` shows all eight résumé styles. **Set as site style** publishes one.
+- `http://localhost:4500/admin/` edits everything in `resume.json`, switches sections, the contact form
+  and the PDF links on or off, and uploads images and PDFs. **Save and publish** publishes the edits.
 
-Saving never touches `master`. It makes one commit on a new `admin/edit-<time>` branch and opens a
-pull request; the change goes live after the pull request is merged and the server publishes it.
-The page checks the content the same way the build does before it lets you save.
+Both write the change to this copy of the repository, run `scripts/deploy-ionos.mjs`, then commit the
+change to `master` and push it. If the build or upload fails, the files are put back as they were. On a
+branch other than `master` the change is published but not committed, and the page says so. Only this PC
+can reach the page: it listens on `127.0.0.1` and refuses calls from other websites.
 
-To sign in, paste a GitHub fine-grained personal access token limited to this repository, with
-read and write access to **Contents** and **Pull requests**. The token stays in the browser (for
-the tab, or on the device if you tick "Remember") and is sent only to `api.github.com`. Anyone can
-open the page, but it can do nothing without a token.
-
-`/admin/styles/` is a separate, quicker page for the style alone: it commits the chosen style
-straight to `master`, with its own sign-in.
+The home server's copy of the site also has `/admin/`, built from the same files. There it asks for a
+fine-grained GitHub token (**Contents** and **Pull requests**, read and write) and works through GitHub.
+Those changes reach raygraves.com the next time it is published from the PC.
 
 The repository and branch it works on are set in `site/src/lib/admin/config.mjs`. Reading the
 messages sent through the contact form is not part of this page: they are in the contact service's
