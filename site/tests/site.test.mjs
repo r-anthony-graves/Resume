@@ -92,6 +92,15 @@ test('the Résumé page is exactly one of the styles, and the gallery labels tha
   assert.deepEqual(labelled, [style]);
 });
 
+test('the home page is the Résumé page\'s style at the site root, with its own cards kept', async () => {
+  const { homePageFrom, homeExtraOf, styleOf } = await import('../../scripts/apply-style.mjs');
+  const home = readFileSync(join(SITE, 'index.html'), 'utf8');
+  const style = styleOf(readFileSync(join(SITE, 'resume', 'index.html'), 'utf8'));
+  assert.equal(home, homePageFrom(readFileSync(join(SITE, 'styles', style, 'index.html'), 'utf8'), home),
+    `index.html differs from styles/${style}/index.html: apply the style again`);
+  assert.ok(homeExtraOf(home).includes('How I work on quality'), 'the quality cards are still on the home page');
+});
+
 test('the admin page has an Apply theme button for every style', () => {
   const html = readFileSync(join(SITE, 'admin', 'styles', 'index.html'), 'utf8');
   assert.deepEqual([...html.matchAll(/data-apply="([a-z-]+)"/g)].map((m) => m[1]), STYLES);
