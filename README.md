@@ -19,6 +19,7 @@ Only the contact form needs a server: in a preview it shows, but sending a messa
 | `site/resume/index.html` | the Résumé page (Profile style) |
 | `site/resume/<section>/index.html` | Experience, Education, Skills, Projects, Showcase, Achievements, Contact |
 | `site/styles/index.html` | gallery of the eight résumé styles |
+| `site/admin/styles/index.html` | the same gallery with Apply theme buttons; works only through `admin.cmd` |
 | `site/styles/<style>/index.html` | the Résumé page in one style: `classic`, `board`, `workspace`, `profile`, `bento`, `bento-dark`, `print`, `redline` |
 | `site/resume-print/index.html` | the page `resume.pdf` is made from |
 | `site/css/site.css` | the look shared by every page |
@@ -37,9 +38,15 @@ Edit the HTML. Text that appears on several pages has to be changed on each of t
 
 Searching the `site` folder for the old text (Ctrl+Shift+F in PyCharm) finds every copy.
 
-To make another style the one visitors see, copy `site/styles/<style>/index.html` over
-`site/resume/index.html`, then in the copy change each `../../` at the start of a path to `../`
-and remove the "Preview of the ... style" line and the `noindex` line in the head.
+To make another style the one visitors see, double-click `admin.cmd` in the project folder (or run
+`node scripts/admin.mjs`). It opens `http://localhost:4500/admin/styles/` on this PC, where each
+style has an **Apply theme** button. The button rewrites `site/resume/index.html` from the page under
+`site/styles/`; nothing is published until you run `node scripts/deploy.mjs`. The same from the
+command line: `node scripts/apply-style.mjs bento`. The admin page is never uploaded.
+
+The Résumé page is a copy of one style page, and `npm test` fails if the two differ. So edit the
+page under `site/styles/<style>/` and apply the style again, rather than editing
+`site/resume/index.html` by itself.
 
 After changing the print page, refresh the PDF: `cd site && npm run pdf` (needs Chrome or Edge;
 set `PUPPETEER_EXECUTABLE_PATH` to it). The IONOS deploy also does this by itself.
@@ -84,7 +91,7 @@ its copy to a build that succeeded. See `scripts/README.md`.
 ## History
 
 The site was first a Django application, then an Astro site that built its pages from one
-`resume.json` file and had an admin page. Both are in git history: commit `8a4ebf2` is the last
+`resume.json` file and had a larger admin page. Both are in git history: commit `8a4ebf2` is the last
 Django version and `5b2b123` the last Astro version. The plain HTML pages were made from the Astro
 site's output. `scripts/export_from_django.py` and `scripts/verify_migration.py` are leftovers
 from the Django migration and are not used by the site.

@@ -15,7 +15,8 @@ import { fileURLToPath } from 'node:url';
 const SITE = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'site');
 
 // Top-level names in site/ that are not part of the published site.
-export const NOT_PUBLISHED = ['dist', 'node_modules', 'tests', 'package.json', 'package-lock.json', 'README.md'];
+// admin/ works only through scripts/admin.mjs on the owner's PC.
+export const NOT_PUBLISHED = ['admin', 'dist', 'node_modules', 'tests', 'package.json', 'package-lock.json', 'README.md'];
 
 const DEFAULT_ACTION = 'action="/api/contact"';
 

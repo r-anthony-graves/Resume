@@ -25,7 +25,7 @@ const external = (url) => /^(https?:|mailto:|tel:|data:)/.test(url);
 
 test('the expected pages exist', () => {
   const have = pages.map(rel).sort();
-  const want = ['index.html', 'resume-print/index.html', 'resume/index.html', 'styles/index.html',
+  const want = ['admin/styles/index.html', 'index.html', 'resume-print/index.html', 'resume/index.html', 'styles/index.html',
     ...['achievements', 'contact', 'education', 'experience', 'projects', 'showcase', 'skills'].map((p) => `resume/${p}/index.html`),
     ...STYLES.map((s) => `styles/${s}/index.html`)].sort();
   assert.deepEqual(have, want);
@@ -63,22 +63,38 @@ for (const file of pages) {
   });
 }
 
-test('pages under styles/ stay out of search engines; the public pages stay in', () => {
+test('pages under styles/ and admin/ stay out of search engines; the public pages stay in', () => {
   for (const file of pages) {
     const noindex = readFileSync(file, 'utf8').includes('name="robots" content="noindex');
     const name = rel(file);
-    const hidden = name.startsWith('styles/') || name.startsWith('resume-print/');
-    if (name.startsWith('styles/')) assert.ok(noindex, `${name} should be noindex`);
+    const hidden = name.startsWith('styles/') || name.startsWith('admin/') || name.startsWith('resume-print/');
+    if (hidden && !name.startsWith('resume-print/')) assert.ok(noindex, `${name} should be noindex`);
     if (!hidden) assert.ok(!noindex, `${name} must stay indexable`);
   }
 });
 
-test('each style page loads its own stylesheet, and the Résumé page uses the Profile style', () => {
+test('each style page loads its own stylesheet', () => {
   for (const s of STYLES) {
     const html = readFileSync(join(SITE, 'styles', s, 'index.html'), 'utf8');
     if (s !== 'classic') assert.ok(html.includes(`css/resume-styles/${s}.css`), `${s} stylesheet`);
   }
-  assert.ok(readFileSync(join(SITE, 'resume', 'index.html'), 'utf8').includes('css/resume-styles/profile.css'));
+});
+
+test('the Résumé page is exactly one of the styles, and the gallery labels that one', async () => {
+  const { resumePageFrom, styleOf } = await import('../../scripts/apply-style.mjs');
+  const resume = readFileSync(join(SITE, 'resume', 'index.html'), 'utf8');
+  const style = styleOf(resume);
+  assert.ok(STYLES.includes(style), 'the Résumé page uses a known style');
+  assert.equal(resume, resumePageFrom(readFileSync(join(SITE, 'styles', style, 'index.html'), 'utf8')),
+    `resume/index.html differs from styles/${style}/index.html: edit both, or apply the style again`);
+  const gallery = readFileSync(join(SITE, 'styles', 'index.html'), 'utf8');
+  const labelled = [...gallery.matchAll(/data-style="([a-z-]+)">(?:(?!<li )[\s\S])*?<span class="tag">Site style<\/span>/g)].map((m) => m[1]);
+  assert.deepEqual(labelled, [style]);
+});
+
+test('the admin page has an Apply theme button for every style', () => {
+  const html = readFileSync(join(SITE, 'admin', 'styles', 'index.html'), 'utf8');
+  assert.deepEqual([...html.matchAll(/data-apply="([a-z-]+)"/g)].map((m) => m[1]), STYLES);
 });
 
 test('every stylesheet has balanced braces', () => {

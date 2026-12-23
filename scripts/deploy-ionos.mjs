@@ -53,8 +53,8 @@ export function listLocal(dir, prefix = '') {
   return out;
 }
 
-// The site no longer has admin pages. Nothing under admin/ is ever uploaded, and copies uploaded
-// by an earlier version are removed, because the mirror deletes what is not in this list.
+// The admin page works only on the owner's PC (scripts/admin.mjs). Nothing under admin/ is ever
+// uploaded, and copies already online are removed, because the mirror deletes what is not in this list.
 export const publicFiles = (files) => files.filter((f) => !f.startsWith('admin/'));
 
 // What a mirror has to do: upload every local file, delete remote files the build no longer has,

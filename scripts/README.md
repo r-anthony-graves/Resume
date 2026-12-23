@@ -120,6 +120,17 @@ Without `--here`, the build happens in a separate git worktree at `.git/staging-
 working folder, current branch and uncommitted changes are never touched. `npm ci` runs only when a
 `package-lock.json` changed. The contact form's `/api/contact` is not served, so sending it fails here. To remove it: `git worktree remove --force .git/staging-worktree`.
 
+## admin.mjs and apply-style.mjs: choose the résumé style
+
+`node scripts/admin.mjs` (or `admin.cmd`) serves `site/` at `http://localhost:4500/` on this PC only
+and opens `/admin/styles/`. **Apply theme** there calls `apply-style.mjs`, which turns
+`site/styles/<style>/index.html` into `site/resume/index.html` (paths one folder up, no preview note,
+visible to search engines) and moves the "Site style" label in `site/styles/index.html`. Nothing is
+published or committed. `--no-open` does not open the browser; `--port <n>` picks another port.
+
+Without the server: `node scripts/apply-style.mjs` prints the style in use, and
+`node scripts/apply-style.mjs redline` applies one. `site/admin/` is left out of the published copy.
+
 ## build-static.mjs: the copy that gets published
 
 The pages in `site/` are plain HTML and CSS and need no build. `npm run build` in `site/` runs
