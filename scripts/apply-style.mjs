@@ -15,16 +15,17 @@ const SITE = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'site');
 export const STYLES = ['classic', 'board', 'workspace', 'profile', 'bento', 'bento-dark', 'print', 'redline'];
 
 // The Résumé page made from a style's preview page: one folder higher, visible to search engines,
-// and without the "Preview of the ... style" line.
+// and without the "Preview of the ... style" line. Line endings stay as they are: Git on Windows
+// checks these pages out with \r\n.
 export function resumePageFrom(stylePage) {
-  const note = /\n?[ \t]*<p class="style-note">[\s\S]*?<\/p>/;
+  const note = /(?:\r?\n)?[ \t]*<p class="style-note">[\s\S]*?<\/p>/;
   if (!note.test(stylePage)) throw new Error('this is not a style preview page (no "style-note" line)');
   return stylePage
     .replace(note, '')
-    .replace(/\n?[ \t]*<meta name="robots"[^>]*>/, '')
-    .replace(/\n?[ \t]*<link rel="stylesheet" href="[^"]*style-preview\.css" \/>/, '')
+    .replace(/(?:\r?\n)?[ \t]*<meta name="robots"[^>]*>/, '')
+    .replace(/(?:\r?\n)?[ \t]*<link rel="stylesheet" href="[^"]*style-preview\.css" \/>/, '')
     .replace(/<title>Résumé \([^)]*\)/, '<title>Résumé')
-    .replace(/(<meta name="description"[^>]*>)\n\s*\n/, '$1\n')
+    .replace(/(<meta name="description"[^>]*>)(\r?\n)\s*\n/, '$1$2')
     .replaceAll('../../', '../');
 }
 
