@@ -95,11 +95,11 @@ function updateClone(cfg) {
   if (current !== cfg.branch) {
     throw new Error(`the clone is on '${current}', not '${cfg.branch}'; live site unchanged`);
   }
-  try { gitIn(cfg.repo, ['fetch', 'origin', cfg.branch]); } catch (e) {
+  try { gitIn(cfg.repo, ['fetch', 'preview', 'refs/heads/preview:refs/remotes/preview/preview']); } catch (e) {
     throw new Error(`git fetch failed: ${gitErrorText(e)}`);
   }
   try { gitIn(cfg.repo, ['merge', '--ff-only', 'FETCH_HEAD']); } catch (e) {
-    throw new Error('cannot fast-forward the clone to origin/' + cfg.branch
+    throw new Error('cannot fast-forward the clone to preview/' + cfg.branch
       + ' (remote history was rewritten or the clone has diverged); live site unchanged: ' + gitErrorText(e));
   }
   return gitIn(cfg.repo, ['rev-parse', 'HEAD']);

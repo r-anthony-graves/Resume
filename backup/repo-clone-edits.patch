@@ -1,0 +1,69 @@
+diff --git a/site/src/content/resume.json b/site/src/content/resume.json
+index 765d6ef..0c77cac 100644
+--- a/site/src/content/resume.json
++++ b/site/src/content/resume.json
+@@ -188,6 +188,11 @@
+       "name": "Business Process Analysis",
+       "level": "advanced"
+     },
++    {
++      "id": "e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3",
++      "name": "Software Testing Fundamentals for ISTQB Exams Prep",
++      "level": "advanced"
++    },
+     {
+       "id": "651bc16241db4a18b2aa44eec66f890b",
+       "name": "C#",
+diff --git a/site/src/layouts/Layout.astro b/site/src/layouts/Layout.astro
+index fa1d316..5c48cf4 100644
+--- a/site/src/layouts/Layout.astro
++++ b/site/src/layouts/Layout.astro
+@@ -1,5 +1,6 @@
+ ---
+ import Header from '../components/Header.astro';
++import ThemeSelector from '../components/ThemeSelector.astro';
+ import '../styles/site.css';
+ import { getResume } from '../lib/resume';
+ import { siteSettings } from '../lib/settings.mjs';
+@@ -25,6 +26,7 @@ const profiles = [['GitHub', p.github], ['LinkedIn', p.linkedin]].filter(([, url
+     <a class="skip-link" href="#main">Skip to content</a>
+ 
+     <Header active={active} />
++    <ThemeSelector settings={resume.settings} />
+ 
+     <main id="main">
+       <div class="container">
+diff --git a/site/src/components/ThemeSelector.astro b/site/src/components/ThemeSelector.astro
+new file mode 100644
+index 0000000..8c68bec
+--- /dev/null
++++ b/site/src/components/ThemeSelector.astro
+@@ -0,0 +1,28 @@
++---
++// Available styles from the admin page
++const styles = [
++  { value: "classic", label: "Classic" },
++  { value: "board", label: "Board" },
++  { value: "workspace", label: "Workspace" },
++  { value: "profile", label: "Profile" },
++  { value: "bento", label: "Bento" },
++  { value: "bento-dark", label: "Bento Dark" },
++  { value: "print", label: "Print" },
++  { value: "redline", label: "Redline" },
++];
++
++const { settings } = Astro.props;
++const currentStyle = settings.resume_style || "profile";
++---
++
++<div class="theme-selector">
++  <label for="theme-select">Theme Style:</label>
++  <select id="theme-select" name="theme-select">
++    {#each styles as style}
++      <option value={style.value} {selected:style.value === currentStyle}>
++        {style.label}
++      </option>
++    {/each}
++  </select>
++  <p class="hint">Select a style above and refresh the page to apply it.</p>
++</div>

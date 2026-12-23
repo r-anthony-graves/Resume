@@ -14,6 +14,10 @@
         "detail": "Purdue Global University, 2024"
       },
       {
+        "title": "ISTQB Foundation Level",
+        "detail": "Software Testing Fundamentals for ISTQB Exams Prep, Board Infinity / Coursera, May 2026"
+      },
+      {
         "title": "Google Data Analytics",
         "detail": "Professional Certificate"
       }
@@ -37,7 +41,7 @@
       },
       {
         "title": "Quality Assurance & Testing",
-        "body": "My professional development includes Board Infinity's Software Testing Fundamentals for ISTQB Exams Prep specialization, completed May 2026, encompassing static testing principles, test management practices, and ISTQB Foundation Level concepts.",
+        "body": "My professional development includes Board Infinity's Software Testing Fundamentals for ISTQB Exams Prep specialization, completed May 2026, encompassing static testing principles, test management practices, and ISTQB Foundation Level concepts. I bring hands-on experience in test planning, test case design, defect tracking, and CI/CD integration with automated testing frameworks. My approach combines formal testing methodologies with practical implementation to deliver high-quality, reliable software solutions.",
         "tag": "Quality: Validating Systems Before They Ship"
       }
     ]
@@ -56,7 +60,7 @@
     "linkedin": "",
     "github": "",
     "portfolio": "",
-    "summary": "Experienced Software Developer and Technical Support Specialist with 15+ years implementing business solutions. Proficient in multiple languages (VBA, Java, Python, C#), web technologies, and databases (SQL Server, MySQL, SQLite, PostgreSQL). Specializes in translating business needs into technical solutions. B.S. in Information Technology, pursuing an M.S. in Information Technology with an AWS Cloud Technologies specialization. Certified in Data Analytics, with Back-End Development certification in progress. Proven track record in systems implementation across multiple sectors."
+    "summary": "Experienced Software Developer and QA/QC/QT Specialist with 15+ years implementing business solutions and delivering high-quality software. Proficient in multiple languages (VBA, Java, Python, C#), web technologies, and databases (SQL Server, MySQL, SQLite, PostgreSQL). Specializes in translating business needs into technical solutions with rigorous testing and quality assurance practices. ISTQB Foundation Level certified, with expertise in test planning, test case design, static testing, defect tracking, and CI/CD integration. B.S. in Information Technology, pursuing an M.S. in Information Technology with an AWS Cloud Technologies specialization. Certified in Data Analytics, with Back-End Development certification in progress. Proven track record in systems implementation across multiple sectors, with strong focus on quality, reliability, and customer satisfaction."
   },
   "education": [
     {
@@ -185,6 +189,31 @@
   "skills": [
     {
       "id": "0100c294c75c4df296349518416a04e8",
+      "name": "Test Management",
+      "level": "advanced"
+    },
+    {
+      "id": "651bc16241db4a18b2aa44eec66f890b",
+      "name": "Static Testing",
+      "level": "advanced"
+    },
+    {
+      "id": "7b670e6c529148fbb7f25b26f9b1671f",
+      "name": "Test Design",
+      "level": "advanced"
+    },
+    {
+      "id": "1fea09481c564e7eae95a69879064186",
+      "name": "Defect Tracking",
+      "level": "advanced"
+    },
+    {
+      "id": "78359169be204b38813e786a010020bf",
+      "name": "CI/CD",
+      "level": "advanced"
+    },
+    {
+      "id": "f59132b2571d4097920100320e60dd06",
       "name": "Business Process Analysis",
       "level": "advanced"
     },
@@ -258,7 +287,7 @@
     {
       "id": "a1f0b7542de749d0b03f8df45553b3ba",
       "title": "orangehrm-qa-project",
-      "description": "Automated browser and API tests for OrangeHRM, an open-source HR system, with the QA documents behind them. The suite of 205 tests covers all 12 OrangeHRM modules and has found ten defects. Built with Python, pytest, Playwright and Postman.",
+      "description": "Comprehensive QA automation suite for OrangeHRM, an open-source HR system. The test suite of 205 automated tests covers all 12 OrangeHRM modules and has identified ten defects. Built with Python, pytest, Playwright and Postman, with full QA documentation. Demonstrates expertise in test planning, test case design, defect tracking, and CI/CD integration.",
       "technologies": [
         "6835d3cc94ed41ca8467c557d6ea0d37"
       ],
@@ -285,6 +314,13 @@
   "achievements": [
     {
       "id": "711e3ce63c5d4c3294da5842a7b61f86",
+      "title": "ISTQB Foundation Level Certified Tester",
+      "description": "Software Testing Fundamentals for ISTQB Exams Prep specialization, Board Infinity / Coursera. Covers test fundamentals, test design techniques, test management, and static testing techniques.",
+      "date_achieved": "2026-05-28",
+      "file": null
+    },
+    {
+      "id": "711e3ce63c5d4c3294da5842a7b61f87",
       "title": "Bachelor of Science in Information Technology",
       "description": "Purdue University Global. Concentration in Programming and Software Development. Diploma granted with all honors, privileges, and responsibilities appertaining thereto.",
       "date_achieved": "2024-11-26",
