@@ -116,29 +116,33 @@
 .rs-workspace .rs-hero {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 18px;
+  gap: 28px;
   align-items: center;
-  padding: 18px;
+  padding: 36px 32px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: linear-gradient(90deg, #fff4ef, #fff);
 }
 .rs-workspace .rs-hero img {
-  width: 84px;
-  height: 84px;
+  width: 148px;
+  height: 148px;
   border-radius: 50%;
   object-fit: cover;
 }
 .rs-workspace h1 {
-  font-size: 26px;
-  margin-bottom: 4px;
+  font-size: 38px;
+  line-height: 1.15;
+  margin-bottom: 8px;
 }
 .rs-workspace .rs-hero p {
   margin: 0;
   color: var(--sub);
+  font-size: 17px;
 }
 .rs-workspace .rs-hero .sum {
-  margin-top: 6px;
+  margin-top: 12px;
+  font-size: 18px;
+  line-height: 1.55;
   color: var(--ink);
   max-width: 820px;
 }
@@ -301,5 +305,22 @@
   }
   .rs-workspace .row ul {
     margin-left: 14px;
+  }
+}
+@media (max-width: 760px) {
+  .rs-workspace .rs-hero {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding: 22px 18px;
+  }
+  .rs-workspace .rs-hero img {
+    width: 96px;
+    height: 96px;
+  }
+  .rs-workspace h1 {
+    font-size: 28px;
+  }
+  .rs-workspace .rs-hero .sum {
+    font-size: 16px;
   }
 }
