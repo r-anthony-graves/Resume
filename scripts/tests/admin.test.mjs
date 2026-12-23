@@ -37,6 +37,14 @@ test('every style can be applied: the Résumé page becomes that style, with pat
   }
 });
 
+test('a page with Windows line endings gives the same Résumé page, with Windows line endings', () => {
+  for (const style of STYLES) {
+    const unix = read('styles', style, 'index.html').replaceAll('\r\n', '\n');
+    const windows = unix.replaceAll('\n', '\r\n');
+    assert.equal(resumePageFrom(windows), resumePageFrom(unix).replaceAll('\n', '\r\n'), style);
+  }
+});
+
 test('applying the style already in use changes nothing', () => {
   applyStyle('redline', site);
   const before = read('resume', 'index.html');
