@@ -3,6 +3,7 @@
   "type": "module",
   "private": true,
   "scripts": {
+    "admin": "node admin.mjs",
     "test": "node --test tests/*.test.mjs",
     "deploy:ionos": "node deploy-ionos.mjs",
     "deploy": "node deploy.mjs"

@@ -61,3 +61,33 @@
   font-weight: 600;
   font-size: 0.92rem;
 }
+
+/* The admin page (admin/styles/index.html): the status line and the Apply theme buttons. */
+.status {
+  margin: 0 0 1.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.use {
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 0.4rem 0.8rem;
+  border-radius: 8px;
+  border: 1.5px solid var(--ink);
+  background: var(--ink);
+  color: var(--surface);
+  cursor: pointer;
+  min-height: 44px;
+}
+.use:disabled {
+  background: transparent;
+  color: var(--muted);
+  border-color: var(--line);
+  cursor: default;
+}
+.style-card.is-picked {
+  border-color: var(--accent);
+}
