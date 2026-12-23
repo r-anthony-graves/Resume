@@ -95,6 +95,31 @@ schtasks /Create /SC MINUTE /MO 5 /TN "ResumePublish" /TR "node <path to repo>\s
   A manual rollback is overwritten by the next new commit.
 - `publish.log` grows by one line per run; trim it now and then.
 
+## staging.mjs: local staging server on your PC
+
+Builds the site the same way the server does (`npm run build` in `site/`, see build-static.mjs below)
+and serves the built `site/dist` on your own computer, so you can click through a version before it goes live. It
+does not need the Fedora server and does not change the public site or the LAN preview.
+
+Needs Node 20.12+. If Chrome or Edge is found (or `PUPPETEER_EXECUTABLE_PATH` is set), `resume.pdf` is
+made again from `resume-print/`; otherwise the committed `site/resume.pdf` is served. From the
+repository root:
+
+```
+node scripts/staging.mjs                  # fetch and build origin/master, serve it
+node scripts/staging.mjs --ref my-branch  # a branch, tag or commit instead
+node scripts/staging.mjs --here           # this folder as it is, uncommitted edits included
+node scripts/staging.mjs --serve-only     # serve the last staging build again, no rebuild
+```
+
+Then open http://localhost:4400/ . Press Ctrl+C to stop. `--port <n>` picks another port, and
+`--lan` lets phones and other computers on the home network open `http://<PC's IP>:4400/`
+(Windows may ask once to allow Node through the firewall).
+
+Without `--here`, the build happens in a separate git worktree at `.git/staging-worktree`, so your
+working folder, current branch and uncommitted changes are never touched. `npm ci` runs only when a
+`package-lock.json` changed. The contact form's `/api/contact` is not served, so sending it fails here. To remove it: `git worktree remove --force .git/staging-worktree`.
+
 ## build-static.mjs: the copy that gets published
 
 The pages in `site/` are plain HTML and CSS and need no build. `npm run build` in `site/` runs
