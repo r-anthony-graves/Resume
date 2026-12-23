@@ -11,10 +11,11 @@
 // Run it from inside the repository. See scripts/README.md, "staging.mjs".
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { createReadStream, existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { handlePhotoApi, handleStyleApi } from './admin.mjs';
 
 
 export function parseArgs(argv) {
@@ -34,7 +35,8 @@ export function parseArgs(argv) {
       const p = Number(value());
       if (!Number.isInteger(p) || p < 1 || p > 65535) throw new Error('--port must be a number from 1 to 65535');
       opts.port = p;
-    } else if (a === '--help' || a === '-h') opts.help = true;
+    } else if (a === '--pdf') opts.pdf = true;
+    else if (a === '--help' || a === '-h') opts.help = true;
     else throw new Error(`unknown option ${a} (try --help)`);
   }
   if (opts.here && opts.serveOnly) throw new Error('--here and --serve-only cannot be used together');
@@ -100,6 +102,14 @@ function prepareSource(repo, opts) {
   return tree;
 }
 
+// True when resume.pdf is missing or older than resume-print/index.html (skips slow headless browser launch otherwise).
+export function needsPdfRebuild(site, stat = (p) => { try { return statSync(p); } catch { return null; } }) {
+  const pdf = stat(join(site, 'resume.pdf'));
+  if (!pdf) return true;
+  const print = stat(join(site, 'resume-print', 'index.html'));
+  return Boolean(print && print.mtimeMs > pdf.mtimeMs);
+}
+
 export function main(argv = process.argv.slice(2)) {
   const opts = parseArgs(argv);
   if (opts.help) {
@@ -112,25 +122,32 @@ export function main(argv = process.argv.slice(2)) {
   const site = join(src, 'site');
 
   if (!opts.serveOnly) {
-    const browser = findBrowser();
     const env = { ...process.env, PUPPETEER_SKIP_DOWNLOAD: '1' };
-    if (browser) {
-      env.PUPPETEER_EXECUTABLE_PATH = browser;
-      install(join(src, 'scripts'), env);   // puppeteer, for resume.pdf
+    if (opts.pdf || needsPdfRebuild(site)) {
+      const browser = findBrowser();
+      if (browser) {
+        env.PUPPETEER_EXECUTABLE_PATH = browser;
+        install(join(src, 'scripts'), env);   // puppeteer, for resume.pdf
+      } else {
+        delete env.PUPPETEER_EXECUTABLE_PATH;
+        console.log('staging: no Chrome or Edge found; serving the committed resume.pdf');
+      }
     } else {
       delete env.PUPPETEER_EXECUTABLE_PATH;
-      console.log('staging: no Chrome or Edge found; serving the committed resume.pdf');
+      console.log('staging: resume.pdf is up to date; skipping PDF rebuild (pass --pdf to force)');
     }
     run('npm run build', site, env);
   }
 
-  const host = opts.lan ? '0.0.0.0' : '127.0.0.1';
+  const host = opts.lan ? '0.0.0.0' : '::';
   const dist = join(site, 'dist');
+  const styleSite = opts.here && !opts.lan ? site : null;
   serve(dist, opts.port, host, () => {
     console.log(`\nstaging: serving ${dist}`);
     console.log(`staging: open http://localhost:${opts.port}/${opts.lan ? `  (other devices: http://<this PC's IP>:${opts.port}/)` : ''}`);
+    if (styleSite) console.log(`staging: theme switching enabled on http://localhost:${opts.port}/styles/`);
     console.log('staging: press Ctrl+C to stop\n');
-  });
+  }, { styleSite });
 }
 
 const TYPES = {
@@ -160,8 +177,285 @@ export function resolveRequest(dir, urlPath, stat = (p) => { try { return statSy
   return st.isFile() ? { file: full } : {};
 }
 
-export function serve(root, port, host, onReady) {
-  const server = createServer((req, res) => {
+// Injected into other HTML pages on local preview only, so open tabs refresh when /styles/ changes theme or photo.
+export const PREVIEW_RELOAD_SCRIPT = `<script>
+if (typeof BroadcastChannel !== 'undefined') {
+  new BroadcastChannel('resume-preview').addEventListener('message', (e) => {
+    if (e.data === 'refresh') window.location.reload();
+  });
+}
+</script>`;
+
+// Injected into /styles/ on local preview only, so the published site/styles/index.html stays static.
+export const PREVIEW_STYLES_SCRIPT = `<script type="module">
+const grid = document.querySelector('.style-grid');
+const cards = [...document.querySelectorAll('.style-card[data-style]')];
+if (grid && cards.length) {
+  function notifyAndReload() {
+    if (typeof BroadcastChannel !== 'undefined') {
+      const ch = new BroadcastChannel('resume-preview');
+      ch.postMessage('refresh');
+      ch.close();
+    }
+    window.location.reload();
+  }
+
+  const status = document.createElement('p');
+  status.className = 'admin-status';
+  status.id = 'styleStatus';
+  status.setAttribute('role', 'status');
+  status.setAttribute('aria-live', 'polite');
+  status.textContent = 'Checking which style is in use…';
+  grid.before(status);
+
+  const buttons = cards.map((card) => {
+    const style = card.dataset.style;
+    const h2 = card.querySelector('h2');
+    const name = h2 ? h2.childNodes[0].textContent.trim() : style;
+    let acts = card.querySelector('.acts');
+    if (!acts) { acts = document.createElement('div'); acts.className = 'acts'; card.querySelector('.body')?.append(acts); }
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'use';
+    btn.dataset.apply = style;
+    btn.dataset.name = name;
+    btn.textContent = 'Apply theme';
+    btn.disabled = true;
+    acts.append(btn);
+    return btn;
+  });
+
+  const nameOf = (style) => buttons.find((b) => b.dataset.apply === style)?.dataset.name ?? style;
+
+  function show(style) {
+    for (const b of buttons) {
+      const on = b.dataset.apply === style;
+      const card = b.closest('.style-card');
+      card.classList.toggle('is-picked', on);
+      b.disabled = on;
+      b.textContent = on ? 'In use' : 'Apply theme';
+    }
+  }
+
+  async function call(options) {
+    const res = await fetch('/api/style', options);
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(body.error || 'The preview server answered ' + res.status + '.');
+    return body;
+  }
+
+  for (const btn of buttons) {
+    btn.addEventListener('click', async () => {
+      const style = btn.dataset.apply;
+      for (const b of buttons) b.disabled = true;
+      status.textContent = 'Applying ' + nameOf(style) + '…';
+      try {
+        await call({
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-admin': '1' },
+          body: JSON.stringify({ style }),
+        });
+        status.textContent = 'Applied ' + nameOf(style) + '. Refreshing…';
+        notifyAndReload();
+      } catch (e) {
+        status.textContent = 'Not applied: ' + e.message;
+        try { show((await call()).style); } catch { for (const b of buttons) b.disabled = false; }
+      }
+    });
+  }
+
+  try {
+    const { style } = await call();
+    show(style);
+    status.textContent = style ? 'In use now: ' + nameOf(style) + '. Applying a style updates the local site and refreshes.' : 'The Résumé page uses a style this page does not know.';
+  } catch (e) {
+    status.textContent = 'Could not load current style: ' + e.message;
+  }
+
+  // Profile photo uploader (updates the photo across all pages, headers, and themes).
+  const photoCard = document.createElement('section');
+  photoCard.className = 'photo-panel';
+  photoCard.setAttribute('aria-label', 'Profile photo');
+  photoCard.innerHTML =
+    '<img class="photo-thumb" id="photoThumb" alt="Current profile photo" width="72" height="72" />' +
+    '<div class="photo-meta">' +
+      '<h2>Profile photo</h2>' +
+      '<p id="photoStatus" role="status" aria-live="polite">JPEG, PNG, or WebP, up to 5 MB. Updates the home page, résumé, header, and all themes.</p>' +
+    '</div>' +
+    '<div class="photo-acts">' +
+      '<input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp" hidden />' +
+      '<button type="button" class="photo-btn" id="photoPick">Choose photo</button>' +
+      '<button type="button" class="use" id="photoUpload" disabled>Upload &amp; replace</button>' +
+      '<button type="button" class="photo-btn photo-reset" id="photoReset" hidden>Reset</button>' +
+    '</div>';
+  status.after(photoCard);
+
+  const thumb = photoCard.querySelector('#photoThumb');
+  const photoStatus = photoCard.querySelector('#photoStatus');
+  const photoInput = photoCard.querySelector('#photoInput');
+  const photoPick = photoCard.querySelector('#photoPick');
+  const photoUpload = photoCard.querySelector('#photoUpload');
+  const photoReset = photoCard.querySelector('#photoReset');
+  let selectedDataUrl = null;
+  let defaultPhotoSrc = 'images/BlackTurtleNeck.jpeg';
+
+  function showPhoto(src, bust = false) {
+    thumb.src = '../' + src + (bust ? '?v=' + Date.now() : '');
+    photoReset.hidden = src === defaultPhotoSrc;
+  }
+
+  async function callPhoto(options) {
+    const res = await fetch('/api/photo', options);
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(body.error || 'The preview server answered ' + res.status + '.');
+    return body;
+  }
+
+  photoPick.addEventListener('click', () => photoInput.click());
+
+  photoInput.addEventListener('change', () => {
+    const file = photoInput.files && photoInput.files[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      selectedDataUrl = null;
+      photoUpload.disabled = true;
+      photoStatus.textContent = 'Photo must be 5 MB or smaller.';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      selectedDataUrl = reader.result;
+      thumb.src = selectedDataUrl;
+      photoUpload.disabled = false;
+      photoStatus.textContent = 'Ready to upload: ' + file.name;
+    };
+    reader.onerror = () => {
+      selectedDataUrl = null;
+      photoUpload.disabled = true;
+      photoStatus.textContent = 'Could not read that file.';
+    };
+    reader.readAsDataURL(file);
+  });
+
+  photoUpload.addEventListener('click', async () => {
+    if (!selectedDataUrl) return;
+    photoPick.disabled = true;
+    photoUpload.disabled = true;
+    photoReset.disabled = true;
+    photoStatus.textContent = 'Uploading photo…';
+    try {
+      const data = await callPhoto({
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-admin': '1' },
+        body: JSON.stringify({ dataUrl: selectedDataUrl }),
+      });
+      defaultPhotoSrc = data.defaultSrc || defaultPhotoSrc;
+      selectedDataUrl = null;
+      photoInput.value = '';
+      showPhoto(data.src, true);
+      photoStatus.textContent = 'Updated profile photo across all pages and themes. Refreshing…';
+      notifyAndReload();
+    } catch (e) {
+      photoStatus.textContent = 'Not updated: ' + e.message;
+      photoUpload.disabled = !selectedDataUrl;
+    } finally {
+      photoPick.disabled = false;
+      photoReset.disabled = false;
+    }
+  });
+
+  photoReset.addEventListener('click', async () => {
+    photoPick.disabled = true;
+    photoUpload.disabled = true;
+    photoReset.disabled = true;
+    photoStatus.textContent = 'Restoring default photo…';
+    try {
+      const data = await callPhoto({ method: 'DELETE', headers: { 'x-admin': '1' } });
+      selectedDataUrl = null;
+      photoInput.value = '';
+      showPhoto(data.src, true);
+      photoStatus.textContent = 'Restored default photo across all pages and themes. Refreshing…';
+      notifyAndReload();
+    } catch (e) {
+      photoStatus.textContent = 'Could not reset: ' + e.message;
+    } finally {
+      photoPick.disabled = false;
+      photoReset.disabled = false;
+    }
+  });
+
+  try {
+    const info = await callPhoto();
+    defaultPhotoSrc = info.defaultSrc || defaultPhotoSrc;
+    showPhoto(info.src, true);
+  } catch (e) {
+    photoStatus.textContent = 'Could not load current photo: ' + e.message;
+  }
+}
+</script>`;
+
+function injectScript(html, script) {
+  return html.includes('</body>') ? html.replace('</body>', `${script}\n</body>`) : `${html}\n${script}`;
+}
+
+export function serve(root, port, host, onReady, { styleSite = null } = {}) {
+  const siteDir = styleSite ? resolve(styleSite) : null;
+  const distDir = resolve(root);
+  const stylesPage = resolve(root, 'styles', 'index.html');
+  const syncDist = () => {
+    if (!siteDir || siteDir === distDir) return;
+    for (const rel of [['index.html'], ['resume', 'index.html'], ['styles', 'index.html'], ['css', 'theme.css']]) {
+      const from = join(siteDir, ...rel);
+      const to = join(distDir, ...rel);
+      if (existsSync(from)) copyFileSync(from, to);
+    }
+  };
+
+  const syncDistPhoto = (result) => {
+    if (!siteDir || siteDir === distDir) return;
+    for (const rel of result?.updated || ['index.html']) {
+      const from = join(siteDir, rel);
+      const to = join(distDir, rel);
+      if (existsSync(from) && existsSync(to)) copyFileSync(from, to);
+    }
+    const distImages = join(distDir, 'images');
+    if (existsSync(distImages)) {
+      for (const name of readdirSync(distImages)) {
+        if (/^profile-photo\.(jpg|jpeg|png|webp)$/i.test(name)) unlinkSync(join(distImages, name));
+      }
+    }
+    if (result?.src && /^images\/profile-photo\.(jpg|jpeg|png|webp)$/i.test(result.src)) {
+      const fromImg = join(siteDir, result.src);
+      const toImg = join(distDir, result.src);
+      if (existsSync(fromImg)) {
+        mkdirSync(distImages, { recursive: true });
+        copyFileSync(fromImg, toImg);
+      }
+    }
+  };
+
+  const server = createServer(async (req, res) => {
+    const pathname = (req.url || '/').split('?')[0];
+    if (siteDir && pathname === '/api/style') {
+      try {
+        await handleStyleApi(req, res, { site: siteDir, onApplied: syncDist });
+      } catch (e) {
+        res.writeHead(500, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+        res.end(JSON.stringify({ error: e.message }));
+      }
+      console.log(`${new Date().toLocaleTimeString()} ${req.method} ${req.url} ${res.statusCode}`);
+      return;
+    }
+    if (siteDir && pathname === '/api/photo') {
+      try {
+        await handlePhotoApi(req, res, { site: siteDir, onApplied: syncDistPhoto });
+      } catch (e) {
+        res.writeHead(500, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+        res.end(JSON.stringify({ error: e.message }));
+      }
+      console.log(`${new Date().toLocaleTimeString()} ${req.method} ${req.url} ${res.statusCode}`);
+      return;
+    }
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       res.writeHead(405, { Allow: 'GET, HEAD' }).end();
       return;
@@ -172,9 +466,12 @@ export function serve(root, port, host, onReady) {
     } else if (found.file) {
       res.writeHead(200, {
         'Content-Type': TYPES[extname(found.file).toLowerCase()] || 'application/octet-stream',
+        // Never cached: a browser that kept css/theme.css would show the old theme after "Apply theme".
         'Cache-Control': 'no-store',
       });
       if (req.method === 'HEAD') res.end();
+      else if (siteDir && found.file === stylesPage) res.end(injectScript(readFileSync(found.file, 'utf8'), PREVIEW_STYLES_SCRIPT));
+      else if (siteDir && extname(found.file).toLowerCase() === '.html') res.end(injectScript(readFileSync(found.file, 'utf8'), PREVIEW_RELOAD_SCRIPT));
       else createReadStream(found.file).pipe(res);
     } else {
       const nf = join(root, '404.html');

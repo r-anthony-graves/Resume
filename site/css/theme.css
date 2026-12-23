@@ -1,0 +1,22 @@
+/* Active site theme: board */
+:root {
+  --ink: #172b4d;
+  --body: #2c3e5d;
+  --muted: #44546f;
+  --accent: #0c66e4;
+  --accent-dark: #0055cc;
+  --line: #dcdfe4;
+  --surface: #ffffff;
+  --page: #f7f8f9;
+  --tint: #e9f2ff;
+  --header-bg: rgba(255, 255, 255, 0.96);
+  --btn-bg: #0c66e4;
+  --btn-text: #ffffff;
+  --nav-active-bg: #e9f2ff;
+  --nav-active-text: #0c66e4;
+  --radius: 6px;
+  --serif: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+.site-nav a[aria-current="page"] {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}

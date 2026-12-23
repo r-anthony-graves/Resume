@@ -33,6 +33,11 @@ test('every style can be applied: the Résumé page becomes that style, with pat
     assert.ok(!page.includes('../../'), 'no path still points two folders up');
     assert.ok(!page.includes('noindex') && !page.includes('style-note') && !page.includes('style-preview.css'));
     assert.match(page, /<title>Résumé — /);
+    const home = read('index.html');
+    assert.equal(home.includes(`css/resume-styles/${style}.css`), style !== 'classic', 'the home page uses the style too');
+    assert.ok(!home.includes('../') && !home.includes('style-note'), 'home page paths start at the site root');
+    assert.ok(home.includes('<a href="index.html" aria-current="page">Welcome</a>'), 'Welcome is the current menu item');
+    assert.ok(home.includes('How I work on quality'), 'the quality cards are kept');
     assert.equal([...read('styles', 'index.html').matchAll(/<span class="tag">Site style<\/span>/g)].length, 1);
   }
 });

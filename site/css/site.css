@@ -10,6 +10,11 @@
   --surface: #ffffff;
   --page: #f5f7f9;
   --tint: #eaf1f5;
+  --header-bg: rgba(255, 255, 255, 0.96);
+  --btn-bg: var(--ink);
+  --btn-text: #ffffff;
+  --nav-active-bg: var(--ink);
+  --nav-active-text: #ffffff;
   --danger: #b42318;
   --success: #1a7f4b;
   --radius: 12px;
@@ -90,14 +95,14 @@ a:hover {
   position: absolute;
   left: -9999px;
   top: 0;
-  background: var(--ink);
-  color: #fff;
+  background: var(--btn-bg);
+  color: var(--btn-text);
   padding: 0.6rem 1rem;
   z-index: 100;
 }
 .skip-link:focus {
   left: 0;
-  color: #fff;
+  color: var(--btn-text);
 }
 
 /* ---------- Site header ---------- */
@@ -106,7 +111,7 @@ a:hover {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: rgba(255, 255, 255, 0.96);
+  background: var(--header-bg);
   border-bottom: 1px solid var(--line);
   backdrop-filter: blur(6px);
 }
@@ -165,8 +170,8 @@ a:hover {
   color: var(--ink);
 }
 .site-nav a[aria-current="page"] {
-  background: var(--ink);
-  color: #fff;
+  background: var(--nav-active-bg);
+  color: var(--nav-active-text);
 }
 
 /* ---------- Page scaffolding ---------- */
@@ -269,9 +274,9 @@ main {
   gap: 0.5rem;
   padding: 0.7rem 1.3rem;
   border-radius: 8px;
-  border: 1px solid var(--ink);
-  background: var(--ink);
-  color: #fff;
+  border: 1px solid var(--btn-bg);
+  background: var(--btn-bg);
+  color: var(--btn-text);
   font: inherit;
   font-weight: 600;
   text-decoration: none;
