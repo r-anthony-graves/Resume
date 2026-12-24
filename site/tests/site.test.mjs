@@ -124,3 +124,21 @@ test('the headline is the same on every page that shows it', () => {
 test('the PDF résumé is present', () => {
   assert.equal(readFileSync(join(SITE, 'resume.pdf')).subarray(0, 5).toString(), '%PDF-');
 });
+
+test('every public page has a tab icon and a sharing card, and the profile photo is small', () => {
+  const walk = (dir) => readdirSync(dir).flatMap((name) => {
+    const full = join(dir, name);
+    if (dir === SITE && (SKIP.has(name) || name === 'admin')) return [];
+    return statSync(full).isDirectory() ? walk(full) : name === 'index.html' ? [full] : [];
+  });
+  for (const file of walk(SITE)) {
+    const html = readFileSync(file, 'utf8');
+    const where = relative(SITE, file).split(sep).join('/');
+    assert.match(html, /<link rel="icon" type="image\/png" href="(\.\.\/)*images\/favicon\.png" \/>/, `${where}: tab icon`);
+    for (const tag of ['og:title', 'og:description', 'og:image']) assert.ok(html.includes(`property="${tag}"`), `${where}: ${tag}`);
+  }
+  for (const name of ['favicon.png', 'apple-touch-icon.png', 'share.jpg']) assert.ok(existsSync(join(SITE, 'images', name)), name);
+  const photo = readdirSync(join(SITE, 'images')).find((name) => /^profile-photo\./.test(name));
+  // Shown at 44 and 148 pixels on every page: a full-size upload makes every page slow.
+  if (photo) assert.ok(statSync(join(SITE, 'images', photo)).size < 150 * 1024, `${photo} is over 150 KB: resize it`);
+});
