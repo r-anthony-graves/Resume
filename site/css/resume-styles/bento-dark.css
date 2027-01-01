@@ -124,6 +124,9 @@
   line-height: 1;
   margin: 0;
 }
+.rs-bento-dark .big.yrs {
+  font-size: 30px;
+}
 .rs-bento-dark .big.place {
   font-size: 30px;
 }

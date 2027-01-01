@@ -38,8 +38,8 @@ test('buildPdf fails (rejects) when the print page is missing', async () => {
   await assert.rejects(buildPdf(join(tmpdir(), 'no-such-site-folder')), /print page not found/);
 });
 
-test('the print page lists summary, experience, education, certifications and skills in that order', () => {
-  const order = ['Summary', 'Experience', 'Education', 'Certifications', 'Skills'].map((h) => printPage.indexOf(`<h2>${h}</h2>`));
+test('the print page lists summary, career summary, education, certifications and skills in that order', () => {
+  const order = ['Summary', 'Career summary, 1995 to 2017', 'Education', 'Certifications', 'Skills'].map((h) => printPage.indexOf(`<h2>${h}</h2>`));
   assert.ok(order.every((i) => i > 0), 'every section is present');
   assert.deepEqual([...order].sort((a, b) => a - b), order);
 });

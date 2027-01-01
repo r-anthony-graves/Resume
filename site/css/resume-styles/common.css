@@ -35,3 +35,15 @@
 .resume-style h3 {
   margin: 0;
 }
+/* Career summary text, used in place of a job list. */
+.resume-style .career p {
+  margin: 0 0 10px;
+}
+.resume-style .career p:last-child,
+.resume-style p.career {
+  margin: 0;
+}
+.resume-style p.career a {
+  text-decoration: underline;
+  white-space: nowrap;
+}
