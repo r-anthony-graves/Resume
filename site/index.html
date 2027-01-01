@@ -46,6 +46,7 @@
               <a class="on" href="#profile"><span class="m get">GET</span>/profile</a>
               <a href="#tests"><span class="m get">GET</span>/certifications</a>
               <a href="#experience"><span class="m get">GET</span>/experience</a>
+              <a href="#education"><span class="m get">GET</span>/education</a>
               <a href="resume/projects/index.html"><span class="m get">GET</span>/projects</a>
               <a href="resume/contact/index.html"><span class="m post">POST</span>/contact</a>
             </aside>
@@ -103,18 +104,11 @@
   <span class="k">&quot;education&quot;</span>: [
     {
       <span class="k">&quot;degree&quot;</span>: <span class="s">&quot;Bachelor of Science in Information Technology&quot;</span>,
-      <span class="k">&quot;school&quot;</span>: <span class="s">&quot;Purdue Global University&quot;</span>,
+      <span class="k">&quot;school&quot;</span>: <span class="s">&quot;Purdue University Global&quot;</span>,
       <span class="k">&quot;year&quot;</span>: <span class="n">2024</span>
     }
   ],
-  <span class="k">&quot;roles&quot;</span>: [
-    <span class="s">&quot;As-Needed Technical Support, Dynamic Investment (formerly AJF Investments)&quot;</span>,
-    <span class="s">&quot;Web Developer, Self-Employed&quot;</span>,
-    <span class="s">&quot;Home Health Care Provider, Iowa Department of Public Health&quot;</span>,
-    <span class="s">&quot;Consultant (Kaiser Permanente), Robert Half Technology&quot;</span>,
-    <span class="s">&quot;Consultant (MRM Worldwide), Robert Half Technology&quot;</span>,
-    <span class="s">&quot;MS Access Developer, Safe Refuge (formerly S.A.F. Inc.)&quot;</span>
-  ],
+  <span class="k">&quot;career&quot;</span>: <span class="s">&quot;Databases, business applications and support, 1995 to 2017&quot;</span>,
   <span class="k">&quot;projects&quot;</span>: [
     <span class="s">&quot;orangehrm-qa-project&quot;</span>,
     <span class="s">&quot;Resume&quot;</span>
@@ -192,155 +186,54 @@
               </div>
               <section class="pane" id="experience">
                 <div class="ph">
-                  <b>GET /experience</b><span class="r2"><span class="ok">200 OK</span> · 11 records</span>
+                  <b>GET /experience</b><span>1995 to 2017</span
+                  ><span class="r2"><span class="ok">200 OK</span></span>
                 </div>
-                <details class="row" open>
-                  <summary>
-                    <span class="yr">2000–2017</span><b>As-Needed Technical Support</b
-                    ><span class="org">Dynamic Investment (formerly AJF Investments)</span>
-                  </summary>
-                  <ul>
-                    <li>
-                      Developed and deployed web-based applications using ASP and Visual Basic, modernizing manual
-                      processes and improving operational efficiency.
-                    </li>
-                    <li>
-                      Managed network infrastructure and provided comprehensive technical support for staff and tenants
-                      while maintaining system uptime.
-                    </li>
-                    <li>
-                      Created and maintained standardized IT documentation, procedures, and support protocols for system
-                      maintenance and troubleshooting.
-                    </li>
-                    <li>
-                      Implemented security measures and backup systems while providing on-call technical support for
-                      hardware and software issues.
-                    </li>
-                  </ul>
-                </details>
-                <details class="row">
-                  <summary>
-                    <span class="yr">2009–2010</span><b>Web Developer</b><span class="org">Self-Employed</span>
-                  </summary>
-                  <ul>
-                    <li>Designed and developed custom websites for various clients.</li>
-                    <li>Managed all project lifecycle phases from requirements gathering to deployment.</li>
-                    <li>Delivered post-launch support and created a content management system (CMS) for clients.</li>
-                  </ul>
-                </details>
-                <details class="row">
-                  <summary>
-                    <span class="yr">2008–2009</span><b>Home Health Care Provider</b
-                    ><span class="org">Iowa Department of Public Health</span>
-                  </summary>
-                  <ul>
-                    <li>
-                      Provided full-time care for an elderly family member, including personal care and medication
-                      management.
-                    </li>
-                    <li>Coordinated with healthcare professionals and developed a personalized care plan.</li>
-                  </ul>
-                </details>
-                <details class="row">
-                  <summary>
-                    <span class="yr">2007</span><b>Consultant (Kaiser Permanente)</b
-                    ><span class="org">Robert Half Technology</span>
-                  </summary>
-                  <ul>
-                    <li>Developed automation tools using VBA in Excel for financial reporting.</li>
-                    <li>
-                      Provided user training and collaborated with finance teams to align technical solutions with
-                      business needs.
-                    </li>
-                  </ul>
-                </details>
-                <details class="row">
-                  <summary>
-                    <span class="yr">2006</span><b>Consultant (MRM Worldwide)</b
-                    ><span class="org">Robert Half Technology</span>
-                  </summary>
-                  <ul>
-                    <li>Supported web development by maintaining and updating the internal site.</li>
-                    <li>Resolved urgent technical issues and maintained platform efficiency.</li>
-                  </ul>
-                </details>
-                <details class="row">
-                  <summary>
-                    <span class="yr">2005–2006</span><b>MS Access Developer</b
-                    ><span class="org">Safe Refuge (formerly S.A.F. Inc.)</span>
-                  </summary>
-                  <ul>
-                    <li>Assisted in the development of a portal application to improve internal data management.</li>
-                    <li>Provided ongoing maintenance and system updates.</li>
-                  </ul>
-                </details>
-                <details class="row">
-                  <summary>
-                    <span class="yr">2004</span><b>Developer Analyst</b><span class="org">PMI Delta Dental</span>
-                  </summary>
-                  <ul>
-                    <li>
-                      Mastered insurance provider credentialing operations, successfully translating complex business
-                      rules into comprehensive technical requirements.
-                    </li>
-                    <li>
-                      Developed initial framework for an automated verification system designed to consolidate multiple
-                      manual processes.
-                    </li>
-                  </ul>
-                </details>
-                <details class="row">
-                  <summary>
-                    <span class="yr">1999–2003</span><b>Senior Developer Analyst</b
-                    ><span class="org">County of Riverside</span>
-                  </summary>
-                  <ul>
-                    <li>
-                      Designed and implemented an automated supply order routing system using Access/VBA that
-                      streamlined departmental procurement processes.
-                    </li>
-                    <li>
-                      Built a Java-based vendor reporting system that automated data compilation and report generation.
-                    </li>
-                    <li>
-                      Developed integrated Microsoft Access databases with custom front-end interfaces to improve data
-                      management efficiency.
-                    </li>
-                  </ul>
-                </details>
-                <details class="row">
-                  <summary>
-                    <span class="yr">1999</span><b>Consultant</b><span class="org">Maxim Consulting</span>
-                  </summary>
-                  <ul>
-                    <li>Supported development of custom desktop applications and Access databases.</li>
-                    <li>Learned to analyze and document business processes for software requirements.</li>
-                  </ul>
-                </details>
-                <details class="row">
-                  <summary>
-                    <span class="yr">1996–1999</span><b>Database Administrator (DBA)</b
-                    ><span class="org">City of Long Beach</span>
-                  </summary>
-                  <ul>
-                    <li>
-                      Developed and implemented a database application using Access/VBA to generate business mailing
-                      lists and track survey responses.
-                    </li>
-                    <li>Created custom reports to analyze business community feedback from returned surveys.</li>
-                    <li>Built user-friendly interface for staff to manage survey distribution and response data.</li>
-                  </ul>
-                </details>
-                <details class="row">
-                  <summary>
-                    <span class="yr">1995–1999</span><b>MS Access Developer</b
-                    ><span class="org">Safe Refuge (formerly S.A.F. Inc.)</span>
-                  </summary>
-                  <ul>
-                    <li>Assisted in the development of a portal application to improve internal data management.</li>
-                    <li>Provided ongoing maintenance and system updates.</li>
-                  </ul>
-                </details>
+                <div class="career">
+                  <h2>Career summary</h2>
+                  <p>
+                    From 1995 to 2017 I built databases, business applications and websites, and supported the people
+                    who used them. I started in November 1995 as a part-time volunteer Microsoft Access developer at
+                    Safe Refuge, a Long Beach nonprofit, and went back for a second stint in 2005.
+                  </p>
+                  <p>
+                    My longest full-time stretch was 1996 to 2003. I built a survey and mailing-list database for the
+                    City of Long Beach, spent part of 1999 at Maxim Consulting, and then
+                    worked for the County of Riverside, where I automated supply order routing in Access and VBA and
+                    built vendor reporting in Java.
+                  </p>
+                  <p>
+                    After that the work came in shorter contracts: five months on a credentialing system at PMI Delta
+                    Dental in 2004, then two assignments through Robert Half, supporting an internal website at MRM
+                    Worldwide in 2006 and building Excel reporting tools for Kaiser Permanente's finance team in 2007.
+                    I spent 2008 in Iowa as the full-time caregiver for an elderly family member, and 2009 building
+                    websites for my own clients.
+                  </p>
+                  <p>
+                    From 2000 to January 2017 I was also on call for Dynamic Investment in Los Angeles, looking after
+                    its network, hardware and software and building small web applications. That was as-needed work,
+                    not a full-time job, and it is the only technical work on my résumé after January 2010.
+                  </p>
+                  <p>
+                    None of these jobs was a dedicated testing role. What they gave me is the developer's and
+                    analyst's side of the work: gathering requirements, learning business rules, training users and
+                    fixing what broke. My software testing skills come from the courses and projects I have completed
+                    since.
+                  </p>
+                </div>
+              </section>
+              <section class="pane" id="education">
+                <div class="ph">
+                  <b>GET /education</b><span>since 2017</span><span class="r2"><span class="ok">200 OK</span></span>
+                </div>
+                <ol class="edu">
+                  <li><span class="yr">In progress</span><b>Microsoft Back-End Developer Professional Certificate</b><span class="org">Microsoft · 4 of 8 modules completed</span></li>
+                  <li><span class="yr">May 2026</span><b>Software Testing Fundamentals for ISTQB Exams Prep</b><span class="org">Board Infinity (Coursera) · three-course specialization</span></li>
+                  <li><span class="yr">Jan 2026</span><b>Introduction to Enterprise Computing</b><span class="org">IBM (Coursera)</span></li>
+                  <li><span class="yr">Nov 2024</span><b>Bachelor of Science in Information Technology</b><span class="org">Purdue University Global · Programming and Software Development</span></li>
+                  <li><span class="yr">Oct 2024</span><b>Google Data Analytics</b><span class="org">Google (Coursera) · eight-course Professional Certificate</span></li>
+                  <li><span class="yr">Nov 2023</span><b>Spring Boot For Beginners</b><span class="org">Amigoscode</span></li>
+                </ol>
               </section>
             </div>
           </div>

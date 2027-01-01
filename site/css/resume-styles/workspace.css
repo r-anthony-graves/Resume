@@ -255,23 +255,6 @@
   background: #fff4e5;
   color: #b45309;
 }
-.rs-workspace .row {
-  border-bottom: 1px solid var(--line);
-}
-.rs-workspace .row:last-child {
-  border-bottom: 0;
-}
-.rs-workspace summary {
-  display: grid;
-  grid-template-columns: 90px auto 1fr;
-  gap: 12px;
-  padding: 10px 14px;
-  cursor: pointer;
-  align-items: baseline;
-}
-.rs-workspace summary:hover {
-  background: var(--bg);
-}
 .rs-workspace .yr {
   font-family: ui-monospace, Consolas, monospace;
   font-size: 12px;
@@ -280,9 +263,31 @@
 .rs-workspace .org {
   color: var(--sub);
 }
-.rs-workspace .row ul {
-  margin: 0 14px 12px 116px;
-  padding-left: 16px;
+.rs-workspace .career {
+  padding: 14px 16px 16px;
+  font-size: 15px;
+  line-height: 1.6;
+  max-width: 78ch;
+}
+.rs-workspace .career h2 {
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+.rs-workspace .edu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rs-workspace .edu li {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px 14px;
+  align-items: baseline;
+  border-bottom: 1px solid var(--line);
+}
+.rs-workspace .edu li:last-child {
+  border-bottom: 0;
 }
 @media (max-width: 900px) {
   .rs-workspace .split {
@@ -299,12 +304,9 @@
   .rs-workspace .top nav {
     display: none;
   }
-  .rs-workspace summary {
+  .rs-workspace .edu li {
     grid-template-columns: 1fr;
     gap: 2px;
-  }
-  .rs-workspace .row ul {
-    margin-left: 14px;
   }
 }
 @media (max-width: 760px) {
