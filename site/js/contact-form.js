@@ -1,4 +1,4 @@
-// Wires the contact form on resume/contact/ to the contact service.
+// Wires the contact form on resume/contact/ to api/contact.php.
 import { attachContactForm } from './contact-client.mjs';
 
 const form = document.getElementById('contactForm');

@@ -5,17 +5,17 @@
 //   node scripts/deploy-ionos.mjs --dry-run    show what would change, change nothing
 //
 // The login comes from ionos/.env (never committed; copy ionos/.env.example). Real environment
-// variables win over the file. Values are never printed.
+// variables win over the file. Values are never printed. CONTACT_MAIL_TO / CONTACT_MAIL_FROM in the
+// same file are passed on to the build (see build-static.mjs).
 import { existsSync, readdirSync, statSync, copyFileSync } from 'node:fs';
 import { dirname, join, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { loadEnvFile } from '../contact-service/env-file.mjs';
+import { loadEnvFile } from './env-file.mjs';
 import { findBrowser } from './deploy.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-export const DEFAULT_ENDPOINT = 'https://olokunsite.duckdns.org/api/contact';
 
 // OpenSSH-style fingerprint of a raw host key: "SHA256:" + base64 without padding.
 export function fingerprint(rawKey) {
@@ -36,7 +36,6 @@ export function readSettings(env) {
       password: env.IONOS_SFTP_PASSWORD,
       fingerprint: (env.IONOS_SSH_FINGERPRINT || '').trim(),
       siteDir: `${remoteDir}/site`,
-      endpoint: env.CONTACT_ENDPOINT || DEFAULT_ENDPOINT,
     },
   };
 }
@@ -112,7 +111,7 @@ async function main(argv) {
       const browser = findBrowser(process.platform, process.env);
       if (browser) process.env.PUPPETEER_EXECUTABLE_PATH = browser;
     }
-    run('npm', ['run', 'build'], { cwd: join(ROOT, 'site'), env: { ...process.env, PUBLIC_CONTACT_ENDPOINT: s.endpoint } });
+    run('npm', ['run', 'build'], { cwd: join(ROOT, 'site'), env: process.env });
   }
   if (!existsSync(join(dist, 'index.html'))) {
     console.error('site/dist/index.html is missing: build first.');

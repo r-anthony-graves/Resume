@@ -9,7 +9,8 @@ Open `site/index.html` in PyCharm and use the built-in preview, or the browser i
 of the editor. Every link, image and stylesheet path is relative, so the pages work from any folder
 and need no server. Double-clicking `site/index.html` in the file manager works too.
 
-Only the contact form needs a server: in a preview it shows, but sending a message fails.
+Only the contact form needs the web host (it is sent by a PHP file there): in a preview it shows,
+but sending a message fails.
 
 ## Where things are
 
@@ -25,6 +26,7 @@ Only the contact form needs a server: in a preview it shows, but sending a messa
 | `site/css/site.css` | the look shared by every page |
 | `site/css/resume-styles/` | one stylesheet per résumé style, plus `common.css` |
 | `site/js/` | the contact form and the achievement viewer |
+| `site/api/contact.php` | receives the contact form on the web host and mails it |
 | `site/images/`, `site/achievements/` | pictures and certificate files |
 | `site/resume.pdf` | the PDF résumé |
 
@@ -63,28 +65,31 @@ npm run build      # copies the pages to site/dist for publishing; nothing is ge
 
 Tests for the helper scripts: `cd scripts && PUPPETEER_SKIP_DOWNLOAD=1 npm ci && npm test`.
 
-## Contact service
+## Contact form
 
-The contact form is handled by a small separate Node service in `contact-service/`.
-See `contact-service/README.md` for settings and how to run it. Its secrets live in
-`contact-service/.env`, which is never committed (`contact-service/.env.example` shows the names).
+The form on the Contact page is handled by `site/api/contact.php`, which is published with the pages
+and runs on the same IONOS web hosting. It checks the message, mails it with the host's own mail
+system and keeps a copy in a log file beside the site folder. There is no password to store and no
+separate service to keep running. Where the mail goes is set in `ionos/.env`; see `ionos/README.md`.
+
+Its tests (`site/tests/contact-api.test.mjs`, part of `npm test` in `site/`) run the file under PHP
+with a stand-in for the mail system. They are skipped where `php` is not installed.
 
 ## Publishing
 
-The pages are hosted on IONOS web hosting at `raygraves.com` and published from the PC with
-`node scripts/deploy.mjs`; the contact form keeps using the home server's contact service. See
-`ionos/README.md`.
+The pages and the contact form are hosted on IONOS web hosting at `raygraves.com` and published from
+the PC with `node scripts/deploy.mjs`. See `ionos/README.md`. The public site does not depend on the
+home server.
 
-The home server also builds from GitHub every 5 minutes with `scripts/publish.mjs` and only switches
-its copy to a build that succeeded. See `scripts/README.md`.
+`scripts/publish.mjs` (a timed build from GitHub) and `scripts/preview/` (a preview of every commit
+on the home network) are tools for the home server only. See `scripts/README.md`.
 
 ## Repository layout
 
 | Path | Purpose |
 | --- | --- |
-| `site/` | the pages, styles, scripts, pictures and their tests |
+| `site/` | the pages, styles, scripts, pictures, the contact form handler and their tests |
 | `scripts/` | copy, publish and deploy helpers |
-| `contact-service/` | contact form backend |
 | `Documents/` | supporting documents |
 | `ionos/` | IONOS web hosting deploy notes and files (see `ionos/README.md`) |
 
@@ -95,3 +100,6 @@ The site was first a Django application, then an Astro site that built its pages
 Django version and `5b2b123` the last Astro version. The plain HTML pages were made from the Astro
 site's output. `scripts/export_from_django.py` and `scripts/verify_migration.py` are leftovers
 from the Django migration and are not used by the site.
+
+Until January 2027 the contact form was sent to a Node service on the home server
+(`contact-service/`, also in git history). It now runs on the web host as `site/api/contact.php`.

@@ -38,7 +38,6 @@ for (const file of pages) {
   test(`${name}: every link and file it points to exists`, () => {
     for (const { attr, url } of refs(html)) {
       if (external(url) || url.startsWith('#')) continue;
-      if (attr === 'action') { assert.equal(url, '/api/contact', 'the form posts to the contact service'); continue; }
       assert.ok(!url.startsWith('/'), `${attr}="${url}" must be relative, or the page breaks outside the web root`);
       const [path, anchor] = url.split('#');
       const target = resolve(dirname(file), decodeURIComponent(path));

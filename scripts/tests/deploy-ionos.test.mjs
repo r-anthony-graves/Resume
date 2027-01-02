@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fingerprint, readSettings, listLocal, planMirror, publicFiles, DEFAULT_ENDPOINT } from '../deploy-ionos.mjs';
+import { fingerprint, readSettings, listLocal, planMirror, publicFiles } from '../deploy-ionos.mjs';
 
 test('fingerprint matches the OpenSSH SHA256 format (base64, no padding)', () => {
   const key = Buffer.from('made-up host key');
@@ -21,7 +21,6 @@ test('settings: host, user and password are required; the rest has defaults', ()
   assert.equal(r.ok, true);
   assert.equal(r.settings.port, 22);
   assert.equal(r.settings.siteDir, '/resume/site');
-  assert.equal(r.settings.endpoint, DEFAULT_ENDPOINT);
   assert.equal(r.settings.fingerprint, '');
 });
 

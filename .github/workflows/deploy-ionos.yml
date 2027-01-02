@@ -43,8 +43,9 @@ jobs:
       - name: Build
         working-directory: site
         env:
-          # The contact form sends to the contact service on the home server (IONOS hosting has no PHP/Node).
-          PUBLIC_CONTACT_ENDPOINT: ${{ vars.CONTACT_ENDPOINT || 'https://olokunsite.duckdns.org/api/contact' }}
+          # Optional: where the contact form's mail goes and comes from (site/api/contact.php has the default).
+          CONTACT_MAIL_TO: ${{ vars.CONTACT_MAIL_TO }}
+          CONTACT_MAIL_FROM: ${{ vars.CONTACT_MAIL_FROM }}
         run: |
           export PUPPETEER_EXECUTABLE_PATH="$(command -v google-chrome || command -v chromium)"
           npm run build

@@ -118,7 +118,7 @@ Then open http://localhost:4400/ . Press Ctrl+C to stop. `--port <n>` picks anot
 
 Without `--here`, the build happens in a separate git worktree at `.git/staging-worktree`, so your
 working folder, current branch and uncommitted changes are never touched. `npm ci` runs only when a
-`package-lock.json` changed. The contact form's `/api/contact` is not served, so sending it fails here. To remove it: `git worktree remove --force .git/staging-worktree`.
+`package-lock.json` changed. The contact form's `api/contact.php` is not run (no PHP here), so sending it fails here. To remove it: `git worktree remove --force .git/staging-worktree`.
 
 ## admin.mjs and apply-style.mjs: choose the résumé style
 
@@ -137,8 +137,9 @@ The pages in `site/` are plain HTML and CSS and need no build. `npm run build` i
 `build-static.mjs`, which copies them to `site/dist` (leaving out tests and package files) for
 `publish.mjs` and `deploy-ionos.mjs` to pick up. Two things are applied to the copy only:
 
-- `PUBLIC_CONTACT_ENDPOINT`: the address the contact form sends to, when the contact service is on
-  another host than the pages. The IONOS deploy sets it. Default: `/api/contact` on the same host.
+- `CONTACT_MAIL_TO`, `CONTACT_MAIL_FROM`: where the contact form's mail goes and the address it comes
+  from. When either is set, `dist/api/contact-config.php` is written for `api/contact.php` to read
+  (see `ionos/README.md`). The IONOS deploy passes them on from `ionos/.env`.
 - `PUPPETEER_EXECUTABLE_PATH`: when set, `dist/resume.pdf` is made again from `resume-print/index.html`.
   Otherwise the committed `site/resume.pdf` is copied as it is. To refresh the committed PDF by hand:
   `cd site && npm run pdf`.
