@@ -1,6 +1,6 @@
 // Browser-side helpers for the contact form. No DOM here, so everything can be tested with a fake fetch.
-// The service these talk to is contact-service/ (POST /api/contact, JSON in, JSON out). It can live on
-// another host (endpoint option): the service then has to list this site's origin in ALLOWED_ORIGIN.
+// What these talk to is api/contact.php on the same host as the pages (POST, JSON in, JSON out).
+// The contact page names it in the form's action; it only accepts requests from this site's own pages.
 
 export const FIELD_NAMES = Object.freeze([
   'first_name', 'last_name', 'email', 'phone', 'title', 'company', 'city', 'state', 'subject', 'message',
@@ -19,7 +19,7 @@ export const MESSAGES = Object.freeze({
 });
 
 export const TIMEOUT_MS = 20_000;
-export const DEFAULT_ENDPOINT = '/api/contact';
+export const DEFAULT_ENDPOINT = '/api/contact.php';
 
 const isText = (v) => typeof v === 'string' && v !== '';
 
@@ -83,8 +83,8 @@ async function exchange(fetchFn, fields, signal, endpoint) {
   return { ok: false, error: MESSAGES.generic };
 }
 
-// ---- Validation before sending. Mirrors contact-service/validate.mjs (same limits and wording);
-// the service stays the authority and re-checks everything. ----
+// ---- Validation before sending. api/contact.php has the same rules, limits and wording
+// (tests/contact-api.test.mjs compares the two); it stays the authority and re-checks everything. ----
 const EMAIL = /^[^\s@<>()[\],;:"\\]+@[^\s@<>()[\],;:"\\]+\.[^\s@<>()[\],;:"\\]{2,}$/;
 const LINE_BREAK = /[\r\n\u0085\u2028\u2029\0]/;
 const ONE_LINE = { first_name: 100, last_name: 100, title: 100, company: 200, city: 100 };
@@ -125,7 +125,7 @@ export function validateContactFields(fields = {}) {
 // fetchFn: the browser's fetch. Messages are always written with textContent, never parsed as HTML.
 export function attachContactForm({ form, button, status, fetchFn, endpoint = DEFAULT_ENDPOINT }) {
   if (!form || !button || !status) return null;
-  // Our own messages replace the browser's pop-ups; the service re-checks everything anyway.
+  // Our own messages replace the browser's pop-ups; api/contact.php re-checks everything anyway.
   form.noValidate = true;
   let sending = false;
   let notes = [];

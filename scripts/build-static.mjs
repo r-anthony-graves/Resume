@@ -4,11 +4,12 @@
 //   node scripts/build-static.mjs
 //
 // Two things are applied to the copy only:
-// - PUBLIC_CONTACT_ENDPOINT (optional): where the contact form sends, when the contact service is
-//   on another host than the pages (the IONOS deploy sets it). Default: /api/contact on the same host.
+// - CONTACT_MAIL_TO, CONTACT_MAIL_FROM (optional): where the contact form's mail goes and which
+//   address it comes from. When either is set, dist/api/contact-config.php is written for
+//   api/contact.php to read. Without them both are the address published on the site.
 // - PUPPETEER_EXECUTABLE_PATH (optional): a Chrome or Edge binary. When set, dist/resume.pdf is made
 //   again from the print page; otherwise the committed site/resume.pdf is used as it is.
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -18,14 +19,22 @@ const SITE = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'site');
 // admin/ works only through scripts/admin.mjs on the owner's PC.
 export const NOT_PUBLISHED = ['admin', 'dist', 'node_modules', 'tests', 'package.json', 'package-lock.json', 'README.md'];
 
-const DEFAULT_ACTION = 'action="/api/contact"';
+// One plain address and nothing else. Anything a PHP string or a mail header could trip over is refused.
+const PLAIN_ADDRESS = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+const CONTACT_SETTINGS = [['mail_to', 'CONTACT_MAIL_TO'], ['mail_from', 'CONTACT_MAIL_FROM']];
 
-// The contact page's HTML with the form pointed at `endpoint`.
-export function withEndpoint(html, endpoint) {
-  if (!endpoint || endpoint === '/api/contact') return html;
-  if (!/^https:\/\/[^\s"<>]+$/.test(endpoint)) throw new Error(`PUBLIC_CONTACT_ENDPOINT must be an https:// address, got: ${endpoint}`);
-  if (!html.includes(DEFAULT_ACTION)) throw new Error(`the contact page has no ${DEFAULT_ACTION} to replace`);
-  return html.replace(DEFAULT_ACTION, `action="${endpoint}"`);
+// The text of contact-config.php for these settings, or '' when none is set. Values are never put
+// in an error message.
+export function contactConfig(env = {}) {
+  const lines = [];
+  for (const [key, name] of CONTACT_SETTINGS) {
+    const value = String(env[name] ?? '').trim();
+    if (!value) continue;
+    if (!PLAIN_ADDRESS.test(value)) throw new Error(`${name} must be one plain email address (like name@example.com)`);
+    lines.push(`    '${key}' => '${value}',`);
+  }
+  if (!lines.length) return '';
+  return `<?php\n// Written by scripts/build-static.mjs from ${CONTACT_SETTINGS.map(([, n]) => n).join(' / ')}. Read by contact.php.\nreturn [\n${lines.join('\n')}\n];\n`;
 }
 
 export async function buildStatic({ site = SITE, out = join(site, 'dist'), env = process.env, log = console.log } = {}) {
@@ -37,8 +46,8 @@ export async function buildStatic({ site = SITE, out = join(site, 'dist'), env =
     if (NOT_PUBLISHED.includes(name) || name.startsWith('.')) continue;
     cpSync(join(site, name), join(out, name), { recursive: true });
   }
-  const contact = join(out, 'resume', 'contact', 'index.html');
-  if (existsSync(contact)) writeFileSync(contact, withEndpoint(readFileSync(contact, 'utf8'), env.PUBLIC_CONTACT_ENDPOINT));
+  const config = contactConfig(env);
+  if (config && existsSync(join(out, 'api', 'contact.php'))) writeFileSync(join(out, 'api', 'contact-config.php'), config);
   if (env.PUPPETEER_EXECUTABLE_PATH && existsSync(join(out, 'resume-print', 'index.html'))) {
     try {
       const { buildPdf } = await import('./build-pdf.mjs');

@@ -1,6 +1,7 @@
 # Hosting on IONOS web hosting
 
-The pages run on an IONOS **Web Hosting** plan on `raygraves.com` as plain files (no PHP needed).
+The pages run on an IONOS **Web Hosting** plan on `raygraves.com` as plain files. The only PHP is
+`site/api/contact.php`, which receives the contact form.
 There are two ways to publish them; use one:
 
 - **From your PC (current choice):** `node scripts/deploy-ionos.mjs` builds the site and uploads it,
@@ -40,15 +41,36 @@ The "build" only copies the pages in `site/` to `site/dist`; nothing is generate
 which is made again from the print page when Chrome or Edge is found (on Windows it finds an installed one
 by itself, or set `PUPPETEER_EXECUTABLE_PATH`). Without a browser the committed `site/resume.pdf` is used.
 
-The **contact form** stays on the home server: the built pages send it to
-`https://olokunsite.duckdns.org/api/contact` (the Node service in `contact-service/` behind nginx).
-Change that address with the `CONTACT_ENDPOINT` repository variable.
-
 | File | Goes to | Purpose |
 | --- | --- | --- |
 | `htaccess` | `<dir>/site/.htaccess` | no folder listings, safe headers, caching rules |
 
 `<dir>` is `/resume` unless the `IONOS_REMOTE_DIR` variable says otherwise.
+
+## Contact form
+
+The Contact page posts to `api/contact.php`, uploaded with the pages. It only answers requests that
+come from the site's own pages, checks every field again, allows 5 messages an hour from one address,
+and sends the message with PHP's `mail()` through the IONOS mail system. The visitor's address is the
+Reply-To, so answering the mail answers the visitor.
+
+Settings, both optional, in `ionos/.env` (or as repository variables for the GitHub deploy):
+
+| Name | Meaning | Without it |
+| --- | --- | --- |
+| `CONTACT_MAIL_TO` | where the messages are delivered; any address | the address published on the site |
+| `CONTACT_MAIL_FROM` | the sender; must be an address at a domain of this IONOS contract, because IONOS sends web-form mail from no other sender | the address published on the site |
+
+The build turns them into `api/contact-config.php` in the uploaded copy (never in git; `.htaccess`
+refuses to serve it). They take effect at the next deploy; `--skip-build` uploads the copy as it was
+last built.
+
+On the host, the script creates `<dir>/contact-data/` beside the site folder the first time a message
+arrives. It holds `contacts.jsonl` (every valid message, with `"mailed": false` if the mail system
+refused it) and `rate.json` (the 5-an-hour count). The folder is outside the web root and the deploy
+never touches it. Download `contacts.jsonl` over SFTP to read it; delete it now and then.
+
+PHP 7.4 or newer is needed (**Hosting → PHP** in IONOS shows and changes the version).
 
 ## One-time setup
 
@@ -81,7 +103,7 @@ Variables:
 | --- | --- |
 | `IONOS_SFTP_HOST` | the SFTP host from step 2 (deploys stay off until this is set) |
 | `IONOS_REMOTE_DIR` | optional, default `/resume` |
-| `CONTACT_ENDPOINT` | optional, default `https://olokunsite.duckdns.org/api/contact` |
+| `CONTACT_MAIL_TO`, `CONTACT_MAIL_FROM` | optional, see "Contact form" above |
 
 Secrets:
 
@@ -93,20 +115,12 @@ Secrets:
 
 Then **Actions → Deploy to IONOS → Run workflow** for the first upload.
 
-### On the home server (contact form)
-
-The contact service must accept messages sent from the new address. In `/etc/resume-contact.env`
-set (comma-separated, exact scheme and host):
-
-```
-ALLOWED_ORIGIN=https://raygraves.com,https://www.raygraves.com,https://olokunsite.duckdns.org
-```
-
-then `sudo systemctl restart resume-contact` (this also loads the code that accepts several origins).
-
 ## Check it
 
 - `https://raygraves.com/` and `https://raygraves.com/resume/` load.
 - `https://raygraves.com/resume.pdf` downloads.
-- Send yourself a message from `https://raygraves.com/resume/contact/` and look for it in the inbox.
-  If the page says it could not reach the server, the home server is off or `ALLOWED_ORIGIN` is missing the address.
+- `https://raygraves.com/api/contact.php` opened in a browser shows `{"ok":false}`: the form handler
+  is there and PHP runs it. (It only accepts the form's own POST.)
+- Send yourself a message from `https://raygraves.com/resume/contact/` and look for it in the inbox
+  (and the spam folder, the first time). If the page says the message could not be sent, the mail
+  system refused it: check that `CONTACT_MAIL_FROM` is an address at a domain of this contract.
