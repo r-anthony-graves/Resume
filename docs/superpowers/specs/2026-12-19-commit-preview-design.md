@@ -22,7 +22,7 @@ made, before it is merged. Today the server only publishes `master` from GitHub,
 
 ## Anti-goals
 
-- Unmerged work must never appear on `olokunsite.duckdns.org` or change `/srv/resume/live`.
+- Unmerged work must never appear on the public site or change `/srv/resume/live`.
 - A commit must never be slowed down or blocked by the preview (server off, build broken, no network).
 - The preview's contact form must never send real mail.
 
